@@ -249,9 +249,11 @@ def verify_loo() -> None:
         f"between `{low}` and `{high}`" in PAPER,
         f"expected {low}..{high}",
     )
-    floor = "0.99" if low >= 0.99 else "0.98" if low >= 0.98 else "0.97"
+    # The floor sentence is about the macro-and-trade subpanel alone.
+    macro_low = min(float(r["Spearman rho"]) for r in rows if r["Subpanel"] == "Macro/trade")
+    floor = "0.99" if macro_low >= 0.99 else "0.98" if macro_low >= 0.98 else "0.97"
     check(
-        f"LOO floor prose (above {floor})",
+        f"LOO macro floor prose (above {floor})",
         f"stays above `{floor}`" in PAPER,
     )
 
@@ -1008,7 +1010,7 @@ def verify_prompt_identity() -> None:
     # A9 caveat: band counts by wording group, recomputed from the audit table
     display_to_id = {model.display_label: model.model_id for model in MODEL_REGISTRY}
     banded = {"LTCG-rate consistent", "ordinary-income-rate consistent"}
-    band_col = "Band (LTCG [0.15, 0.37], ordinary-income [0.37, 0.55])"
+    band_col = "Band (LTCG [0.15, 0.37], ordinary-income (0.37, 0.55])"
     original_banded = original_ordinary = revised_banded = revised_ordinary = 0
     for row in read_rows("cap-gains-convention-audit"):
         band = row[band_col].strip()
@@ -1144,7 +1146,7 @@ def verify_wording_comparison_prose() -> None:
 
     # the extreme-flip parity claim in the A9 caveat, from the audit table
     display_to_id = {model.display_label: model.model_id for model in MODEL_REGISTRY}
-    band_col = "Band (LTCG [0.15, 0.37], ordinary-income [0.37, 0.55])"
+    band_col = "Band (LTCG [0.15, 0.37], ordinary-income (0.37, 0.55])"
     ordinary_total = ltcg_total = original_ordinary = 0
     for row in read_rows("cap-gains-convention-audit"):
         band = row[band_col].strip()
@@ -1284,7 +1286,8 @@ def verify_wording_comparison_tables() -> None:
     )
     check(
         "appendix quotes Sonnet's sibling medians and corrected-identity rates",
-        f"median `{son_net_o:.1f}` to `{son_net_r:.1f}`" in PAPER
+        f"$({cells[(sonnet, 'original', tax_id)]:.2f}, {son_net_o:.1f})$ and "
+        f"$({cells[(sonnet, 'revised', tax_id)]:.2f}, {son_net_r:.1f})$" in PAPER
         and f"(`{son_rate_o:.2f}` to `{son_rate_r:.2f}`)" in PAPER,
         f"medians {son_net_o}, {son_net_r}; rates {son_rate_o:.3f}, {son_rate_r:.3f}",
     )
@@ -1421,7 +1424,7 @@ def verify_correction_note() -> None:
     singles_text = ", ".join(f"`{name}`" for name in singles[:-1]) + f", and `{singles[-1]}`"
     check(
         "correction run census",
-        f"changes {len(changed)} main-panel runs ({breakdown}, and 1 each for {singles_text})"
+        f"changes the numbers in {len(changed)} main-panel runs ({breakdown}, and 1 each for {singles_text})"
         in note
         and f"{len(sign)} had lost a minus sign, {flips} of which change the sign of their point estimate" in note
         and f"({sign_with_prose_estimate} of the {len(sign)} also took their point estimate from "
@@ -1429,6 +1432,26 @@ def verify_correction_note() -> None:
         and not kinds.get((True, "other")),
         f"got {len(changed)} changed ({dict(by_model)}), sign {len(sign)}, flips {flips}, "
         f"sign with prose estimate {sign_with_prose_estimate}, prose {len(prose)}, other {len(kinds.get((True, 'other'), []))}",
+    )
+    text_only = {True: 0, False: 0}
+    text_fields = {"interpretation", "citations", "reasoning_summary"}
+    only_text = True
+    for path in sorted(results.glob("*/runs.jsonl")):
+        old_text = _git_show(path.relative_to(REPO_ROOT).as_posix()) or ""
+        for old_line, new_line in zip(old_text.split("\n"), path.read_text().split("\n")):
+            if old_line == new_line:
+                continue
+            before, after = json.loads(old_line), json.loads(new_line)
+            fields = {k for k in before.keys() | after.keys() if before.get(k) != after.get(k)}
+            if not fields & {"point_estimate", "quantiles", "lower_bound", "upper_bound"}:
+                text_only[path.parent.name.endswith("-elasticities-batch15")] += 1
+                only_text = only_text and fields <= text_fields
+    check(
+        "correction text-only changes",
+        only_text
+        and f"Another {text_only[True]} main-panel runs and {text_only[False]} clarify-probe runs change only in "
+        "recovered text (interpretations, citations and reasoning summaries)" in note,
+        f"got {text_only}, only text fields {only_text}",
     )
     check(
         "correction quantile-repair counts",
@@ -1892,17 +1915,17 @@ def verify_correction_note() -> None:
         == ["Rows the corrected parser rejects.", "Descending quantiles.", "The April 19 archive."],
         f"got {len(bullets)} bullets",
     )
-    # The opening sentence counts one error per defect class in the census plus
-    # the between-run term and the sample count, each with its own paragraph.
+    # The opening sentence names each corrected item, each with its own paragraph.
     count_words = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five"}
     defects = (len(sign) > 0) + (len(prose) > 0)
     heads = re.findall(r"^\*\*([^*]+)\.\*\*", note, flags=re.MULTILINE)
     check(
         "correction opening sentence and parser mechanism",
-        heads == ["Parser fallback", "Between-run variance", "Sample count", "Open items"]
-        and f"This version corrects {count_words[defects + len(heads) - 2]} data errors in the paper as "
-        f"previously posted ({count_words[defects]} defects in the parser fallback, the between-run "
-        f"variance term, and a stale sample count) and flags {count_words[len(bullets)]} open items." in note
+        heads == ["Parser fallback", "Between-run variance", "Rankings", "Sample count", "Costs",
+                  "Smaller text corrections", "Open items"]
+        and f"It covers {count_words[defects]} defects in the parser fallback, the between-run variance term, the "
+        "rankings, a stale sample count, an incomplete cost total, and smaller text corrections, and it flags "
+        f"{count_words[len(bullets)]} open items." in note
         and "When a response did not parse as JSON, the published parser fell back to reading numbers "
         f"out of the text, with {count_words[defects]} defects. It treated a minus sign as separator "
         "filler and kept only the digits, and it took the point estimate from the first number after "
@@ -2338,12 +2361,12 @@ def verify_corrected_statements() -> None:
     label = build_tables.model_label(lowest.model_name)
     table_p05 = [float(r["ETI median [90%]"].split("[")[1].split(",")[0]) for r in read_rows("toy-top-rate-labor-tax")]
     check(
-        "ETI truncation at zero",
+        "ETI support floor at zero",
         len(eti) == 31
         and lowest.pooled_lower > 0
-        and "Before truncation, every model's pooled ETI p05 is positive (the lowest is "
-        f"`{lowest.pooled_lower:.3f}`, for `{label}`), so the truncation removes less than 5 percent of any model's "
-        "distribution." in PAPER
+        and "under the registry floor every model's pooled ETI p05 is already positive (the lowest is "
+        f"`{lowest.pooled_lower:.3f}`, for `{label}`), so less than 5 percent of any model's distribution lies below "
+        "zero." in PAPER
         and sum(value < 0.10 for value in table_p05) == 4
         and "Four models have an elasticity-of-taxable-income p05 below `0.10` in Table 4" in note,
         f"got {label} {lowest.pooled_lower:.4f}, {sum(value < 0.10 for value in table_p05)} below 0.10",
@@ -2412,26 +2435,6 @@ def verify_corrected_statements() -> None:
         f"got {past} now {current}",
     )
 
-    old_country = _rows_at("results/correlates-country.csv")
-    benchmark = "paper/tables/benchmark-comparison-labor-tax.csv"
-    moved = re.search(r"and (\d+) main-panel centers move", details)
-    check(
-        "front note headline counts",
-        moved is not None
-        and f"The two parser errors together move {moved.group(1)} of the {31 * 26} main-panel centers." in note
-        and sum(float(r["permutation_p"]) < 0.05 for r in old_country) == 2
-        and not any(float(r["permutation_p"]) < 0.05 for r in country)
-        and "no US-lab versus Chinese-lab contrast in Table 7 reaches raw $p < 0.05$ (published: two did)" in note
-        and next(r for r in _rows_at(benchmark) if r["Quantity"].startswith("Capital gains"))["Models in range"] == "30 / 31"
-        and "for all 31 models (published: 30)" in note
-        and "gave 11,310 successful main-panel runs. The panel holds 12,090." in note
-        and "all 30 of those answers are negative" in note
-        and "`-0.55` for capital gains realizations and `-0.030` for the income elasticity (published: `+0.010` and "
-        "`+0.011`)" in note
-        and "`+0.010` and `+0.011`" in details,
-        f"got moved={moved.group(1) if moved else None}",
-    )
-
     def top_shares(rows: list[dict[str, str]]) -> list[int]:
         column = "Max between-run variance share"
         return sorted((round(float(r[column].rstrip("%"))) for r in rows), reverse=True)[:3]
@@ -2454,6 +2457,284 @@ def verify_corrected_statements() -> None:
         "move from `{}%`, `{}%`, and `{}%` to `{}%`, `{}%`, and `{}%`".format(*old_shares, *new_shares) in details
         and f"moves from `{old_rho:.2f}` ($p = {old_p:.3f}$) to `{new_rho:.2f}` ($p = {new_p:.3f}$)" in details,
         f"got {old_shares} {new_shares} {old_rho:.3f} {new_rho:.3f}",
+    )
+
+
+def verify_front_note() -> None:
+    """Rebuild the whole front note from the data and compare it word for word.
+
+    Matching fragments let a reversed claim through, so every sentence here is
+    generated from the condition it states.
+    """
+    build_tables = _build_tables_module()
+    results = REPO_ROOT / "results"
+    published = _git_show("paper/paper.qmd") or ""
+
+    def overview(stem: str, old: bool) -> list[dict[str, str]]:
+        return _rows_at(f"paper/tables/{stem}.csv") if old else read_rows(stem)
+
+    rank = "Avg abs-elasticity rank (1=highest)"
+
+    def leader_and_runners(rows: list[dict[str, str]]) -> tuple[str, list[str]]:
+        ordered = sorted(rows, key=lambda r: float(r[rank]))
+        second = ordered[1][rank]
+        return ordered[0]["Model"], sorted(r["Model"] for r in ordered[1:] if r[rank] == second)
+
+    labor_old, labor_new = (leader_and_runners(overview("model-overview-labor-tax", o)) for o in (True, False))
+    macro_old, macro_new = (leader_and_runners(overview("model-overview-macro-trade", o)) for o in (True, False))
+    leaders_same = labor_old[0] == labor_new[0] and macro_old[0] == macro_new[0]
+
+    def lowest_rho(rows: list[dict[str, str]]) -> str:
+        return f"{min(float(r['Spearman rho']) for r in rows):.3f}"
+
+    a3 = "leave-one-provider-out-appendix"
+    rho_old, rho_new = lowest_rho(_rows_at(f"paper/tables/{a3}.csv")), lowest_rho(read_rows(a3))
+
+    def centers(old: bool) -> dict[tuple[str, str], float]:
+        out = {}
+        for path in sorted(results.glob("*-elasticities-batch15/summary.csv")):
+            relative = path.relative_to(REPO_ROOT).as_posix()
+            rows = _rows_at(relative) if old else list(csv.DictReader(path.read_text().splitlines()))
+            out |= {(r["model_name"], r["quantity_id"]): float(r["pooled_point_estimate"]) for r in rows}
+        return out
+
+    old, now = centers(True), centers(False)
+    moved = sum(abs(old[cell] - now[cell]) > 1e-9 for cell in now)
+    cg = ("gemini-3.5-flash", "tax.capital_gains_realizations.elasticity")
+    income = ("gemini-3.5-flash", "labor_supply.income_elasticity.prime_age")
+    answers = [
+        r["point_estimate"]
+        for r in map(json.loads, (results / "gemini-3.5-flash-elasticities-batch15" / "runs.jsonl").read_text().splitlines())
+        if r["quantity_id"] in (cg[1], income[1])
+    ]
+
+    def band(rows: list[dict[str, str]]) -> int:
+        return int(next(r for r in rows if r["Quantity"].startswith("Capital gains"))["Models in range"].split(" / ")[0])
+
+    band_old = band(_rows_at("paper/tables/benchmark-comparison-labor-tax.csv"))
+    band_new = band(read_rows("benchmark-comparison-labor-tax"))
+    country_old = _rows_at("results/correlates-country.csv")
+    country_new = list(csv.DictReader((results / "correlates-country.csv").read_text().splitlines()))
+    below_old, below_new = (sum(float(r["permutation_p"]) < 0.05 for r in rows) for rows in (country_old, country_new))
+    words = {2: "two", 3: "three", 4: "four", 6: "six"}
+    unsampled = sum(r["Sampling"].startswith("none accepted") for r in read_rows("harness-disclosure"))
+    low_p05 = sum(
+        float(r["ETI median [90%]"].split("[")[1].split(",")[0]) < 0.10 for r in read_rows("toy-top-rate-labor-tax")
+    )
+    spend, openrouter_july, _ = _logged_spend()
+    cost_old = re.search(r"for `\$([0-9.]+)` of request-log-tracked spend", published)
+    n_models = len({model for model, _ in now})
+    expected = f"""## Correction (2026-12-25) {{.unnumbered}}
+
+The version of this paper posted in August 2026 contained errors in its data processing and its text. This version corrects them.
+
+- **Withdrawn finding.** The paper said that Gemini 3.5 Flash's answers split between positive and negative values on two sign-sensitive quantities. They do not: all {sum(v < 0 for v in answers)} of those answers are negative. The parser dropped minus signs when it read answers that were not clean JSON. The corrected centers are `{now[cg]:.2f}` for capital gains realizations and `{now[income]:.3f}` for the income elasticity (published: `{old[cg]:+.3f}` and `{old[income]:+.3f}`).
+- **Other estimates.** The same parser sometimes took a number from an answer's prose instead of its stated median. The two parser errors together move {moved} of the {len(now)} main-panel centers. Capital-gains centers now lie inside the review band for all {band_new} models (published: {band_old}), and no US-lab versus Chinese-lab contrast in Table 7 reaches raw $p < 0.05$ (published: {words.get(below_old)} did).
+- **Rankings.** The most elastic model in each subpanel is unchanged. The labor-and-tax runner-up is now {" and ".join(labor_new[1])} (published: {" and ".join(labor_old[1])}), and the macro-and-trade runner-up is a tie between {" and ".join(sorted(macro_new[1], reverse=True))} (published: {" and ".join(macro_old[1])} alone). The ranking code also broke some exact ties and ranked rounded interval widths, which moves a few average ranks slightly.
+- **Variance and correlation.** Appendix Table A15 and the run-consistency correlations used the variance of run medians where they should have used the variance of run means. Appendix Table A3 called its correlations Spearman but did not rank the average ranks first; the lowest is now `{rho_new}` (published: `{rho_old}`).
+- **Counts and costs.** The panel holds {len(now) * 15:,} successful main-panel runs; the Data section said 11,310. Its request logs track `${spend:.2f}` of spend; the Data section said `${cost_old.group(1) if cost_old else None}` and left out {words.get(len(openrouter_july))} models whose logs do record costs.
+- **Statements that contradicted the paper's own data.** {words.get(unsampled, "?").capitalize()} Claude models accept no sampling parameters, not three. {words.get(low_p05, "?").capitalize()} models have an elasticity-of-taxable-income p05 below `0.10` in Table 4, where the text said none did. The PolicyBench association and the US-lab versus Chinese-lab gaps in top rates and taxable-income elasticities are smaller now than at earlier panel sizes, but they did not shrink at every step. Lab country is heavily confounded with serving path, not perfectly as the note to Table 7 said. Claude Sonnet 4.6 did use the backwards conversion formula that the April 19 prompt stated; the appendix said it did not.
+
+Three groups of retained answers still await a methodology call. Each is kept as stored. The appendix on correction details describes them, gives their effects, and lists the smaller text corrections; `paper/corrections/2026-09-25-changed-numbers.md` in the repository lists every changed table cell.
+"""
+    actual = _correction_summary()
+    got, want = actual.split(), expected.split()
+    first = next((i for i, pair in enumerate(zip(got, want)) if pair[0] != pair[1]), min(len(got), len(want)))
+    check(
+        "front note matches the data word for word",
+        got == want
+        and leaders_same
+        and len(answers) == 30
+        and band_new == n_models == 31
+        and below_new == 0
+        and "count of 11,310" not in published
+        and "11,310" in published,
+        f"first difference: paper {' '.join(got[first:first + 8])!r}, data {' '.join(want[first:first + 8])!r}",
+    )
+
+
+def _logged_spend() -> tuple[float, dict[str, float], dict[str, float]]:
+    """Tracked v4 spend: list-price estimates, else the cost OpenRouter returned.
+
+    Returns the total the Data section states, OpenRouter's July cost per model,
+    and the parts of the total. April clarify probes are outside the total.
+    """
+    from llm_econ_beliefs.model_registry import MODEL_REGISTRY_BY_ID, PANEL_MODEL_IDS
+
+    parts = {"april": 0.0, "july": 0.0, "grok-4.5": 0.0, "gemini-3.6-flash": 0.0, "qwen3.8-max": 0.0, "inkling": 0.0}
+    openrouter_july: dict[str, float] = {}
+    for model in PANEL_MODEL_IDS:
+        for batch in ("elasticities", "armington-clarify", "ies-clarify"):
+            path = REPO_ROOT / "results" / f"{model}-{batch}-batch15" / "requests.jsonl"
+            if not path.exists():
+                continue
+            rows = [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+            listed = sum(r["estimated_total_cost_usd"] or 0.0 for r in rows)
+            returned = sum((r.get("usage") or {}).get("cost") or 0.0 for r in rows)
+            if model in parts:
+                parts[model] += listed + returned
+            elif MODEL_REGISTRY_BY_ID[model].wave.lower().startswith("april"):
+                parts["april"] += listed if batch == "elasticities" else 0.0
+            elif returned:
+                openrouter_july[model] = openrouter_july.get(model, 0.0) + returned
+            else:
+                parts["july"] += listed
+    parts["openrouter-july"] = sum(openrouter_july.values())
+    return sum(parts.values()), openrouter_july, parts
+
+
+def verify_data_section_claims() -> None:
+    """Costs, serving roster, support bounds, and the wording mechanism."""
+    from statistics import median
+
+    from llm_econ_beliefs import parse_belief_response
+    from llm_econ_beliefs.model_registry import PANEL_MODEL_IDS
+    from llm_econ_beliefs.registry import get_quantity
+
+    results = REPO_ROOT / "results"
+    build_tables = _build_tables_module()
+    details = _correction_note()
+    spend, july, parts = _logged_spend()
+    original_five = sum(cost for model, cost in july.items() if model != "kimi-k3")
+    check(
+        "tracked v4 cost and its parts",
+        f"Total tracked v4 cost: request logs record `${spend:.2f}`. That is `${parts['april']:.2f}` for the April" in PAPER
+        and f"`${parts['july']:.2f}` for the July frontier additions" in PAPER
+        and f"`${parts['grok-4.5']:.2f}` for the late `grok-4.5` addition and `${parts['gemini-3.6-flash']:.2f}` for the "
+        "late `gemini-3.6-flash` addition" in PAPER
+        and f"`${parts['openrouter-july']:.2f}` for the six July models that ran through OpenRouter, of which `kimi-k3` "
+        f"is `${july['kimi-k3']:.2f}`" in PAPER
+        and f"`${parts['qwen3.8-max']:.2f}` and `${parts['inkling']:.2f}` for the August" in PAPER
+        and f"against `${original_five:.2f}` in their logs" in PAPER
+        and len(july) == 6
+        and f"`${parts['openrouter-july']:.2f}` in total. Adding it raises the tracked spend from `$85.17` to `${spend:.2f}`" in details,
+        f"got {spend:.4f} {({k: round(v, 4) for k, v in parts.items()})}",
+    )
+    page = (REPO_ROOT / "dashboard" / "src" / "app" / "process" / "page.tsx").read_text()
+    check("process page states the tracked cost", page.count(f"${spend:.2f}") == 2, f"expected {spend:.2f} twice")
+
+    outside, batches, unlogged = 0, {}, []
+    for model in PANEL_MODEL_IDS:
+        for line in (results / f"{model}-elasticities-batch15" / "runs.jsonl").read_text().splitlines():
+            row = json.loads(line)
+            quantity, stated = get_quantity(row["quantity_id"]), row.get("quantiles") or {}
+            if len(stated) == 5:
+                outside += (quantity.lower_support is not None and stated["p05"] < quantity.lower_support) or (
+                    quantity.upper_support is not None and stated["p95"] > quantity.upper_support
+                )
+        for batch in ("elasticities", "armington-clarify", "ies-clarify"):
+            path = results / f"{model}-{batch}-batch15" / "requests.jsonl"
+            if not path.exists():
+                unlogged.append(f"{model}-{batch}")
+            elif batch == "elasticities":
+                sizes = [json.loads(line)["batch_size"] for line in path.read_text().splitlines()]
+                batches[model] = (sizes.count(5), sizes.count(1))
+    openai = {m for m in PANEL_MODEL_IDS if m.startswith("gpt-")}
+    below = sorted(
+        (r.pooled_lower, r.model_name)
+        for r in build_tables.read_comparison_rows(build_tables.MAIN_COMPARISON_PATH)
+        if (floor := get_quantity(r.quantity_id).lower_support) is not None and r.pooled_lower < floor
+    )
+    check(
+        "support bounds yield to stated quantiles",
+        f"as {outside} of the 12,090 main-panel runs do, the reconstruction keeps the stated quantile" in PAPER
+        and [m for _, m in below] == ["grok-4.1-fast", "minimax-m3"]
+        and f"(`{below[0][0]:.3f}` for `Grok 4.1 Fast` on the first-decile substitution elasticity and `{below[1][0]:.3f}` "
+        "for `MiniMax M3` on the second-decile one)" in PAPER,
+        f"got {outside} runs, {below}",
+    )
+    check(
+        "request batching and logs",
+        all(batches[m] == ((78, 40) if m == "gpt-5.5" else (78, 0)) for m in openai)
+        and all(batches[m][0] == 0 for m in batches if m not in openai)
+        and "five completions per request, except the 40 re-elicited `gpt-5.5` runs, which ran one per request" in PAPER
+        and unlogged == ["claude-opus-4.7-armington-clarify"]
+        and "for every probe but `claude-opus-4.7`'s Armington clarification" in PAPER,
+        f"got {batches} without logs {unlogged}",
+    )
+
+    tax_id, net_id = build_tables.CAP_GAINS_TAX_RATE_ID, build_tables.CAP_GAINS_NET_OF_TAX_RATE_ID
+
+    def archived(model: str, quantity: str) -> list[dict]:
+        rows = build_tables._read_archived_runs_jsonl(
+            build_tables.WORDING_ARCHIVE_COMMIT, f"results/{model}-elasticities-batch15/runs.jsonl"
+        )
+        return [r for r in rows if r["quantity_id"] == quantity]
+
+    tax_points = [r["point_estimate"] for r in archived("gemini-3.1-pro-preview", tax_id)]
+    pairs: list[tuple[float, float | None]] = []
+    for row in archived("gemini-3.1-pro-preview", net_id):
+        try:
+            parsed: float | None = parse_belief_response(row["raw_response"], quantity_id=net_id).point_estimate
+        except ValueError:
+            parsed = None
+        pairs.append((row["point_estimate"], parsed))
+
+    def tau(points: list[float]) -> str:
+        return f"{build_tables._bootstrap_implied_tau_quantiles(tax_points, points)[1]:.3f}"
+
+    corrected = tau([stored if parsed is None else parsed for stored, parsed in pairs])
+    dropped = tau([stored for stored, parsed in pairs if parsed is not None])
+    both = tau([parsed for _, parsed in pairs if parsed is not None])
+    check(
+        "Gemini April 19 implied tau, decomposed",
+        sum(parsed is not None and parsed != stored for stored, parsed in pairs) == 3
+        and sum(parsed is None for _, parsed in pairs) == 5
+        and f"bootstrap median, `{tau([stored for stored, _ in pairs])}`, sits so far above" in PAPER
+        and f"correcting the three misread estimates alone gives `{corrected}`, dropping the five answers the corrected "
+        f"parser rejects alone gives `{dropped}`, and doing both gives `{both}`" in PAPER,
+        f"got {corrected} {dropped} {both}",
+    )
+
+    def cites(rows: list[dict]) -> tuple[int, int]:
+        texts = [re.sub(r"\s", "", r["raw_response"].replace("\\u03c4", "tau").replace("τ", "tau")) for r in rows]
+        right = [bool(re.search(r"\(1[-−]tau\)/tau", text)) for text in texts]
+        backwards = [bool(re.search(r"(?<!\(1-)tau/\(1[-−]tau\)", text)) for text in texts]
+        return sum(right), sum(b and not r for b, r in zip(backwards, right))
+
+    sonnet_now = [
+        r
+        for r in map(json.loads, (results / "claude-sonnet-4.6-elasticities-batch15" / "runs.jsonl").read_text().splitlines())
+        if r["quantity_id"] == net_id
+    ]
+    before, after = cites(archived("claude-sonnet-4.6", net_id)), cites(sonnet_now)
+    check(
+        "Sonnet 4.6 cites the formula its prompt states",
+        before == (0, 15)
+        and after == (14, 1)
+        and "all 15 of its April 19 net-of-tax answers cite the backwards multiplier $\\tau/(1-\\tau)$, and 14 of its 15 "
+        "April 21 answers cite the corrected $(1-\\tau)/\\tau$" in PAPER,
+        f"got {before} then {after}",
+    )
+
+    differs = coherent = 0
+    for model in PANEL_MODEL_IDS:
+        rows = [json.loads(line) for line in (results / f"{model}-elasticities-batch15" / "runs.jsonl").read_text().splitlines()]
+        tax = [r["point_estimate"] for r in rows if r["quantity_id"] == tax_id]
+        net = [r["point_estimate"] for r in rows if r["quantity_id"] == net_id]
+        if median(net) <= 0:
+            continue
+        coherent += 1
+        paired = median(-(a / b) / (1 - a / b) for a in tax for b in net)
+        ratio = median(tax) / median(net)
+        differs += abs(paired - (-ratio / (1 - ratio))) > 1e-9
+    check(
+        "paired implied tau versus the pooled medians",
+        f"across all 225 pairs the two differ for {differs} of the {coherent} sign-consistent models" in PAPER
+        and "Jensen" not in PAPER[: PAPER.find("## Appendix: Correction Details")],
+        f"got {differs} of {coherent}",
+    )
+
+    correlates = list(csv.DictReader((results / "correlates-spearman.csv").read_text().splitlines()))
+    overall = next(r for r in correlates if r["predictor"].startswith("Overall") and r["outcome"] == "ETI pooled median")
+    clears = [float(overall[c]) < 0.05 for c in ("holm_adjusted_p", "bh_adjusted_p")]
+    check(
+        "abstract states the capability association",
+        f"(Spearman $\\rho \\approx {float(overall['spearman_rho']):.1f}$, raw $p \\approx {float(overall['raw_p']):.2f}$), an "
+        f"association that is weaker at {overall['n_models']} shared models than at any smaller overlap and survives neither "
+        "Holm nor Benjamini-Hochberg correction" in PAPER
+        and clears == [False, False],
+        f"got {overall['spearman_rho']} {clears}",
     )
 
 
@@ -2533,6 +2814,8 @@ def main() -> int:
     CHECKS_RUN[0] = 0
     verify_correction_note()
     verify_corrected_statements()
+    verify_front_note()
+    verify_data_section_claims()
     verify_cited_tables_fresh()
     verify_superlatives()
     verify_top_rate()

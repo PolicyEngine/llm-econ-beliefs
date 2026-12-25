@@ -2,12 +2,12 @@ Note: Canonical 13-quantity subpanel. Average predictive-uncertainty ranks are c
 
 | Model | Avg pooled rank | Avg REML rank | Avg Bayes rank | Max rank spread |
 | --- | --- | --- | --- | --- |
-| Claude Fable 5 | 6.92 | 7.81 | 7.23 | 0.88 |
+| Claude Fable 5 | 6.88 | 7.81 | 7.23 | 0.92 |
 | Gemini 3.6 Flash | 7.62 | 10.46 | 9.27 | 2.85 |
 | Claude Haiku 4.5 | 9.38 | 8.62 | 8.46 | 0.92 |
 | Claude Opus 4.7 | 9.62 | 13.38 | 11.92 | 3.77 |
 | Claude Sonnet 5 | 9.92 | 12.46 | 11.62 | 2.54 |
-| Gemini 3.5 Flash | 11.08 | 13.31 | 14 | 2.92 |
+| Gemini 3.5 Flash | 11.08 | 13.27 | 14 | 2.92 |
 | Claude Opus 4.8 | 11.19 | 14.73 | 13.92 | 3.54 |
 | Gemini 3.1 Pro | 11.19 | 10 | 10.31 | 1.19 |
 | Inkling | 12.08 | 9.23 | 9.85 | 2.85 |
@@ -28,8 +28,8 @@ Note: Canonical 13-quantity subpanel. Average predictive-uncertainty ranks are c
 | Qwen 3.8 Max | 19.46 | 18.35 | 18.62 | 1.12 |
 | DeepSeek V4 Pro | 20.46 | 16.23 | 18.69 | 4.23 |
 | Qwen 3.7 Max | 20.54 | 18.58 | 19.12 | 1.96 |
-| GLM-5.2 | 20.85 | 17.23 | 18.81 | 3.62 |
+| GLM-5.2 | 20.85 | 17.27 | 18.81 | 3.58 |
 | Kimi K2.6 | 22.54 | 18.54 | 19 | 4 |
 | GPT-5.4 mini | 23.12 | 21.54 | 21.58 | 1.58 |
-| Grok 4.20 | 24 | 23.23 | 22.38 | 1.62 |
+| Grok 4.20 | 24.04 | 23.23 | 22.38 | 1.65 |
 | GPT-5.6 Luna | 26.15 | 26 | 25.77 | 0.38 |

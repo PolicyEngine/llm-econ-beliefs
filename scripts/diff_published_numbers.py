@@ -68,8 +68,15 @@ def diff_csv(old: Path, new: Path) -> tuple[list[str], list[tuple[str, str, str,
     old_header, old_rows = _read_csv(old)
     new_header, new_rows = _read_csv(new)
     if old_header != new_header:
-        notes.append(f"header changed: {old_header} -> {new_header}")
-        return notes, changes
+        if len(old_header) != len(new_header):
+            notes.append(f"header changed: {old_header} -> {new_header}")
+            return notes, changes
+        # Renamed columns: say so, then compare the cells by position.
+        notes += [
+            f"column renamed: {old_name} -> {new_name}"
+            for old_name, new_name in zip(old_header, new_header)
+            if old_name != new_name
+        ]
     if len(old_rows) != len(new_rows):
         notes.append(f"row count changed: {len(old_rows)} -> {len(new_rows)}")
     # Same rows in a new order (tables sorted by a value that moved): match
@@ -131,11 +138,13 @@ def main(argv: list[str] | None = None) -> int:
         total_cells += len(changes)
         lines += [f"## `{relative}` ({len(changes)} cells)", ""]
         lines += [f"- {note}" for note in notes]
+        if notes and changes:
+            lines.append("")  # a table must not run on from the notes above it
         if changes:
             lines += ["| line | row | column | old | new |", "|---|---|---|---|---|"]
             lines += [
-                f"| {line} | {label} | {column} | {old_value} | {new_value} |"
-                for line, label, column, old_value, new_value in changes
+                "| " + " | ".join(cell.replace("|", "\\|") for cell in change) + " |"
+                for change in changes
             ]
         lines.append("")
 

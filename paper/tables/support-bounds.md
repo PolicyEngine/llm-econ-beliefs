@@ -1,4 +1,4 @@
-Note: Registry support bounds used for quantile-bin reconstruction, tail extrapolation, and the transforms behind the REML and Bayesian estimators. Unbounded sides use a tail-extrapolation rule that extends 0.25 x the adjacent inter-quantile gap beyond the elicited p05/p95.
+Note: Registry support bounds used for quantile-bin reconstruction, tail extrapolation, and the transforms behind the REML and Bayesian estimators. Unbounded sides use a tail-extrapolation rule that extends 0.25 x the adjacent inter-quantile gap beyond the elicited p05/p95. A bound is not a hard limit: when a run states a p05 or p95 outside it, the reconstruction keeps the stated value.
 
 | Quantity | Quantity id | Lower support | Upper support |
 | --- | --- | --- | --- |

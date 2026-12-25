@@ -52,6 +52,16 @@ def test_synced_render_applied_the_project_config() -> None:
     assert spans and unresolved == []
 
 
+def test_synced_render_needs_no_script_for_math() -> None:
+    # The wrapper's iframe sandbox runs no scripts, so formulas must be MathML.
+    html = (WEB / "index.html").read_text()
+    assert html.count("<math") >= 100
+    assert "mathjax" not in html.lower()
+    # A stray dollar sign in the manuscript turns the prose after it into math.
+    for formula in re.findall(r"<math.*?</math>", html, flags=re.S):
+        assert len(re.findall(r"<mi[^>]*>[A-Za-z]</mi>", formula)) < 25, formula[:200]
+
+
 def _inflated_pdf_streams(path: Path) -> bytes:
     data = path.read_bytes()
     chunks = []

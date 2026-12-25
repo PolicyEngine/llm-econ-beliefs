@@ -450,9 +450,18 @@ def implied_top_rates(eti: float, calibration: dict[str, float]) -> tuple[float,
     )
 
 
+def rank_key(value: float) -> float:
+    """Drop floating-point noise so equal quantities tie, as build_tables does."""
+    return float(f"{value:.12g}")
+
+
 def rank_map(values: dict[str, float], *, reverse: bool = False) -> dict[str, float]:
     """Tie-averaged ranks, matching build_tables.average_ranks."""
-    ordered = sorted(values.items(), key=lambda item: item[1], reverse=reverse)
+    ordered = sorted(
+        ((key, rank_key(value)) for key, value in values.items()),
+        key=lambda item: item[1],
+        reverse=reverse,
+    )
     ranks: dict[str, float] = {}
     index = 0
     while index < len(ordered):
@@ -473,7 +482,8 @@ def spearman(xs: list[float], ys: list[float]) -> float:
     if not correlation_inputs_are_valid(xs, ys):
         return float("nan")
 
-    def to_ranks(values: list[float]) -> list[float]:
+    def to_ranks(raw: list[float]) -> list[float]:
+        values = [rank_key(value) for value in raw]
         indexed = sorted(range(len(values)), key=lambda i: values[i])
         ranks = [0.0] * len(values)
         i = 0

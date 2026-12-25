@@ -156,7 +156,8 @@ export default async function ModelPage({ params }: PageProps) {
               style={{ color: "var(--muted-foreground)" }}
             >
               From the paper&apos;s per-model disclosure (Appendix A16). The
-              prompt and repeated-run design are identical across models; the
+              repeated-run design is the same for every model, and so is the
+              prompt on 23 of the 26 quantities; the
               output mechanism follows each provider&apos;s API surface.
             </p>
             <dl

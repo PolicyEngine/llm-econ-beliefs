@@ -70,8 +70,9 @@ export default function MethodsPage() {
             18 in July 2026 (six frontier updates, five Chinese-lab
             models, the GPT-5.6 family, and late Grok 4.5, Kimi K3,
             Gemini 3.6 Flash, and Claude Opus 5 additions), and 2 in
-            August 2026 (Qwen 3.8 Max and Inkling), all under identical
-            prompts. 26 U.S.-scoped quantities: 9 headline elasticities in
+            August 2026 (Qwen 3.8 Max and Inkling), all under the
+            same v4 prompts, except that the three sign-clarified quantities
+            use one of two clarifier wordings. 26 U.S.-scoped quantities: 9 headline elasticities in
             two subpanels, 4 calibration parameters, a capital-gains
             convention sibling, and 12 simulation-facing coefficients.
             12,090 successful runs, every one accepted as parsed at collection, with every

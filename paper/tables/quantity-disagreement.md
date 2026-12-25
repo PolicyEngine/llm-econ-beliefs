@@ -5,7 +5,7 @@ Note: Canonical elasticity subpanel only, sorted by cross-model spread in pooled
 | Armington elasticity | Qwen 3.8 Max | 0.947 | Claude Sonnet 5 | 3.18 | 2.233 | 5.305 | 0.421 |
 | Intertemporal elasticity of substitution | Qwen 3.8 Max | 0.413 | Gemini 3.1 Pro | 1.467 | 1.053 | 1.792 | 0.588 |
 | Capital gains realizations elasticity | GPT-5.4 mini | -0.93 | MiniMax M3 | -0.327 | 0.603 | 1.797 | 0.335 |
-| Coefficient of relative risk aversion | Claude Haiku 4.5 | 1.567 | GLM-5.2 | 2.1 | 0.533 | 8.117 | 0.066 |
+| Coefficient of relative risk aversion | Claude Haiku 4.5 | 1.567 | GLM-5.2 | 2.1 | 0.533 | 8.118 | 0.066 |
 | Employment participation elasticity of single mothers | GPT-5.4 nano | 0.213 | Qwen 3.7 Max | 0.717 | 0.503 | 1.254 | 0.401 |
 | Frisch elasticity of labor supply | Claude Haiku 4.5 | 0.283 | GPT-5.4 nano | 0.593 | 0.31 | 1.313 | 0.236 |
 | Elasticity of substitution between capital and labor | Qwen 3.7 Max | 0.593 | GPT-5.4 mini | 0.883 | 0.29 | 1.11 | 0.261 |

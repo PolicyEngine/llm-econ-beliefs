@@ -222,14 +222,14 @@ and takes roughly 1–2 hours of wall time. The full committed panel is
 in six waves: the 11-model April wave via this driver (~$23), the
 6-model July frontier wave (~$38 including clarify probes), the
 5-model Chinese-lab wave through OpenRouter (~$29 at the account
-level, including recovered failures), the 3-model GPT-5.6 wave
+level, including recovered failures; ~$16 of it in the request logs),
+the 3-model GPT-5.6 wave
 (request-level costs untracked), the late Grok 4.5, Kimi K3,
-Gemini 3.6 Flash, and Claude Opus 5 additions ($2.71 and $2.99 tracked
-for Grok 4.5 and Gemini 3.6 Flash; ~$10.69 and ~$11.30 estimated from
-logged tokens for Kimi K3 and Claude Opus 5), and the August Qwen 3.8
-Max and Inkling additions ($10.61 and $7.97 tracked — OpenRouter now
-reports per-request costs, so their logs carry them, including the
-failed attempts their recovery replaced). Set provider API keys in your
+Gemini 3.6 Flash, and Claude Opus 5 additions ($2.71, $10.26 and $2.99
+tracked for the first three; ~$11.30 estimated from logged tokens for
+Claude Opus 5), and the August Qwen 3.8 Max and Inkling additions
+($10.61 and $7.97 tracked). OpenRouter returns a cost with each request,
+and the logs of all eight OpenRouter models carry it. Set provider API keys in your
 environment first (`OPENROUTER_API_KEY` for the Chinese-lab models).
 If any runs fail on infrastructure errors,
 `scripts/rerun_failed_runs.py` re-elicits the failed slots in place
@@ -258,16 +258,18 @@ See `results/README.md` for the result-directory naming convention and
 a note on how the per-quantity fallback affects `summary.csv` cost
 aggregation.
 
-### (c) July 2026 model additions
+### (c) July and August 2026 model additions
 
-Fourteen models released after the April rerun extend the panel under
-the same v4 prompts, in three waves: the frontier updates (`gpt-5.5`,
+Twenty models released after the April rerun extend the panel under
+the same v4 prompts: the frontier updates (`gpt-5.5`,
 `claude-fable-5`, `claude-opus-4.8`, `claude-sonnet-5`,
 `gemini-3.5-flash`, `grok-4.3`), the Chinese-lab wave
 (`deepseek-v4-pro`, `qwen-3.7-max`, `kimi-k2.6`, `glm-5.2`,
-`minimax-m3`, served through OpenRouter), and the GPT-5.6 family
-(`gpt-5.6-sol`, `gpt-5.6-luna`, `gpt-5.6-terra`). Re-elicit any subset
-with:
+`minimax-m3`, served through OpenRouter), the GPT-5.6 family
+(`gpt-5.6-sol`, `gpt-5.6-luna`, `gpt-5.6-terra`), the late July additions
+(`grok-4.5`, `kimi-k3`, `gemini-3.6-flash`, `claude-opus-5`), and the
+August additions (`qwen3.8-max`, `inkling`). The driver accepts any
+panel model. Re-elicit any subset with:
 
 ```bash
 .venv/bin/python scripts/run_v4_new_models.py --models <comma-separated-ids>

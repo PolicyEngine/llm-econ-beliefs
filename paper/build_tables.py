@@ -400,8 +400,9 @@ def main() -> int:
         stem="harness-disclosure",
         rows=build_harness_disclosure_table(),
         note=(
-            "Per-model generation-harness configuration. The prompt text and repeated-run design are identical "
-            "across models; the structured-output mechanism, completion budget, sampling regime, and reasoning "
+            "Per-model generation-harness configuration. The repeated-run design is the same for every model. So is "
+            "the prompt text on 23 of the 26 quantities; the three sign-clarified quantities use two clarifier "
+            "wordings, one for seven April models and one for the other 24. The structured-output mechanism, completion budget, sampling regime, and reasoning "
             "configuration follow each provider's API surface and are therefore confounded with model identity. "
             "Completion budgets are truncation guards: reasoning tokens count against them on models that reason, "
             "so budgets were raised where required to avoid truncation. Identifiers marked alias float with "
@@ -435,7 +436,8 @@ def main() -> int:
         note=(
             "Registry support bounds used for quantile-bin reconstruction, tail extrapolation, and the transforms "
             "behind the REML and Bayesian estimators. Unbounded sides use a tail-extrapolation rule that extends "
-            "0.25 x the adjacent inter-quantile gap beyond the elicited p05/p95."
+            "0.25 x the adjacent inter-quantile gap beyond the elicited p05/p95. A bound is not a hard limit: when a "
+            "run states a p05 or p95 outside it, the reconstruction keeps the stated value."
         ),
     )
     mechanism_ablation = build_mechanism_ablation_table(canonical_rows)
@@ -464,8 +466,10 @@ def main() -> int:
             "symmetric if-and-only-if clauses, worked magnitude example, corrected identity). April 19 runs "
             f"are read from git history (commit {WORDING_ARCHIVE_COMMIT[:8]}); every cell's prompt text is "
             "byte-verified against the original wording preserved in the seven holdout models' committed "
-            "archives and against the current prompt builder's revised wording. Each cell pools 15 runs with "
-            "the headline piecewise-uniform mixture. The comparison is not a pure wording experiment: the "
+            "archives and against the current prompt builder's revised wording. Each cell pools 15 runs. "
+            "The headline piecewise-uniform mixture gives every width but one: five of the 15 April 19 answers in "
+            "Gemini 3.1 Pro's net-of-tax cell lack full quantiles, so that width uses the clipped normal "
+            "approximation. The comparison is not a pure wording experiment: the "
             "April 21 re-elicitation also moved to the per-quantity fallback harness that added request "
             "logging, and two days elapsed between elicitations, so wording is confounded with harness path "
             "and time."
@@ -480,7 +484,8 @@ def main() -> int:
             "15 net-of-tax-rate runs for the four models elicited under both v4 clarifier wordings. Bands as "
             "in Appendix Table A9: LTCG-rate [0.15, 0.37], ordinary-income-rate (0.37, 0.55]. All eight "
             "model-wording cells are sign-consistent (tax-rate median < 0 < net-of-tax median), so the "
-            "identity's premise holds throughout. See the Table A18 note for the harness-path confound."
+            "identity's premise holds throughout. Each share is taken over the draws that give a finite tau; "
+            "Gemini 3.1 Pro's original wording is the only cell with undefined draws (78 of 1,000). See the Table A18 note for the harness-path confound."
         ),
     )
     if grok_failures:
@@ -558,9 +563,9 @@ def main() -> int:
                 "model whose two answers are jointly consistent with a single tau prior implies one "
                 "specific tau. The implied-tau column reports the median and 90 percent interval of "
                 "1000 bootstrap draws that independently sample one tax-rate run and one "
-                "net-of-tax-rate run from the 15 runs of each; this is not the plug-in ratio of "
-                "medians, which differs from the bootstrap median because tau = -rho / (1 - rho) is "
-                "nonlinear in rho (Jensen's inequality). The band flag is computed against the "
+                "net-of-tax-rate run from the 15 runs of each; this can differ from the tau that the two pooled "
+                "medians imply, because the median of ratios formed pair by pair is generally not the ratio "
+                "of the two medians. The band flag is computed against the "
                 "bootstrap median. 'LTCG-rate consistent' marks an implied median tau in [0.15, 0.37] "
                 "(U.S. top-bracket long-term-capital-gains envelope, federal LTCG plus NIIT plus high "
                 "state); 'ordinary-income-rate consistent' marks (0.37, 0.55] (federal ordinary-income "
@@ -1362,7 +1367,7 @@ def build_cap_gains_convention_audit_table(
     ord_lo, ord_hi = CAP_GAINS_ORDINARY_INCOME_TAU_RANGE
     band_column = (
         f"Band (LTCG [{ltcg_lo:.2f}, {ltcg_hi:.2f}], "
-        f"ordinary-income [{ord_lo:.2f}, {ord_hi:.2f}])"
+        f"ordinary-income ({ord_lo:.2f}, {ord_hi:.2f}])"
     )
     table_rows: list[dict[str, object]] = []
     for model_name in both:
@@ -1612,9 +1617,33 @@ def build_grok_failure_table() -> list[dict[str, object]]:
 
 
 def read_comparison_rows(path: Path) -> list[ComparisonRow]:
+    """Read the comparison CSV, with full-precision interval endpoints.
+
+    The CSV prints each interval to four significant digits, which can reorder
+    models with nearly equal widths. The endpoints therefore come from the
+    ``summary.csv`` of the run directory each row names; the printed interval
+    must still agree with them.
+    """
     rows = []
+    summaries: dict[str, dict[str, tuple[float, float]]] = {}
     for row in read_csv(path):
-        pooled_lower, pooled_upper = parse_interval(row["pooled_90_interval"])
+        source_dir = resolve_source_dir(row["source_dir"])
+        if source_dir not in summaries:
+            summaries[source_dir] = {
+                summary["quantity_id"]: (
+                    float(summary["pooled_lower_bound"]),
+                    float(summary["pooled_upper_bound"]),
+                )
+                for summary in read_csv(Path(source_dir) / "summary.csv")
+                if summary["pooled_lower_bound"] and summary["pooled_upper_bound"]
+            }
+        pooled_lower, pooled_upper = summaries[source_dir][row["quantity_id"]]
+        printed = tuple(float(f"{bound:.4g}") for bound in (pooled_lower, pooled_upper))
+        if printed != parse_interval(row["pooled_90_interval"]):
+            raise ValueError(
+                f"{path} is stale for {row['model_name']} {row['quantity_id']}: "
+                f"{row['pooled_90_interval']} versus {printed} in {source_dir}/summary.csv"
+            )
         rows.append(
             ComparisonRow(
                 model_name=row["model_name"],
@@ -1627,7 +1656,7 @@ def read_comparison_rows(path: Path) -> list[ComparisonRow]:
                 cost_per_run_usd=float(row["usage_estimated_total_cost_usd_per_successful_run"])
                 if row["usage_estimated_total_cost_usd_per_successful_run"]
                 else None,
-                source_dir=resolve_source_dir(row["source_dir"]),
+                source_dir=source_dir,
             )
         )
     return rows
@@ -1977,8 +2006,10 @@ def spearman_rank_correlation(
     if len(keys) < 2:
         return 1.0
 
-    left_values = [left[key] for key in keys]
-    right_values = [right[key] for key in keys]
+    left_ranks = average_ranks({key: left[key] for key in keys}, reverse=False)
+    right_ranks = average_ranks({key: right[key] for key in keys}, reverse=False)
+    left_values = [left_ranks[key] for key in keys]
+    right_values = [right_ranks[key] for key in keys]
     left_mean = mean(left_values)
     right_mean = mean(right_values)
 
@@ -1997,8 +2028,22 @@ def spearman_rank_correlation(
     return numerator / (left_denominator * right_denominator)
 
 
+def rank_key(value: float) -> float:
+    """Drop floating-point noise so that equal quantities tie.
+
+    Two models whose 15 answers have the same sum can store means that differ
+    in the last bit. Twelve significant digits is far finer than any elicited
+    answer and far coarser than that noise.
+    """
+    return float(f"{value:.12g}")
+
+
 def average_ranks(values: dict[str, float], *, reverse: bool) -> dict[str, float]:
-    ordered = sorted(values.items(), key=lambda item: item[1], reverse=reverse)
+    ordered = sorted(
+        ((key, rank_key(value)) for key, value in values.items()),
+        key=lambda item: item[1],
+        reverse=reverse,
+    )
     ranks: dict[str, float] = {}
     position = 1
     index = 0

@@ -179,7 +179,9 @@ export default function Home() {
               title={
                 geminiNegative === geminiRuns.length
                   ? "Correction: Gemini 3.5 Flash has no sign split"
-                  : "Gemini 3.5 Flash splits on capital-gains sign"
+                  : geminiNegative > 0 && geminiPositive > 0
+                    ? "Gemini 3.5 Flash splits on capital-gains sign"
+                    : "Gemini 3.5 Flash's capital-gains sign"
               }
               href={
                 capGains

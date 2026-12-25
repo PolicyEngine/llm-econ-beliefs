@@ -280,17 +280,17 @@ export default function ProcessPage() {
             style={mutedStyle}
           >
             The paper&apos;s Data section carries the full accounting:{" "}
-            <span style={cellStyle}>$66.59</span> of request-log-tracked
+            <span style={cellStyle}>$111.34</span> of request-log-tracked
             spend — $23.15 for the April main-panel rerun, $37.74 for the
             July frontier additions across their main panel and clarify
-            probes, $2.71 for the late Grok 4.5 addition, and $2.99 for the
-            late Gemini 3.6 Flash addition. The five original Chinese-lab
-            models cost $29.25 at the OpenRouter account level, including
-            the failed calls their recovery replaced; per-request costs for
-            those models, for Kimi K3 (logged tokens imply roughly $10.69 at
-            list prices), and for the GPT-5.6 family are untracked in the
-            request logs and appear as em dashes below rather than as
-            zeros. Dispersion among tracked models is large — the most
+            probes, $2.71 for the late Grok 4.5 addition, $2.99 for the
+            late Gemini 3.6 Flash addition, $26.16 for the six July models
+            served through OpenRouter, and $10.61 and $7.97 for the August
+            Qwen 3.8 Max and Inkling additions. The logs for Claude Opus 5
+            and the GPT-5.6 family record no cost. The table below uses
+            list-price estimates only, so it shows an em dash, not a zero,
+            for those models and for the OpenRouter ones. Dispersion among
+            the models with estimates is large — the most
             expensive, Claude Fable 5, whose always-on reasoning is billed
             as output tokens, costs roughly 310 times the cheapest, Grok 4.1
             Fast.
@@ -358,9 +358,9 @@ export default function ProcessPage() {
             Tracked cells above sum to {formatUsd(trackedTotal)} across the
             main elicitation batches this site serves ({trackedRows.length} of{" "}
             {costRows.length}{" "}
-            models); the paper&apos;s $66.59 additionally
-            includes the clarify probes archived alongside them. Costs are
-            estimated from logged token usage at provider list prices;
+            models); the paper&apos;s $111.34 also includes the July and
+            August clarify probes and the costs OpenRouter returned with its
+            requests. Costs here are estimated from logged token usage at provider list prices;
             sources and as-of dates are recorded in{" "}
             <a
               className="underline underline-offset-2"

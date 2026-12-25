@@ -3,7 +3,7 @@
 Old: `22b4cee (origin/main before the correction; results/ and paper/ identical to 959a9d0)`  
 New: `this branch (regenerated)`
 
-2789 cells changed across 120 CSV files; 19 Markdown tables changed (shown as line diffs).
+2843 cells changed across 120 CSV files; 22 Markdown tables changed (shown as line diffs).
 
 ## `paper/tables/armington-clarify-delta.csv` (7 cells)
 
@@ -26,6 +26,8 @@ New: `this branch (regenerated)`
 | 6 | Income elasticity of labor supply / [-0.15, -0.05] / 26 / 31 | Model max center | 0.011 | -0.001 |
 
 ## `paper/tables/cap-gains-convention-audit.csv` (9 cells)
+
+- column renamed: Band (LTCG [0.15, 0.37], ordinary-income [0.37, 0.55]) -> Band (LTCG [0.15, 0.37], ordinary-income (0.37, 0.55])
 
 | line | row | column | old | new |
 |---|---|---|---|---|
@@ -51,14 +53,14 @@ New: `this branch (regenerated)`
 | 4 | Avg interval-width rank (1 = tightest) / 13.789 (24) / 20.308 (7) | Permutation p | 0.029 | 0.055 |
 | 4 | Avg interval-width rank (1 = tightest) / 13.789 (24) / 20.308 (7) | Holm p | 0.107 | 0.222 |
 | 4 | Avg interval-width rank (1 = tightest) / 13.789 (24) / 20.308 (7) | BH p | 0.057 | 0.139 |
-| 5 | Mean |center|, labor-and-tax / 0.368 (24) / 0.324 (7) | China median (n) | 0.324 (7) | 0.334 (7) |
-| 5 | Mean |center|, labor-and-tax / 0.368 (24) / 0.324 (7) | China - US | -0.044 | -0.034 |
-| 5 | Mean |center|, labor-and-tax / 0.368 (24) / 0.324 (7) | Permutation p | 0.027 | 0.079 |
-| 5 | Mean |center|, labor-and-tax / 0.368 (24) / 0.324 (7) | Holm p | 0.107 | 0.237 |
-| 5 | Mean |center|, labor-and-tax / 0.368 (24) / 0.324 (7) | BH p | 0.057 | 0.139 |
-| 6 | Mean |center|, macro-and-trade / 1.162 (24) / 1.038 (7) | Permutation p | 0.169 | 0.168 |
-| 6 | Mean |center|, macro-and-trade / 1.162 (24) / 1.038 (7) | Holm p | 0.209 | 0.237 |
-| 6 | Mean |center|, macro-and-trade / 1.162 (24) / 1.038 (7) | BH p | 0.169 | 0.168 |
+| 5 | Mean \|center\|, labor-and-tax / 0.368 (24) / 0.324 (7) | China median (n) | 0.324 (7) | 0.334 (7) |
+| 5 | Mean \|center\|, labor-and-tax / 0.368 (24) / 0.324 (7) | China - US | -0.044 | -0.034 |
+| 5 | Mean \|center\|, labor-and-tax / 0.368 (24) / 0.324 (7) | Permutation p | 0.027 | 0.079 |
+| 5 | Mean \|center\|, labor-and-tax / 0.368 (24) / 0.324 (7) | Holm p | 0.107 | 0.237 |
+| 5 | Mean \|center\|, labor-and-tax / 0.368 (24) / 0.324 (7) | BH p | 0.057 | 0.139 |
+| 6 | Mean \|center\|, macro-and-trade / 1.162 (24) / 1.038 (7) | Permutation p | 0.169 | 0.168 |
+| 6 | Mean \|center\|, macro-and-trade / 1.162 (24) / 1.038 (7) | Holm p | 0.209 | 0.237 |
+| 6 | Mean \|center\|, macro-and-trade / 1.162 (24) / 1.038 (7) | BH p | 0.169 | 0.168 |
 
 ## `paper/tables/correlates-model-summary.csv` (24 cells)
 
@@ -98,51 +100,82 @@ New: `this branch (regenerated)`
 | 21 | Gemini 3.5 Flash / [0.07895, 2.11] / [0.1037, 1.899] | Old center | 0.933 | 0.987 |
 | 21 | Gemini 3.5 Flash / [0.07895, 2.11] / [0.1037, 1.899] | Change | -0.367 | -0.42 |
 
-## `paper/tables/leave-one-organization-out-appendix.csv` (12 cells)
+## `paper/tables/leave-one-organization-out-appendix.csv` (27 cells)
 
 | line | row | column | old | new |
 |---|---|---|---|---|
+| 2 | Labor/tax / Alibaba / Claude Sonnet 4.6 | Spearman rho | 0.999 | 0.995 |
 | 2 | Labor/tax / Alibaba / Claude Sonnet 4.6 | Max avg-rank shift | 1.833 | 1.667 |
-| 3 | Labor/tax / Anthropic / Grok 4.20 | Spearman rho | 0.994 | 0.993 |
+| 3 | Labor/tax / Anthropic / Grok 4.20 | Spearman rho | 0.994 | 0.99 |
 | 3 | Labor/tax / Anthropic / Grok 4.20 | Top retained model, full panel | Grok 4.20 | Grok 4.5 |
 | 3 | Labor/tax / Anthropic / Grok 4.20 | Top retained model, leave-out | Grok 4.20 | Grok 4.5 |
+| 4 | Labor/tax / DeepSeek / Claude Sonnet 4.6 | Spearman rho | 0.999 | 1.0 |
+| 5 | Labor/tax / Google / Claude Sonnet 4.6 | Spearman rho | 0.995 | 0.986 |
+| 6 | Labor/tax / MiniMax / Claude Sonnet 4.6 | Spearman rho | 1.0 | 0.998 |
 | 6 | Labor/tax / MiniMax / Claude Sonnet 4.6 | Max avg-rank shift | 0.833 | 0.5 |
 | 7 | Labor/tax / Moonshot AI / Claude Sonnet 4.6 | Max avg-rank shift | 2.0 | 1.667 |
+| 8 | Labor/tax / OpenAI / Claude Sonnet 4.6 | Spearman rho | 0.997 | 0.99 |
 | 8 | Labor/tax / OpenAI / Claude Sonnet 4.6 | Max avg-rank shift | 5.667 | 5.583 |
 | 9 | Labor/tax / Thinking Machines / Claude Sonnet 4.6 | Spearman rho | 0.999 | 1.0 |
 | 9 | Labor/tax / Thinking Machines / Claude Sonnet 4.6 | Max avg-rank shift | 1.0 | 0.917 |
+| 10 | Labor/tax / Zhipu AI / Claude Sonnet 4.6 | Spearman rho | 1.0 | 0.999 |
+| 11 | Labor/tax / xAI / Claude Sonnet 4.6 | Spearman rho | 0.998 | 0.994 |
 | 11 | Labor/tax / xAI / Claude Sonnet 4.6 | Max avg-rank shift | 3.5 | 3.333 |
+| 12 | Macro/trade / Alibaba / Grok 4.3 | Spearman rho | 1.0 | 0.999 |
+| 13 | Macro/trade / Anthropic / Grok 4.3 | Spearman rho | 0.998 | 0.997 |
+| 14 | Macro/trade / DeepSeek / Grok 4.3 | Spearman rho | 1.0 | 0.999 |
+| 15 | Macro/trade / Google / Grok 4.3 | Spearman rho | 0.998 | 0.994 |
+| 16 | Macro/trade / MiniMax / Grok 4.3 | Spearman rho | 1.0 | 0.999 |
+| 17 | Macro/trade / Moonshot AI / Grok 4.3 | Spearman rho | 1.0 | 0.999 |
 | 18 | Macro/trade / OpenAI / Grok 4.3 | Top retained model, leave-out | Grok 4.20 | Grok 4.3 |
+| 20 | Macro/trade / Zhipu AI / Grok 4.3 | Spearman rho | 1.0 | 0.999 |
+| 21 | Macro/trade / xAI / GPT-5.6 Luna | Spearman rho | 0.999 | 0.997 |
 | 21 | Macro/trade / xAI / GPT-5.6 Luna | Top retained model, leave-out | GPT-5.4 nano | GPT-5.6 Luna |
 
-## `paper/tables/leave-one-provider-out-appendix.csv` (12 cells)
+## `paper/tables/leave-one-provider-out-appendix.csv` (27 cells)
 
 | line | row | column | old | new |
 |---|---|---|---|---|
+| 2 | Labor/tax / Alibaba / Claude Sonnet 4.6 | Spearman rho | 0.999 | 0.995 |
 | 2 | Labor/tax / Alibaba / Claude Sonnet 4.6 | Max avg-rank shift | 1.833 | 1.667 |
-| 3 | Labor/tax / Anthropic / Grok 4.20 | Spearman rho | 0.994 | 0.993 |
+| 3 | Labor/tax / Anthropic / Grok 4.20 | Spearman rho | 0.994 | 0.99 |
 | 3 | Labor/tax / Anthropic / Grok 4.20 | Top retained model, full panel | Grok 4.20 | Grok 4.5 |
 | 3 | Labor/tax / Anthropic / Grok 4.20 | Top retained model, leave-out | Grok 4.20 | Grok 4.5 |
+| 4 | Labor/tax / DeepSeek / Claude Sonnet 4.6 | Spearman rho | 0.999 | 1.0 |
+| 5 | Labor/tax / Google / Claude Sonnet 4.6 | Spearman rho | 0.995 | 0.986 |
+| 6 | Labor/tax / MiniMax / Claude Sonnet 4.6 | Spearman rho | 1.0 | 0.998 |
 | 6 | Labor/tax / MiniMax / Claude Sonnet 4.6 | Max avg-rank shift | 0.833 | 0.5 |
 | 7 | Labor/tax / Moonshot AI / Claude Sonnet 4.6 | Max avg-rank shift | 2.0 | 1.667 |
+| 8 | Labor/tax / OpenAI / Claude Sonnet 4.6 | Spearman rho | 0.997 | 0.99 |
 | 8 | Labor/tax / OpenAI / Claude Sonnet 4.6 | Max avg-rank shift | 5.667 | 5.583 |
 | 9 | Labor/tax / Thinking Machines / Claude Sonnet 4.6 | Spearman rho | 0.999 | 1.0 |
 | 9 | Labor/tax / Thinking Machines / Claude Sonnet 4.6 | Max avg-rank shift | 1.0 | 0.917 |
+| 10 | Labor/tax / Zhipu AI / Claude Sonnet 4.6 | Spearman rho | 1.0 | 0.999 |
+| 11 | Labor/tax / xAI / Claude Sonnet 4.6 | Spearman rho | 0.998 | 0.994 |
 | 11 | Labor/tax / xAI / Claude Sonnet 4.6 | Max avg-rank shift | 3.5 | 3.333 |
+| 12 | Macro/trade / Alibaba / Grok 4.3 | Spearman rho | 1.0 | 0.999 |
+| 13 | Macro/trade / Anthropic / Grok 4.3 | Spearman rho | 0.998 | 0.997 |
+| 14 | Macro/trade / DeepSeek / Grok 4.3 | Spearman rho | 1.0 | 0.999 |
+| 15 | Macro/trade / Google / Grok 4.3 | Spearman rho | 0.998 | 0.994 |
+| 16 | Macro/trade / MiniMax / Grok 4.3 | Spearman rho | 1.0 | 0.999 |
+| 17 | Macro/trade / Moonshot AI / Grok 4.3 | Spearman rho | 1.0 | 0.999 |
 | 18 | Macro/trade / OpenAI / Grok 4.3 | Top retained model, leave-out | Grok 4.20 | Grok 4.3 |
+| 20 | Macro/trade / Zhipu AI / Grok 4.3 | Spearman rho | 1.0 | 0.999 |
+| 21 | Macro/trade / xAI / GPT-5.6 Luna | Spearman rho | 0.999 | 0.997 |
 | 21 | Macro/trade / xAI / GPT-5.6 Luna | Top retained model, leave-out | GPT-5.4 nano | GPT-5.6 Luna |
 
-## `paper/tables/model-overview-labor-tax.csv` (45 cells)
+## `paper/tables/model-overview-labor-tax.csv` (52 cells)
 
 - row order changed; rows matched by identity
+
 | line | row | column | old | new |
 |---|---|---|---|---|
 | 2 | Claude Sonnet 4.6 / Anthropic | Avg predictive-uncertainty rank (1=narrowest) | 15.83 | 16.0 |
 | 3 | Grok 4.20 / xAI | Avg abs-elasticity rank (1=highest) | 9.83 | 10.17 |
 | 3 | Grok 4.20 / xAI | Avg predictive-uncertainty rank (1=narrowest) | 23.83 | 24.33 |
-| 4 | Grok 4.5 / xAI | Avg predictive-uncertainty rank (1=narrowest) | 17.17 | 17.67 |
+| 4 | Grok 4.5 / xAI | Avg predictive-uncertainty rank (1=narrowest) | 17.17 | 17.5 |
 | 5 | Qwen 3.7 Max / Alibaba / — | Avg predictive-uncertainty rank (1=narrowest) | 23.83 | 24.33 |
-| 6 | GPT-5.6 Terra / OpenAI / — | Avg abs-elasticity rank (1=highest) | 12.33 | 12.67 |
+| 6 | GPT-5.6 Terra / OpenAI / — | Avg abs-elasticity rank (1=highest) | 12.33 | 12.58 |
 | 6 | GPT-5.6 Terra / OpenAI / — | Avg predictive-uncertainty rank (1=narrowest) | 17.33 | 17.5 |
 | 7 | GLM-5.2 / Zhipu AI / — | Mean absolute pooled center | 0.37 | 0.369 |
 | 8 | Grok 4.3 / xAI | Avg predictive-uncertainty rank (1=narrowest) | 17.67 | 18.0 |
@@ -150,12 +183,15 @@ New: `this branch (regenerated)`
 | 10 | Inkling / Thinking Machines / — | Avg abs-elasticity rank (1=highest) | 13.42 | 12.42 |
 | 10 | Inkling / Thinking Machines / — | Avg predictive-uncertainty rank (1=narrowest) | 13.83 | 12.5 |
 | 10 | Inkling / Thinking Machines / — | Mean absolute pooled center | 0.341 | 0.36 |
-| 10 | Inkling / Thinking Machines / — | Mean pooled 90% width | 1.125 | 0.921 |
+| 10 | Inkling / Thinking Machines / — | Mean pooled 90% width | 1.125 | 0.922 |
 | 11 | Kimi K3 / Moonshot AI / — | Avg abs-elasticity rank (1=highest) | 14.58 | 15.08 |
 | 12 | Gemini 3 Flash / Google | Avg predictive-uncertainty rank (1=narrowest) | 10.0 | 10.17 |
 | 13 | GPT-5.4 / OpenAI | Avg abs-elasticity rank (1=highest) | 15.08 | 15.17 |
 | 13 | GPT-5.4 / OpenAI | Avg predictive-uncertainty rank (1=narrowest) | 16.33 | 16.5 |
+| 14 | Claude Fable 5 / Anthropic | Avg abs-elasticity rank (1=highest) | 15.5 | 15.58 |
 | 14 | Claude Fable 5 / Anthropic | Avg predictive-uncertainty rank (1=narrowest) | 6.17 | 6.33 |
+| 15 | GPT-5.4 mini / OpenAI | Avg abs-elasticity rank (1=highest) | 15.58 | 15.42 |
+| 15 | GPT-5.4 mini / OpenAI | Mean pooled 90% width | 1.452 | 1.453 |
 | 16 | Claude Opus 4.7 / Anthropic | Avg predictive-uncertainty rank (1=narrowest) | 9.83 | 10.17 |
 | 17 | Claude Opus 4.8 / Anthropic | Avg predictive-uncertainty rank (1=narrowest) | 10.5 | 10.83 |
 | 18 | GPT-5.4 nano / OpenAI | Avg abs-elasticity rank (1=highest) | 16.17 | 16.5 |
@@ -170,44 +206,59 @@ New: `this branch (regenerated)`
 | 22 | DeepSeek V4 Pro / DeepSeek / — | Avg predictive-uncertainty rank (1=narrowest) | 20.67 | 20.83 |
 | 24 | GPT-5.6 Sol / OpenAI / — | Avg abs-elasticity rank (1=highest) | 17.75 | 17.58 |
 | 24 | GPT-5.6 Sol / OpenAI / — | Avg predictive-uncertainty rank (1=narrowest) | 12.83 | 13.0 |
-| 26 | Claude Sonnet 5 / Anthropic | Avg predictive-uncertainty rank (1=narrowest) | 8.67 | 9.0 |
+| 24 | GPT-5.6 Sol / OpenAI / — | Mean pooled 90% width | 0.938 | 0.937 |
+| 25 | Grok 4.1 Fast / xAI | Avg abs-elasticity rank (1=highest) | 18.0 | 18.08 |
+| 26 | Claude Sonnet 5 / Anthropic | Avg predictive-uncertainty rank (1=narrowest) | 8.67 | 9.17 |
+| 27 | Gemini 3.1 Flash-Lite / Google | Avg abs-elasticity rank (1=highest) | 18.42 | 18.5 |
 | 27 | Gemini 3.1 Flash-Lite / Google | Avg predictive-uncertainty rank (1=narrowest) | 11.33 | 12.0 |
 | 28 | GPT-5.6 Luna / OpenAI / — | Avg abs-elasticity rank (1=highest) | 19.92 | 19.75 |
 | 29 | Gemini 3.6 Flash / Google | Avg abs-elasticity rank (1=highest) | 21.17 | 21.0 |
 | 29 | Gemini 3.6 Flash / Google | Avg predictive-uncertainty rank (1=narrowest) | 6.5 | 6.83 |
 | 30 | MiniMax M3 / MiniMax / — | Avg abs-elasticity rank (1=highest) | 21.42 | 21.75 |
 | 30 | MiniMax M3 / MiniMax / — | Avg predictive-uncertainty rank (1=narrowest) | 22.67 | 23.17 |
+| 30 | MiniMax M3 / MiniMax / — | Mean pooled 90% width | 1.154 | 1.155 |
 | 31 | GPT-5.5 / OpenAI | Avg predictive-uncertainty rank (1=narrowest) | 9.5 | 10.0 |
 | 32 | Gemini 3.5 Flash / Google | Avg abs-elasticity rank (1=highest) | 26.5 | 25.17 |
 | 32 | Gemini 3.5 Flash / Google | Avg predictive-uncertainty rank (1=narrowest) | 11.67 | 6.83 |
 | 32 | Gemini 3.5 Flash / Google | Mean absolute pooled center | 0.218 | 0.309 |
 | 32 | Gemini 3.5 Flash / Google | Mean pooled 90% width | 1.059 | 0.841 |
 
-## `paper/tables/model-overview-macro-trade.csv` (7 cells)
+## `paper/tables/model-overview-macro-trade.csv` (15 cells)
 
 | line | row | column | old | new |
 |---|---|---|---|---|
+| 2 | Grok 4.3 / xAI | Mean pooled 90% width | 3.887 | 3.886 |
 | 3 | Grok 4.20 / xAI | Avg abs-elasticity rank (1=highest) | 6.83 | 7.17 |
 | 4 | GPT-5.6 Luna / OpenAI / — | Avg abs-elasticity rank (1=highest) | 7.5 | 7.17 |
+| 4 | GPT-5.6 Luna / OpenAI / — | Mean pooled 90% width | 4.144 | 4.143 |
+| 7 | GPT-5.4 mini / OpenAI | Avg predictive-uncertainty rank (1=narrowest) | 24.5 | 24.33 |
 | 9 | Gemini 3.5 Flash / Google | Avg abs-elasticity rank (1=highest) | 10.5 | 10.67 |
 | 9 | Gemini 3.5 Flash / Google | Mean absolute pooled center | 1.153 | 1.16 |
+| 9 | Gemini 3.5 Flash / Google | Mean pooled 90% width | 2.473 | 2.474 |
 | 10 | Grok 4.5 / xAI | Avg abs-elasticity rank (1=highest) | 11.33 | 11.5 |
+| 10 | Grok 4.5 / xAI | Mean pooled 90% width | 3.446 | 3.445 |
 | 11 | Kimi K2.6 / Moonshot AI / — | Avg abs-elasticity rank (1=highest) | 12.0 | 11.67 |
 | 17 | Inkling / Thinking Machines / — | Mean absolute pooled center | 1.069 | 1.087 |
+| 21 | Gemini 3.1 Flash-Lite / Google | Mean pooled 90% width | 2.943 | 2.942 |
+| 24 | Grok 4.1 Fast / xAI | Avg predictive-uncertainty rank (1=narrowest) | 13.17 | 13.33 |
+| 32 | Claude Opus 4.7 / Anthropic | Mean pooled 90% width | 2.224 | 2.223 |
 
-## `paper/tables/model-overview-simulation.csv` (13 cells)
+## `paper/tables/model-overview-simulation.csv` (15 cells)
 
 - row order changed; rows matched by identity
+
 | line | row | column | old | new |
 |---|---|---|---|---|
+| 8 | Grok 4.5 / xAI | Avg abs-elasticity rank (1=highest) | 8.42 | 8.46 |
 | 13 | Claude Haiku 4.5 / Anthropic | Avg abs-elasticity rank (1=highest) | 12.5 | 12.58 |
 | 15 | Kimi K2.6 / Moonshot AI / — | Avg abs-elasticity rank (1=highest) | 13.5 | 13.58 |
 | 17 | Inkling / Thinking Machines / — | Avg abs-elasticity rank (1=highest) | 16.71 | 16.5 |
-| 20 | Claude Fable 5 / Anthropic | Avg abs-elasticity rank (1=highest) | 17.83 | 17.88 |
+| 18 | GPT-5.6 Luna / OpenAI / — | Avg abs-elasticity rank (1=highest) | 17.38 | 17.33 |
+| 20 | Claude Fable 5 / Anthropic | Avg abs-elasticity rank (1=highest) | 17.83 | 17.92 |
 | 21 | Gemini 3.1 Pro / Google | Avg abs-elasticity rank (1=highest) | 18.79 | 18.88 |
 | 23 | GPT-5.6 Sol / OpenAI / — | Avg abs-elasticity rank (1=highest) | 19.25 | 19.38 |
 | 25 | Qwen 3.8 Max / Alibaba / — | Avg abs-elasticity rank (1=highest) | 21.92 | 22.08 |
-| 28 | MiniMax M3 / MiniMax / — | Avg abs-elasticity rank (1=highest) | 25.08 | 24.71 |
+| 28 | MiniMax M3 / MiniMax / — | Avg abs-elasticity rank (1=highest) | 25.08 | 24.67 |
 | 28 | MiniMax M3 / MiniMax / — | Mean absolute pooled center | 0.173 | 0.174 |
 | 30 | Gemini 3 Flash / Google | Avg abs-elasticity rank (1=highest) | 27.17 | 27.25 |
 | 31 | Gemini 3.5 Flash / Google | Avg abs-elasticity rank (1=highest) | 27.46 | 27.29 |
@@ -218,34 +269,36 @@ New: `this branch (regenerated)`
 
 | line | row | column | old | new |
 |---|---|---|---|---|
-| 2 | Tax within-$1 (domain-matched) / Mean |center|, labor-and-tax / no | Spearman rho | 0.085 | 0.074 |
-| 2 | Tax within-$1 (domain-matched) / Mean |center|, labor-and-tax / no | Raw permutation p | 0.665 | 0.704 |
-| 2 | Tax within-$1 (domain-matched) / Mean |center|, labor-and-tax / no | BH-adjusted p | 0.760 | 0.805 |
-| 3 | Tax within-$1 (domain-matched) / Mean |center|, macro-and-trade / no | Spearman rho | 0.236 | 0.237 |
-| 3 | Tax within-$1 (domain-matched) / Mean |center|, macro-and-trade / no | Raw permutation p | 0.227 | 0.223 |
-| 3 | Tax within-$1 (domain-matched) / Mean |center|, macro-and-trade / no | BH-adjusted p | 0.453 | 0.446 |
+| 2 | Tax within-$1 (domain-matched) / Mean \|center\|, labor-and-tax / no | Spearman rho | 0.085 | 0.074 |
+| 2 | Tax within-$1 (domain-matched) / Mean \|center\|, labor-and-tax / no | Raw permutation p | 0.665 | 0.704 |
+| 2 | Tax within-$1 (domain-matched) / Mean \|center\|, labor-and-tax / no | BH-adjusted p | 0.760 | 0.805 |
+| 3 | Tax within-$1 (domain-matched) / Mean \|center\|, macro-and-trade / no | Spearman rho | 0.236 | 0.237 |
+| 3 | Tax within-$1 (domain-matched) / Mean \|center\|, macro-and-trade / no | Raw permutation p | 0.227 | 0.223 |
+| 3 | Tax within-$1 (domain-matched) / Mean \|center\|, macro-and-trade / no | BH-adjusted p | 0.453 | 0.446 |
 | 4 | Tax within-$1 (domain-matched) / Avg interval-width rank (1 = tightest) / no | Spearman rho | -0.274 | -0.254 |
 | 4 | Tax within-$1 (domain-matched) / Avg interval-width rank (1 = tightest) / no | Raw permutation p | 0.158 | 0.193 |
 | 4 | Tax within-$1 (domain-matched) / Avg interval-width rank (1 = tightest) / no | Holm-adjusted p | 0.949 | 1.000 |
 | 4 | Tax within-$1 (domain-matched) / Avg interval-width rank (1 = tightest) / no | BH-adjusted p | 0.422 | 0.446 |
-| 7 | Overall within-$1 (leaderboard headline) / Mean |center|, labor-and-tax / no | Spearman rho | 0.021 | 0.014 |
-| 7 | Overall within-$1 (leaderboard headline) / Mean |center|, labor-and-tax / no | Raw permutation p | 0.915 | 0.942 |
-| 7 | Overall within-$1 (leaderboard headline) / Mean |center|, labor-and-tax / no | BH-adjusted p | 0.915 | 0.942 |
-| 8 | Overall within-$1 (leaderboard headline) / Mean |center|, macro-and-trade / no | Spearman rho | 0.115 | 0.118 |
-| 8 | Overall within-$1 (leaderboard headline) / Mean |center|, macro-and-trade / no | Raw permutation p | 0.555 | 0.546 |
-| 8 | Overall within-$1 (leaderboard headline) / Mean |center|, macro-and-trade / no | BH-adjusted p | 0.739 | 0.728 |
+| 7 | Overall within-$1 (leaderboard headline) / Mean \|center\|, labor-and-tax / no | Spearman rho | 0.021 | 0.014 |
+| 7 | Overall within-$1 (leaderboard headline) / Mean \|center\|, labor-and-tax / no | Raw permutation p | 0.915 | 0.942 |
+| 7 | Overall within-$1 (leaderboard headline) / Mean \|center\|, labor-and-tax / no | BH-adjusted p | 0.915 | 0.942 |
+| 8 | Overall within-$1 (leaderboard headline) / Mean \|center\|, macro-and-trade / no | Spearman rho | 0.115 | 0.118 |
+| 8 | Overall within-$1 (leaderboard headline) / Mean \|center\|, macro-and-trade / no | Raw permutation p | 0.555 | 0.546 |
+| 8 | Overall within-$1 (leaderboard headline) / Mean \|center\|, macro-and-trade / no | BH-adjusted p | 0.739 | 0.728 |
 | 9 | Overall within-$1 (leaderboard headline) / Avg interval-width rank (1 = tightest) / no | Spearman rho | -0.180 | -0.167 |
 | 9 | Overall within-$1 (leaderboard headline) / Avg interval-width rank (1 = tightest) / no | Raw permutation p | 0.357 | 0.394 |
 | 9 | Overall within-$1 (leaderboard headline) / Avg interval-width rank (1 = tightest) / no | BH-adjusted p | 0.571 | 0.630 |
 
-## `paper/tables/pooling-robustness-appendix.csv` (110 cells)
+## `paper/tables/pooling-robustness-appendix.csv` (111 cells)
 
 - row order changed; rows matched by identity
+
 | line | row | column | old | new |
 |---|---|---|---|---|
-| 2 | Claude Fable 5 | Avg pooled rank | 6.85 | 6.92 |
+| 2 | Claude Fable 5 | Avg pooled rank | 6.85 | 6.88 |
 | 2 | Claude Fable 5 | Avg REML rank | 7.73 | 7.81 |
 | 2 | Claude Fable 5 | Avg Bayes rank | 7.0 | 7.23 |
+| 2 | Claude Fable 5 | Max rank spread | 0.88 | 0.92 |
 | 3 | Gemini 3.6 Flash | Avg pooled rank | 7.46 | 7.62 |
 | 3 | Gemini 3.6 Flash | Avg REML rank | 10.23 | 10.46 |
 | 3 | Gemini 3.6 Flash | Avg Bayes rank | 9.12 | 9.27 |
@@ -282,7 +335,7 @@ New: `this branch (regenerated)`
 | 11 | Claude Opus 5 | Avg Bayes rank | 13.08 | 13.23 |
 | 11 | Claude Opus 5 | Max rank spread | 1.15 | 1.31 |
 | 12 | Gemini 3.5 Flash | Avg pooled rank | 13.31 | 11.08 |
-| 12 | Gemini 3.5 Flash | Avg REML rank | 15.69 | 13.31 |
+| 12 | Gemini 3.5 Flash | Avg REML rank | 15.69 | 13.27 |
 | 12 | Gemini 3.5 Flash | Avg Bayes rank | 17.15 | 14.0 |
 | 12 | Gemini 3.5 Flash | Max rank spread | 3.85 | 2.92 |
 | 13 | Claude Sonnet 4.6 | Avg pooled rank | 13.77 | 13.85 |
@@ -336,9 +389,9 @@ New: `this branch (regenerated)`
 | 27 | DeepSeek V4 Pro | Avg pooled rank | 20.38 | 20.46 |
 | 27 | DeepSeek V4 Pro | Avg Bayes rank | 18.31 | 18.69 |
 | 27 | DeepSeek V4 Pro | Max rank spread | 4.15 | 4.23 |
-| 28 | GLM-5.2 | Avg REML rank | 17.0 | 17.23 |
+| 28 | GLM-5.2 | Avg REML rank | 17.0 | 17.27 |
 | 28 | GLM-5.2 | Avg Bayes rank | 18.5 | 18.81 |
-| 28 | GLM-5.2 | Max rank spread | 3.85 | 3.62 |
+| 28 | GLM-5.2 | Max rank spread | 3.85 | 3.58 |
 | 29 | Kimi K2.6 | Avg pooled rank | 22.69 | 22.54 |
 | 29 | Kimi K2.6 | Avg REML rank | 19.31 | 18.54 |
 | 29 | Kimi K2.6 | Avg Bayes rank | 20.08 | 19.0 |
@@ -346,17 +399,18 @@ New: `this branch (regenerated)`
 | 30 | GPT-5.4 mini | Avg REML rank | 21.31 | 21.54 |
 | 30 | GPT-5.4 mini | Avg Bayes rank | 21.27 | 21.58 |
 | 30 | GPT-5.4 mini | Max rank spread | 1.85 | 1.58 |
-| 31 | Grok 4.20 | Avg pooled rank | 23.77 | 24.0 |
+| 31 | Grok 4.20 | Avg pooled rank | 23.77 | 24.04 |
 | 31 | Grok 4.20 | Avg REML rank | 23.0 | 23.23 |
 | 31 | Grok 4.20 | Avg Bayes rank | 22.23 | 22.38 |
-| 31 | Grok 4.20 | Max rank spread | 1.54 | 1.62 |
+| 31 | Grok 4.20 | Max rank spread | 1.54 | 1.65 |
 | 32 | GPT-5.6 Luna | Avg REML rank | 25.85 | 26.0 |
 | 32 | GPT-5.6 Luna | Avg Bayes rank | 25.54 | 25.77 |
 | 32 | GPT-5.6 Luna | Max rank spread | 0.62 | 0.38 |
 
-## `paper/tables/quantile-rule-appendix.csv` (66 cells)
+## `paper/tables/quantile-rule-appendix.csv` (71 cells)
 
 - row order changed; rows matched by identity
+
 | line | row | column | old | new |
 |---|---|---|---|---|
 | 2 | Claude Fable 5 | Avg piecewise-uniform rank | 6.85 | 6.92 |
@@ -369,12 +423,13 @@ New: `this branch (regenerated)`
 | 5 | Claude Opus 4.7 | Avg piecewise-uniform rank | 9.46 | 9.62 |
 | 5 | Claude Opus 4.7 | Avg transformed-normal rank | 13.38 | 13.62 |
 | 5 | Claude Opus 4.7 | Rank shift | 3.92 | 4.0 |
-| 6 | Claude Sonnet 5 | Avg piecewise-uniform rank | 9.77 | 9.92 |
+| 6 | Claude Sonnet 5 | Avg piecewise-uniform rank | 9.77 | 10.0 |
 | 6 | Claude Sonnet 5 | Avg transformed-normal rank | 12.08 | 12.31 |
-| 6 | Claude Sonnet 5 | Rank shift | 2.31 | 2.38 |
 | 7 | Claude Opus 4.8 | Avg piecewise-uniform rank | 11.04 | 11.19 |
 | 7 | Claude Opus 4.8 | Avg transformed-normal rank | 14.42 | 14.73 |
 | 7 | Claude Opus 4.8 | Rank shift | 3.38 | 3.54 |
+| 8 | Gemini 3.1 Pro | Avg piecewise-uniform rank | 11.19 | 11.23 |
+| 8 | Gemini 3.1 Pro | Rank shift | -1.27 | -1.31 |
 | 9 | Inkling | Avg piecewise-uniform rank | 12.69 | 12.08 |
 | 9 | Inkling | Avg transformed-normal rank | 11.69 | 9.77 |
 | 9 | Inkling | Rank shift | -1.0 | -2.31 |
@@ -387,9 +442,9 @@ New: `this branch (regenerated)`
 | 12 | Gemini 3.5 Flash | Avg piecewise-uniform rank | 13.31 | 11.08 |
 | 12 | Gemini 3.5 Flash | Avg transformed-normal rank | 14.46 | 13.0 |
 | 12 | Gemini 3.5 Flash | Rank shift | 1.15 | 1.92 |
-| 13 | Claude Sonnet 4.6 | Avg piecewise-uniform rank | 13.77 | 13.85 |
+| 13 | Claude Sonnet 4.6 | Avg piecewise-uniform rank | 13.77 | 13.81 |
 | 13 | Claude Sonnet 4.6 | Avg transformed-normal rank | 18.19 | 18.35 |
-| 13 | Claude Sonnet 4.6 | Rank shift | 4.42 | 4.5 |
+| 13 | Claude Sonnet 4.6 | Rank shift | 4.42 | 4.54 |
 | 14 | GPT-5.6 Terra | Avg piecewise-uniform rank | 13.85 | 13.92 |
 | 14 | GPT-5.6 Terra | Avg transformed-normal rank | 14.08 | 14.15 |
 | 15 | Gemini 3.1 Flash-Lite | Avg piecewise-uniform rank | 13.92 | 14.23 |
@@ -409,10 +464,12 @@ New: `this branch (regenerated)`
 | 21 | MiniMax M3 | Rank shift | -4.92 | -5.15 |
 | 22 | Kimi K3 | Avg transformed-normal rank | 18.46 | 18.54 |
 | 22 | Kimi K3 | Rank shift | -0.31 | -0.23 |
-| 23 | Grok 4.5 | Avg piecewise-uniform rank | 18.85 | 19.08 |
+| 23 | Grok 4.5 | Avg piecewise-uniform rank | 18.85 | 19.0 |
 | 23 | Grok 4.5 | Avg transformed-normal rank | 19.08 | 19.31 |
+| 23 | Grok 4.5 | Rank shift | 0.23 | 0.31 |
+| 24 | Grok 4.1 Fast | Avg piecewise-uniform rank | 19.19 | 19.23 |
 | 24 | Grok 4.1 Fast | Avg transformed-normal rank | 17.31 | 17.46 |
-| 24 | Grok 4.1 Fast | Rank shift | -1.88 | -1.73 |
+| 24 | Grok 4.1 Fast | Rank shift | -1.88 | -1.77 |
 | 25 | Qwen 3.8 Max | Avg piecewise-uniform rank | 19.38 | 19.46 |
 | 25 | Qwen 3.8 Max | Avg transformed-normal rank | 18.15 | 18.23 |
 | 26 | Qwen 3.7 Max | Avg piecewise-uniform rank | 20.31 | 20.54 |
@@ -423,10 +480,12 @@ New: `this branch (regenerated)`
 | 29 | Kimi K2.6 | Avg piecewise-uniform rank | 22.69 | 22.54 |
 | 29 | Kimi K2.6 | Avg transformed-normal rank | 19.31 | 18.69 |
 | 29 | Kimi K2.6 | Rank shift | -3.38 | -3.85 |
+| 30 | GPT-5.4 mini | Avg piecewise-uniform rank | 23.12 | 23.08 |
+| 30 | GPT-5.4 mini | Rank shift | -1.04 | -1.0 |
 | 31 | Grok 4.20 | Avg piecewise-uniform rank | 23.77 | 24.0 |
 | 31 | Grok 4.20 | Avg transformed-normal rank | 23.08 | 23.31 |
 
-## `paper/tables/quantity-disagreement.csv` (10 cells)
+## `paper/tables/quantity-disagreement.csv` (11 cells)
 
 | line | row | column | old | new |
 |---|---|---|---|---|
@@ -435,6 +494,7 @@ New: `this branch (regenerated)`
 | 4 | Capital gains realizations elasticity / GPT-5.4 mini / Gemini 3.5 Flash | Spread | 0.94 | 0.603 |
 | 4 | Capital gains realizations elasticity / GPT-5.4 mini / Gemini 3.5 Flash | Mean pooled 90% width | 1.894 | 1.797 |
 | 4 | Capital gains realizations elasticity / GPT-5.4 mini / Gemini 3.5 Flash | Spread / mean width | 0.496 | 0.335 |
+| 5 | Coefficient of relative risk aversion / Claude Haiku 4.5 / GLM-5.2 | Mean pooled 90% width | 8.117 | 8.118 |
 | 12 | Income elasticity of labor supply / Grok 4.20 / Gemini 3.5 Flash | Highest model | Gemini 3.5 Flash | GPT-5.4 nano |
 | 12 | Income elasticity of labor supply / Grok 4.20 / Gemini 3.5 Flash | Highest center | 0.011 | -0.001 |
 | 12 | Income elasticity of labor supply / Grok 4.20 / Gemini 3.5 Flash | Spread | 0.118 | 0.106 |
@@ -444,6 +504,7 @@ New: `this branch (regenerated)`
 ## `paper/tables/resampling-stability.csv` (58 cells)
 
 - row order changed; rows matched by identity
+
 | line | row | column | old | new |
 |---|---|---|---|---|
 | 2 | Claude Fable 5 / 3% / [6.62, 8.08] | Avg width rank (mean) | 7.44 | 7.53 |
@@ -1102,16 +1163,16 @@ New: `this branch (regenerated)`
 | 4 | Avg interval-width rank (1 = tightest) / False / Exploratory. Lab country is perfectly confounded with serving path (every Chinese lab ran via OpenRouter JSON mode) and elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. | holm_adjusted_p | 0.1072 | 0.2219 |
 | 4 | Avg interval-width rank (1 = tightest) / False / Exploratory. Lab country is perfectly confounded with serving path (every Chinese lab ran via OpenRouter JSON mode) and elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. | bh_adjusted_p | 0.0572 | 0.1394 |
 | 4 | Avg interval-width rank (1 = tightest) / False / Exploratory. Lab country is perfectly confounded with serving path (every Chinese lab ran via OpenRouter JSON mode) and elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. | disclosure | Exploratory. Lab country is perfectly confounded with serving path (every Chinese lab ran via OpenRouter JSON mode) and elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. | Exploratory. Lab country is heavily confounded with serving path (every Chinese-lab model, and only one US-lab model, ran via OpenRouter JSON mode) and with elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. |
-| 5 | Mean |center|, labor-and-tax / False / Exploratory. Lab country is perfectly confounded with serving path (every Chinese lab ran via OpenRouter JSON mode) and elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. | china_median | 0.3237 | 0.3342 |
-| 5 | Mean |center|, labor-and-tax / False / Exploratory. Lab country is perfectly confounded with serving path (every Chinese lab ran via OpenRouter JSON mode) and elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. | china_minus_us | -0.0442 | -0.0337 |
-| 5 | Mean |center|, labor-and-tax / False / Exploratory. Lab country is perfectly confounded with serving path (every Chinese lab ran via OpenRouter JSON mode) and elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. | permutation_p | 0.026791 | 0.079033 |
-| 5 | Mean |center|, labor-and-tax / False / Exploratory. Lab country is perfectly confounded with serving path (every Chinese lab ran via OpenRouter JSON mode) and elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. | holm_adjusted_p | 0.1072 | 0.2371 |
-| 5 | Mean |center|, labor-and-tax / False / Exploratory. Lab country is perfectly confounded with serving path (every Chinese lab ran via OpenRouter JSON mode) and elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. | bh_adjusted_p | 0.0572 | 0.1394 |
-| 5 | Mean |center|, labor-and-tax / False / Exploratory. Lab country is perfectly confounded with serving path (every Chinese lab ran via OpenRouter JSON mode) and elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. | disclosure | Exploratory. Lab country is perfectly confounded with serving path (every Chinese lab ran via OpenRouter JSON mode) and elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. | Exploratory. Lab country is heavily confounded with serving path (every Chinese-lab model, and only one US-lab model, ran via OpenRouter JSON mode) and with elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. |
-| 6 | Mean |center|, macro-and-trade / False / Exploratory. Lab country is perfectly confounded with serving path (every Chinese lab ran via OpenRouter JSON mode) and elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. | permutation_p | 0.169396 | 0.16827 |
-| 6 | Mean |center|, macro-and-trade / False / Exploratory. Lab country is perfectly confounded with serving path (every Chinese lab ran via OpenRouter JSON mode) and elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. | holm_adjusted_p | 0.2091 | 0.2371 |
-| 6 | Mean |center|, macro-and-trade / False / Exploratory. Lab country is perfectly confounded with serving path (every Chinese lab ran via OpenRouter JSON mode) and elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. | bh_adjusted_p | 0.1694 | 0.1683 |
-| 6 | Mean |center|, macro-and-trade / False / Exploratory. Lab country is perfectly confounded with serving path (every Chinese lab ran via OpenRouter JSON mode) and elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. | disclosure | Exploratory. Lab country is perfectly confounded with serving path (every Chinese lab ran via OpenRouter JSON mode) and elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. | Exploratory. Lab country is heavily confounded with serving path (every Chinese-lab model, and only one US-lab model, ran via OpenRouter JSON mode) and with elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. |
+| 5 | Mean \|center\|, labor-and-tax / False / Exploratory. Lab country is perfectly confounded with serving path (every Chinese lab ran via OpenRouter JSON mode) and elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. | china_median | 0.3237 | 0.3342 |
+| 5 | Mean \|center\|, labor-and-tax / False / Exploratory. Lab country is perfectly confounded with serving path (every Chinese lab ran via OpenRouter JSON mode) and elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. | china_minus_us | -0.0442 | -0.0337 |
+| 5 | Mean \|center\|, labor-and-tax / False / Exploratory. Lab country is perfectly confounded with serving path (every Chinese lab ran via OpenRouter JSON mode) and elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. | permutation_p | 0.026791 | 0.079033 |
+| 5 | Mean \|center\|, labor-and-tax / False / Exploratory. Lab country is perfectly confounded with serving path (every Chinese lab ran via OpenRouter JSON mode) and elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. | holm_adjusted_p | 0.1072 | 0.2371 |
+| 5 | Mean \|center\|, labor-and-tax / False / Exploratory. Lab country is perfectly confounded with serving path (every Chinese lab ran via OpenRouter JSON mode) and elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. | bh_adjusted_p | 0.0572 | 0.1394 |
+| 5 | Mean \|center\|, labor-and-tax / False / Exploratory. Lab country is perfectly confounded with serving path (every Chinese lab ran via OpenRouter JSON mode) and elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. | disclosure | Exploratory. Lab country is perfectly confounded with serving path (every Chinese lab ran via OpenRouter JSON mode) and elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. | Exploratory. Lab country is heavily confounded with serving path (every Chinese-lab model, and only one US-lab model, ran via OpenRouter JSON mode) and with elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. |
+| 6 | Mean \|center\|, macro-and-trade / False / Exploratory. Lab country is perfectly confounded with serving path (every Chinese lab ran via OpenRouter JSON mode) and elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. | permutation_p | 0.169396 | 0.16827 |
+| 6 | Mean \|center\|, macro-and-trade / False / Exploratory. Lab country is perfectly confounded with serving path (every Chinese lab ran via OpenRouter JSON mode) and elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. | holm_adjusted_p | 0.2091 | 0.2371 |
+| 6 | Mean \|center\|, macro-and-trade / False / Exploratory. Lab country is perfectly confounded with serving path (every Chinese lab ran via OpenRouter JSON mode) and elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. | bh_adjusted_p | 0.1694 | 0.1683 |
+| 6 | Mean \|center\|, macro-and-trade / False / Exploratory. Lab country is perfectly confounded with serving path (every Chinese lab ran via OpenRouter JSON mode) and elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. | disclosure | Exploratory. Lab country is perfectly confounded with serving path (every Chinese lab ran via OpenRouter JSON mode) and elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. | Exploratory. Lab country is heavily confounded with serving path (every Chinese-lab model, and only one US-lab model, ran via OpenRouter JSON mode) and with elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. |
 
 ## `results/correlates-model-summary.csv` (30 cells)
 
@@ -1165,22 +1226,22 @@ New: `this branch (regenerated)`
 
 | line | row | column | old | new |
 |---|---|---|---|---|
-| 2 | Tax within-$1 (domain-matched) / Mean |center|, labor-and-tax / False | spearman_rho | 0.08514716666010344 | 0.0741957625880644 |
-| 2 | Tax within-$1 (domain-matched) / Mean |center|, labor-and-tax / False | raw_p | 0.6653167341632918 | 0.704314784260787 |
-| 2 | Tax within-$1 (domain-matched) / Mean |center|, labor-and-tax / False | bh_adjusted_p | 0.760361981900905 | 0.8049311820123279 |
-| 3 | Tax within-$1 (domain-matched) / Mean |center|, macro-and-trade / False | spearman_rho | 0.23572897265064005 | 0.2372672597164746 |
-| 3 | Tax within-$1 (domain-matched) / Mean |center|, macro-and-trade / False | raw_p | 0.22663866806659666 | 0.22308884555772213 |
-| 3 | Tax within-$1 (domain-matched) / Mean |center|, macro-and-trade / False | bh_adjusted_p | 0.4532773361331933 | 0.44617769111544425 |
+| 2 | Tax within-$1 (domain-matched) / Mean \|center\|, labor-and-tax / False | spearman_rho | 0.08514716666010344 | 0.0741957625880644 |
+| 2 | Tax within-$1 (domain-matched) / Mean \|center\|, labor-and-tax / False | raw_p | 0.6653167341632918 | 0.704314784260787 |
+| 2 | Tax within-$1 (domain-matched) / Mean \|center\|, labor-and-tax / False | bh_adjusted_p | 0.760361981900905 | 0.8049311820123279 |
+| 3 | Tax within-$1 (domain-matched) / Mean \|center\|, macro-and-trade / False | spearman_rho | 0.23572897265064005 | 0.2372672597164746 |
+| 3 | Tax within-$1 (domain-matched) / Mean \|center\|, macro-and-trade / False | raw_p | 0.22663866806659666 | 0.22308884555772213 |
+| 3 | Tax within-$1 (domain-matched) / Mean \|center\|, macro-and-trade / False | bh_adjusted_p | 0.4532773361331933 | 0.44617769111544425 |
 | 4 | Tax within-$1 (domain-matched) / Avg interval-width rank (1 = tightest) / False | spearman_rho | -0.27443467055234627 | -0.25359441563225327 |
 | 4 | Tax within-$1 (domain-matched) / Avg interval-width rank (1 = tightest) / False | raw_p | 0.15809209539523023 | 0.19264036798160092 |
 | 4 | Tax within-$1 (domain-matched) / Avg interval-width rank (1 = tightest) / False | holm_adjusted_p | 0.9485525723713814 | 1.0 |
 | 4 | Tax within-$1 (domain-matched) / Avg interval-width rank (1 = tightest) / False | bh_adjusted_p | 0.4215789210539473 | 0.44617769111544425 |
-| 7 | Overall within-$1 (leaderboard headline) / Mean |center|, labor-and-tax / False | spearman_rho | 0.02079912424740011 | 0.014230979748221127 |
-| 7 | Overall within-$1 (leaderboard headline) / Mean |center|, labor-and-tax / False | raw_p | 0.9154542272886356 | 0.9419029048547573 |
-| 7 | Overall within-$1 (leaderboard headline) / Mean |center|, labor-and-tax / False | bh_adjusted_p | 0.9154542272886356 | 0.9419029048547573 |
-| 8 | Overall within-$1 (leaderboard headline) / Mean |center|, macro-and-trade / False | spearman_rho | 0.11548987411056376 | 0.11824278200233504 |
-| 8 | Overall within-$1 (leaderboard headline) / Mean |center|, macro-and-trade / False | raw_p | 0.5545222738863057 | 0.5458227088645567 |
-| 8 | Overall within-$1 (leaderboard headline) / Mean |center|, macro-and-trade / False | bh_adjusted_p | 0.7393630318484076 | 0.727763611819409 |
+| 7 | Overall within-$1 (leaderboard headline) / Mean \|center\|, labor-and-tax / False | spearman_rho | 0.02079912424740011 | 0.014230979748221127 |
+| 7 | Overall within-$1 (leaderboard headline) / Mean \|center\|, labor-and-tax / False | raw_p | 0.9154542272886356 | 0.9419029048547573 |
+| 7 | Overall within-$1 (leaderboard headline) / Mean \|center\|, labor-and-tax / False | bh_adjusted_p | 0.9154542272886356 | 0.9419029048547573 |
+| 8 | Overall within-$1 (leaderboard headline) / Mean \|center\|, macro-and-trade / False | spearman_rho | 0.11548987411056376 | 0.11824278200233504 |
+| 8 | Overall within-$1 (leaderboard headline) / Mean \|center\|, macro-and-trade / False | raw_p | 0.5545222738863057 | 0.5458227088645567 |
+| 8 | Overall within-$1 (leaderboard headline) / Mean \|center\|, macro-and-trade / False | bh_adjusted_p | 0.7393630318484076 | 0.727763611819409 |
 | 9 | Overall within-$1 (leaderboard headline) / Avg interval-width rank (1 = tightest) / False | spearman_rho | -0.18004949760951985 | -0.16671229751397384 |
 | 9 | Overall within-$1 (leaderboard headline) / Avg interval-width rank (1 = tightest) / False | raw_p | 0.35703214839258035 | 0.39378031098445077 |
 | 9 | Overall within-$1 (leaderboard headline) / Avg interval-width rank (1 = tightest) / False | bh_adjusted_p | 0.5712514374281286 | 0.6300484975751213 |
@@ -3429,6 +3490,12 @@ New: `this branch (regenerated)`
 ## `paper/tables/cap-gains-convention-audit.md` (Markdown)
 
 ```diff
+@@ -1 +1 @@
+-Note: Both capital-gains-realizations conventions elicited independently under prompt v4. Under the identity epsilon_taxrate = -(tau / (1 - tau)) * epsilon_netoftax, any model whose two answers are jointly consistent with a single tau prior implies one specific tau. The implied-tau column reports the median and 90 percent interval of 1000 bootstrap draws that independently sample one tax-rate run and one net-of-tax-rate run from the 15 runs of each; this is not the plug-in ratio of medians, which differs from the bootstrap median because tau = -rho / (1 - rho) is nonlinear in rho (Jensen's inequality). The band flag is computed against the bootstrap median. 'LTCG-rate consistent' marks an implied median tau in [0.15, 0.37] (U.S. top-bracket long-term-capital-gains envelope, federal LTCG plus NIIT plus high state); 'ordinary-income-rate consistent' marks (0.37, 0.55] (federal ordinary-income top plus high state); 'plausible sign, outside bands' marks (0, 1) outside both windows; and 'out of band' marks a non-positive or > 1 median tau. The shared-tau coherence column flags the joint sign pattern of the two pooled medians: a model with (tax < 0, net > 0) is sign-consistent with the identity, whereas (both positive, both negative, or reversed) indicates that the two answers are not jointly consistent with a single tau prior — either because the model holds two independent literature anchors, or because one convention was answered with the opposite sign.
++Note: Both capital-gains-realizations conventions elicited independently under prompt v4. Under the identity epsilon_taxrate = -(tau / (1 - tau)) * epsilon_netoftax, any model whose two answers are jointly consistent with a single tau prior implies one specific tau. The implied-tau column reports the median and 90 percent interval of 1000 bootstrap draws that independently sample one tax-rate run and one net-of-tax-rate run from the 15 runs of each; this can differ from the tau that the two pooled medians imply, because the median of ratios formed pair by pair is generally not the ratio of the two medians. The band flag is computed against the bootstrap median. 'LTCG-rate consistent' marks an implied median tau in [0.15, 0.37] (U.S. top-bracket long-term-capital-gains envelope, federal LTCG plus NIIT plus high state); 'ordinary-income-rate consistent' marks (0.37, 0.55] (federal ordinary-income top plus high state); 'plausible sign, outside bands' marks (0, 1) outside both windows; and 'out of band' marks a non-positive or > 1 median tau. The shared-tau coherence column flags the joint sign pattern of the two pooled medians: a model with (tax < 0, net > 0) is sign-consistent with the identity, whereas (both positive, both negative, or reversed) indicates that the two answers are not jointly consistent with a single tau prior — either because the model holds two independent literature anchors, or because one convention was answered with the opposite sign.
+@@ -3 +3 @@
+-| Model | Organization | epsilon w.r.t. tax rate (median) | epsilon w.r.t. net-of-tax rate (median) | Implied tau median [90%] | Share of draws in (0, 1) | Shared-tau coherence | Band (LTCG [0.15, 0.37], ordinary-income [0.37, 0.55]) |
++| Model | Organization | epsilon w.r.t. tax rate (median) | epsilon w.r.t. net-of-tax rate (median) | Implied tau median [90%] | Share of draws in (0, 1) | Shared-tau coherence | Band (LTCG [0.15, 0.37], ordinary-income (0.37, 0.55]) |
 @@ -24 +24 @@
 -| Gemini 3.5 Flash | Google | -0.4 | 0.8 | 0.452 [-0.889, 3.250] | 65% | sign-consistent (tax<0, net>0) | uninformative (pole-straddling) |
 +| Gemini 3.5 Flash | Google | -0.6 | 0.8 | 0.429 [0.200, 0.500] | 100% | sign-consistent (tax<0, net>0) | ordinary-income-rate consistent |
@@ -3521,6 +3588,14 @@ New: `this branch (regenerated)`
 +| Qwen 3.7 Max | Alibaba | July 2026 independent labs | 73.6 | 0.555 | 29.8% | 20.5 |
 ```
 
+## `paper/tables/harness-disclosure.md` (Markdown)
+
+```diff
+@@ -1 +1 @@
+-Note: Per-model generation-harness configuration. The prompt text and repeated-run design are identical across models; the structured-output mechanism, completion budget, sampling regime, and reasoning configuration follow each provider's API surface and are therefore confounded with model identity. Completion budgets are truncation guards: reasoning tokens count against them on models that reason, so budgets were raised where required to avoid truncation. Identifiers marked alias float with provider updates; dated snapshots are pinned.
++Note: Per-model generation-harness configuration. The repeated-run design is the same for every model. So is the prompt text on 23 of the 26 quantities; the three sign-clarified quantities use two clarifier wordings, one for seven April models and one for the other 24. The structured-output mechanism, completion budget, sampling regime, and reasoning configuration follow each provider's API surface and are therefore confounded with model identity. Completion budgets are truncation guards: reasoning tokens count against them on models that reason, so budgets were raised where required to avoid truncation. Identifiers marked alias float with provider updates; dated snapshots are pinned.
+```
+
 ## `paper/tables/ies-clarify-delta.md` (Markdown)
 
 ```diff
@@ -3540,63 +3615,97 @@ New: `this branch (regenerated)`
 ## `paper/tables/leave-one-organization-out-appendix.md` (Markdown)
 
 ```diff
-@@ -5,2 +5,2 @@
+@@ -5,17 +5,17 @@
 -| Labor/tax | Alibaba | 0.999 | Claude Sonnet 4.6 | Claude Sonnet 4.6 | 1.833 |
 -| Labor/tax | Anthropic | 0.994 | Grok 4.20 | Grok 4.20 | 6.167 |
-+| Labor/tax | Alibaba | 0.999 | Claude Sonnet 4.6 | Claude Sonnet 4.6 | 1.667 |
-+| Labor/tax | Anthropic | 0.993 | Grok 4.5 | Grok 4.5 | 6.167 |
-@@ -9,4 +9,4 @@
+-| Labor/tax | DeepSeek | 0.999 | Claude Sonnet 4.6 | Claude Sonnet 4.6 | 0.833 |
+-| Labor/tax | Google | 0.995 | Claude Sonnet 4.6 | Claude Sonnet 4.6 | 3.167 |
 -| Labor/tax | MiniMax | 1 | Claude Sonnet 4.6 | Claude Sonnet 4.6 | 0.833 |
 -| Labor/tax | Moonshot AI | 0.999 | Claude Sonnet 4.6 | Claude Sonnet 4.6 | 2 |
 -| Labor/tax | OpenAI | 0.997 | Claude Sonnet 4.6 | Claude Sonnet 4.6 | 5.667 |
 -| Labor/tax | Thinking Machines | 0.999 | Claude Sonnet 4.6 | Claude Sonnet 4.6 | 1 |
-+| Labor/tax | MiniMax | 1 | Claude Sonnet 4.6 | Claude Sonnet 4.6 | 0.5 |
-+| Labor/tax | Moonshot AI | 0.999 | Claude Sonnet 4.6 | Claude Sonnet 4.6 | 1.667 |
-+| Labor/tax | OpenAI | 0.997 | Claude Sonnet 4.6 | Claude Sonnet 4.6 | 5.583 |
-+| Labor/tax | Thinking Machines | 1 | Claude Sonnet 4.6 | Claude Sonnet 4.6 | 0.917 |
-@@ -14 +14 @@
+-| Labor/tax | Zhipu AI | 1 | Claude Sonnet 4.6 | Claude Sonnet 4.6 | 0.833 |
 -| Labor/tax | xAI | 0.998 | Claude Sonnet 4.6 | Claude Sonnet 4.6 | 3.5 |
-+| Labor/tax | xAI | 0.998 | Claude Sonnet 4.6 | Claude Sonnet 4.6 | 3.333 |
-@@ -21 +21 @@
+-| Macro/trade | Alibaba | 1 | Grok 4.3 | Grok 4.3 | 0.667 |
+-| Macro/trade | Anthropic | 0.998 | Grok 4.3 | Grok 4.3 | 5.333 |
+-| Macro/trade | DeepSeek | 1 | Grok 4.3 | Grok 4.3 | 1 |
+-| Macro/trade | Google | 0.998 | Grok 4.3 | Grok 4.3 | 4.667 |
+-| Macro/trade | MiniMax | 1 | Grok 4.3 | Grok 4.3 | 0.667 |
+-| Macro/trade | Moonshot AI | 1 | Grok 4.3 | Grok 4.3 | 1.667 |
 -| Macro/trade | OpenAI | 0.995 | Grok 4.3 | Grok 4.20 | 7 |
++| Labor/tax | Alibaba | 0.995 | Claude Sonnet 4.6 | Claude Sonnet 4.6 | 1.667 |
++| Labor/tax | Anthropic | 0.99 | Grok 4.5 | Grok 4.5 | 6.167 |
++| Labor/tax | DeepSeek | 1 | Claude Sonnet 4.6 | Claude Sonnet 4.6 | 0.833 |
++| Labor/tax | Google | 0.986 | Claude Sonnet 4.6 | Claude Sonnet 4.6 | 3.167 |
++| Labor/tax | MiniMax | 0.998 | Claude Sonnet 4.6 | Claude Sonnet 4.6 | 0.5 |
++| Labor/tax | Moonshot AI | 0.999 | Claude Sonnet 4.6 | Claude Sonnet 4.6 | 1.667 |
++| Labor/tax | OpenAI | 0.99 | Claude Sonnet 4.6 | Claude Sonnet 4.6 | 5.583 |
++| Labor/tax | Thinking Machines | 1 | Claude Sonnet 4.6 | Claude Sonnet 4.6 | 0.917 |
++| Labor/tax | Zhipu AI | 0.999 | Claude Sonnet 4.6 | Claude Sonnet 4.6 | 0.833 |
++| Labor/tax | xAI | 0.994 | Claude Sonnet 4.6 | Claude Sonnet 4.6 | 3.333 |
++| Macro/trade | Alibaba | 0.999 | Grok 4.3 | Grok 4.3 | 0.667 |
++| Macro/trade | Anthropic | 0.997 | Grok 4.3 | Grok 4.3 | 5.333 |
++| Macro/trade | DeepSeek | 0.999 | Grok 4.3 | Grok 4.3 | 1 |
++| Macro/trade | Google | 0.994 | Grok 4.3 | Grok 4.3 | 4.667 |
++| Macro/trade | MiniMax | 0.999 | Grok 4.3 | Grok 4.3 | 0.667 |
++| Macro/trade | Moonshot AI | 0.999 | Grok 4.3 | Grok 4.3 | 1.667 |
 +| Macro/trade | OpenAI | 0.995 | Grok 4.3 | Grok 4.3 | 7 |
-@@ -24 +24 @@
+@@ -23,2 +23,2 @@
+-| Macro/trade | Zhipu AI | 1 | Grok 4.3 | Grok 4.3 | 1 |
 -| Macro/trade | xAI | 0.999 | GPT-5.6 Luna | GPT-5.4 nano | 3.667 |
-+| Macro/trade | xAI | 0.999 | GPT-5.6 Luna | GPT-5.6 Luna | 3.667 |
++| Macro/trade | Zhipu AI | 0.999 | Grok 4.3 | Grok 4.3 | 1 |
++| Macro/trade | xAI | 0.997 | GPT-5.6 Luna | GPT-5.6 Luna | 3.667 |
 ```
 
 ## `paper/tables/leave-one-provider-out-appendix.md` (Markdown)
 
 ```diff
-@@ -5,2 +5,2 @@
+@@ -5,17 +5,17 @@
 -| Labor/tax | Alibaba | 0.999 | Claude Sonnet 4.6 | Claude Sonnet 4.6 | 1.833 |
 -| Labor/tax | Anthropic | 0.994 | Grok 4.20 | Grok 4.20 | 6.167 |
-+| Labor/tax | Alibaba | 0.999 | Claude Sonnet 4.6 | Claude Sonnet 4.6 | 1.667 |
-+| Labor/tax | Anthropic | 0.993 | Grok 4.5 | Grok 4.5 | 6.167 |
-@@ -9,4 +9,4 @@
+-| Labor/tax | DeepSeek | 0.999 | Claude Sonnet 4.6 | Claude Sonnet 4.6 | 0.833 |
+-| Labor/tax | Google | 0.995 | Claude Sonnet 4.6 | Claude Sonnet 4.6 | 3.167 |
 -| Labor/tax | MiniMax | 1 | Claude Sonnet 4.6 | Claude Sonnet 4.6 | 0.833 |
 -| Labor/tax | Moonshot AI | 0.999 | Claude Sonnet 4.6 | Claude Sonnet 4.6 | 2 |
 -| Labor/tax | OpenAI | 0.997 | Claude Sonnet 4.6 | Claude Sonnet 4.6 | 5.667 |
 -| Labor/tax | Thinking Machines | 0.999 | Claude Sonnet 4.6 | Claude Sonnet 4.6 | 1 |
-+| Labor/tax | MiniMax | 1 | Claude Sonnet 4.6 | Claude Sonnet 4.6 | 0.5 |
-+| Labor/tax | Moonshot AI | 0.999 | Claude Sonnet 4.6 | Claude Sonnet 4.6 | 1.667 |
-+| Labor/tax | OpenAI | 0.997 | Claude Sonnet 4.6 | Claude Sonnet 4.6 | 5.583 |
-+| Labor/tax | Thinking Machines | 1 | Claude Sonnet 4.6 | Claude Sonnet 4.6 | 0.917 |
-@@ -14 +14 @@
+-| Labor/tax | Zhipu AI | 1 | Claude Sonnet 4.6 | Claude Sonnet 4.6 | 0.833 |
 -| Labor/tax | xAI | 0.998 | Claude Sonnet 4.6 | Claude Sonnet 4.6 | 3.5 |
-+| Labor/tax | xAI | 0.998 | Claude Sonnet 4.6 | Claude Sonnet 4.6 | 3.333 |
-@@ -21 +21 @@
+-| Macro/trade | Alibaba | 1 | Grok 4.3 | Grok 4.3 | 0.667 |
+-| Macro/trade | Anthropic | 0.998 | Grok 4.3 | Grok 4.3 | 5.333 |
+-| Macro/trade | DeepSeek | 1 | Grok 4.3 | Grok 4.3 | 1 |
+-| Macro/trade | Google | 0.998 | Grok 4.3 | Grok 4.3 | 4.667 |
+-| Macro/trade | MiniMax | 1 | Grok 4.3 | Grok 4.3 | 0.667 |
+-| Macro/trade | Moonshot AI | 1 | Grok 4.3 | Grok 4.3 | 1.667 |
 -| Macro/trade | OpenAI | 0.995 | Grok 4.3 | Grok 4.20 | 7 |
++| Labor/tax | Alibaba | 0.995 | Claude Sonnet 4.6 | Claude Sonnet 4.6 | 1.667 |
++| Labor/tax | Anthropic | 0.99 | Grok 4.5 | Grok 4.5 | 6.167 |
++| Labor/tax | DeepSeek | 1 | Claude Sonnet 4.6 | Claude Sonnet 4.6 | 0.833 |
++| Labor/tax | Google | 0.986 | Claude Sonnet 4.6 | Claude Sonnet 4.6 | 3.167 |
++| Labor/tax | MiniMax | 0.998 | Claude Sonnet 4.6 | Claude Sonnet 4.6 | 0.5 |
++| Labor/tax | Moonshot AI | 0.999 | Claude Sonnet 4.6 | Claude Sonnet 4.6 | 1.667 |
++| Labor/tax | OpenAI | 0.99 | Claude Sonnet 4.6 | Claude Sonnet 4.6 | 5.583 |
++| Labor/tax | Thinking Machines | 1 | Claude Sonnet 4.6 | Claude Sonnet 4.6 | 0.917 |
++| Labor/tax | Zhipu AI | 0.999 | Claude Sonnet 4.6 | Claude Sonnet 4.6 | 0.833 |
++| Labor/tax | xAI | 0.994 | Claude Sonnet 4.6 | Claude Sonnet 4.6 | 3.333 |
++| Macro/trade | Alibaba | 0.999 | Grok 4.3 | Grok 4.3 | 0.667 |
++| Macro/trade | Anthropic | 0.997 | Grok 4.3 | Grok 4.3 | 5.333 |
++| Macro/trade | DeepSeek | 0.999 | Grok 4.3 | Grok 4.3 | 1 |
++| Macro/trade | Google | 0.994 | Grok 4.3 | Grok 4.3 | 4.667 |
++| Macro/trade | MiniMax | 0.999 | Grok 4.3 | Grok 4.3 | 0.667 |
++| Macro/trade | Moonshot AI | 0.999 | Grok 4.3 | Grok 4.3 | 1.667 |
 +| Macro/trade | OpenAI | 0.995 | Grok 4.3 | Grok 4.3 | 7 |
-@@ -24 +24 @@
+@@ -23,2 +23,2 @@
+-| Macro/trade | Zhipu AI | 1 | Grok 4.3 | Grok 4.3 | 1 |
 -| Macro/trade | xAI | 0.999 | GPT-5.6 Luna | GPT-5.4 nano | 3.667 |
-+| Macro/trade | xAI | 0.999 | GPT-5.6 Luna | GPT-5.6 Luna | 3.667 |
++| Macro/trade | Zhipu AI | 0.999 | Grok 4.3 | Grok 4.3 | 1 |
++| Macro/trade | xAI | 0.997 | GPT-5.6 Luna | GPT-5.6 Luna | 3.667 |
 ```
 
 ## `paper/tables/model-overview-labor-tax.md` (Markdown)
 
 ```diff
-@@ -5,13 +5,13 @@
+@@ -5,21 +5,21 @@
 -| Claude Sonnet 4.6 | Anthropic | 8.25 | 15.83 | 0.428 | 0.978 | 100.0% | $0.0112 |
 -| Grok 4.20 | xAI | 9.83 | 23.83 | 0.362 | 1.245 | 100.0% | $0.0092 |
 -| Grok 4.5 | xAI | 10 | 17.17 | 0.387 | 1.049 | 100.0% | $0.0066 |
@@ -3610,20 +3719,7 @@ New: `this branch (regenerated)`
 -| Gemini 3 Flash | Google | 14.83 | 10 | 0.382 | 0.892 | 100.0% | $0.0009 |
 -| GPT-5.4 | OpenAI | 15.08 | 16.33 | 0.411 | 1.243 | 100.0% | $0.0036 |
 -| Claude Fable 5 | Anthropic | 15.5 | 6.17 | 0.376 | 0.812 | 100.0% | $0.0403 |
-+| Claude Sonnet 4.6 | Anthropic | 8.25 | 16 | 0.428 | 0.978 | 100.0% | $0.0112 |
-+| Grok 4.5 | xAI | 10 | 17.67 | 0.387 | 1.049 | 100.0% | $0.0066 |
-+| Grok 4.20 | xAI | 10.17 | 24.33 | 0.362 | 1.245 | 100.0% | $0.0092 |
-+| Qwen 3.7 Max | Alibaba | 10.83 | 24.33 | 0.429 | 1.262 | 100.0% | — |
-+| Inkling | Thinking Machines | 12.42 | 12.5 | 0.36 | 0.921 | 100.0% | — |
-+| GLM-5.2 | Zhipu AI | 12.58 | 21 | 0.369 | 1.406 | 100.0% | — |
-+| GPT-5.6 Terra | OpenAI | 12.67 | 17.5 | 0.361 | 1.02 | 100.0% | — |
-+| Grok 4.3 | xAI | 12.83 | 18 | 0.37 | 1.125 | 100.0% | $0.0018 |
-+| Claude Haiku 4.5 | Anthropic | 13.33 | 11.83 | 0.369 | 0.911 | 100.0% | $0.0031 |
-+| Gemini 3 Flash | Google | 14.83 | 10.17 | 0.382 | 0.892 | 100.0% | $0.0009 |
-+| Kimi K3 | Moonshot AI | 15.08 | 18.5 | 0.357 | 1.035 | 100.0% | — |
-+| GPT-5.4 | OpenAI | 15.17 | 16.5 | 0.411 | 1.243 | 100.0% | $0.0036 |
-+| Claude Fable 5 | Anthropic | 15.5 | 6.33 | 0.376 | 0.812 | 100.0% | $0.0403 |
-@@ -19,7 +19,7 @@
+-| GPT-5.4 mini | OpenAI | 15.58 | 24.33 | 0.406 | 1.452 | 100.0% | $0.0010 |
 -| Claude Opus 4.7 | Anthropic | 15.75 | 9.83 | 0.394 | 0.93 | 100.0% | $0.0221 |
 -| Claude Opus 4.8 | Anthropic | 15.83 | 10.5 | 0.391 | 0.902 | 100.0% | $0.0146 |
 -| GPT-5.4 nano | OpenAI | 16.17 | 19.5 | 0.313 | 1.086 | 100.0% | $0.0003 |
@@ -3631,6 +3727,20 @@ New: `this branch (regenerated)`
 -| Claude Opus 5 | Anthropic | 16.83 | 14.5 | 0.381 | 0.986 | 100.0% | — |
 -| Kimi K2.6 | Moonshot AI | 16.92 | 20.33 | 0.324 | 1.205 | 100.0% | — |
 -| DeepSeek V4 Pro | DeepSeek | 17 | 20.67 | 0.312 | 1.158 | 100.0% | — |
++| Claude Sonnet 4.6 | Anthropic | 8.25 | 16 | 0.428 | 0.978 | 100.0% | $0.0112 |
++| Grok 4.5 | xAI | 10 | 17.5 | 0.387 | 1.049 | 100.0% | $0.0066 |
++| Grok 4.20 | xAI | 10.17 | 24.33 | 0.362 | 1.245 | 100.0% | $0.0092 |
++| Qwen 3.7 Max | Alibaba | 10.83 | 24.33 | 0.429 | 1.262 | 100.0% | — |
++| Inkling | Thinking Machines | 12.42 | 12.5 | 0.36 | 0.922 | 100.0% | — |
++| GPT-5.6 Terra | OpenAI | 12.58 | 17.5 | 0.361 | 1.02 | 100.0% | — |
++| GLM-5.2 | Zhipu AI | 12.58 | 21 | 0.369 | 1.406 | 100.0% | — |
++| Grok 4.3 | xAI | 12.83 | 18 | 0.37 | 1.125 | 100.0% | $0.0018 |
++| Claude Haiku 4.5 | Anthropic | 13.33 | 11.83 | 0.369 | 0.911 | 100.0% | $0.0031 |
++| Gemini 3 Flash | Google | 14.83 | 10.17 | 0.382 | 0.892 | 100.0% | $0.0009 |
++| Kimi K3 | Moonshot AI | 15.08 | 18.5 | 0.357 | 1.035 | 100.0% | — |
++| GPT-5.4 | OpenAI | 15.17 | 16.5 | 0.411 | 1.243 | 100.0% | $0.0036 |
++| GPT-5.4 mini | OpenAI | 15.42 | 24.33 | 0.406 | 1.453 | 100.0% | $0.0010 |
++| Claude Fable 5 | Anthropic | 15.58 | 6.33 | 0.376 | 0.812 | 100.0% | $0.0403 |
 +| Claude Opus 4.7 | Anthropic | 15.75 | 10.17 | 0.394 | 0.93 | 100.0% | $0.0221 |
 +| Claude Opus 4.8 | Anthropic | 15.83 | 10.83 | 0.391 | 0.902 | 100.0% | $0.0146 |
 +| GPT-5.4 nano | OpenAI | 16.5 | 19.5 | 0.313 | 1.086 | 100.0% | $0.0003 |
@@ -3638,10 +3748,9 @@ New: `this branch (regenerated)`
 +| Kimi K2.6 | Moonshot AI | 17 | 20 | 0.334 | 1.102 | 100.0% | — |
 +| Qwen 3.8 Max | Alibaba | 17.08 | 19.67 | 0.321 | 1.129 | 100.0% | — |
 +| DeepSeek V4 Pro | DeepSeek | 17.33 | 20.83 | 0.312 | 1.158 | 100.0% | — |
-@@ -27 +27 @@
+@@ -27,9 +27,9 @@
 -| GPT-5.6 Sol | OpenAI | 17.75 | 12.83 | 0.339 | 0.938 | 100.0% | — |
-+| GPT-5.6 Sol | OpenAI | 17.58 | 13 | 0.339 | 0.938 | 100.0% | — |
-@@ -29,7 +29,7 @@
+-| Grok 4.1 Fast | xAI | 18 | 26.33 | 0.327 | 1.422 | 100.0% | $0.0002 |
 -| Claude Sonnet 5 | Anthropic | 18.08 | 8.67 | 0.367 | 0.893 | 100.0% | $0.0068 |
 -| Gemini 3.1 Flash-Lite | Google | 18.42 | 11.33 | 0.367 | 1.022 | 100.0% | $0.0007 |
 -| GPT-5.6 Luna | OpenAI | 19.92 | 26.83 | 0.318 | 1.554 | 100.0% | — |
@@ -3649,11 +3758,13 @@ New: `this branch (regenerated)`
 -| MiniMax M3 | MiniMax | 21.42 | 22.67 | 0.3 | 1.154 | 100.0% | — |
 -| GPT-5.5 | OpenAI | 23.17 | 9.5 | 0.328 | 0.917 | 100.0% | $0.0159 |
 -| Gemini 3.5 Flash | Google | 26.5 | 11.67 | 0.218 | 1.059 | 100.0% | $0.0126 |
-+| Claude Sonnet 5 | Anthropic | 18.08 | 9 | 0.367 | 0.893 | 100.0% | $0.0068 |
-+| Gemini 3.1 Flash-Lite | Google | 18.42 | 12 | 0.367 | 1.022 | 100.0% | $0.0007 |
++| GPT-5.6 Sol | OpenAI | 17.58 | 13 | 0.339 | 0.937 | 100.0% | — |
++| Claude Sonnet 5 | Anthropic | 18.08 | 9.17 | 0.367 | 0.893 | 100.0% | $0.0068 |
++| Grok 4.1 Fast | xAI | 18.08 | 26.33 | 0.327 | 1.422 | 100.0% | $0.0002 |
++| Gemini 3.1 Flash-Lite | Google | 18.5 | 12 | 0.367 | 1.022 | 100.0% | $0.0007 |
 +| GPT-5.6 Luna | OpenAI | 19.75 | 26.83 | 0.318 | 1.554 | 100.0% | — |
 +| Gemini 3.6 Flash | Google | 21 | 6.83 | 0.348 | 0.819 | 100.0% | $0.0080 |
-+| MiniMax M3 | MiniMax | 21.75 | 23.17 | 0.3 | 1.154 | 100.0% | — |
++| MiniMax M3 | MiniMax | 21.75 | 23.17 | 0.3 | 1.155 | 100.0% | — |
 +| GPT-5.5 | OpenAI | 23.17 | 10 | 0.328 | 0.917 | 100.0% | $0.0159 |
 +| Gemini 3.5 Flash | Google | 25.17 | 6.83 | 0.309 | 0.841 | 100.0% | $0.0126 |
 ```
@@ -3661,26 +3772,43 @@ New: `this branch (regenerated)`
 ## `paper/tables/model-overview-macro-trade.md` (Markdown)
 
 ```diff
-@@ -6,2 +6,2 @@
+@@ -5,3 +5,3 @@
+-| Grok 4.3 | xAI | 5.83 | 26.67 | 1.509 | 3.887 | 100.0% | $0.0018 |
 -| Grok 4.20 | xAI | 6.83 | 28.33 | 1.257 | 3.986 | 100.0% | $0.0089 |
 -| GPT-5.6 Luna | OpenAI | 7.5 | 29 | 1.291 | 4.144 | 100.0% | — |
++| Grok 4.3 | xAI | 5.83 | 26.67 | 1.509 | 3.886 | 100.0% | $0.0018 |
 +| Grok 4.20 | xAI | 7.17 | 28.33 | 1.257 | 3.986 | 100.0% | $0.0089 |
-+| GPT-5.6 Luna | OpenAI | 7.17 | 29 | 1.291 | 4.144 | 100.0% | — |
++| GPT-5.6 Luna | OpenAI | 7.17 | 29 | 1.291 | 4.143 | 100.0% | — |
+@@ -10 +10 @@
+-| GPT-5.4 mini | OpenAI | 8.33 | 24.5 | 1.241 | 3.491 | 100.0% | $0.0009 |
++| GPT-5.4 mini | OpenAI | 8.33 | 24.33 | 1.241 | 3.491 | 100.0% | $0.0009 |
 @@ -12,3 +12,3 @@
 -| Gemini 3.5 Flash | Google | 10.5 | 15 | 1.153 | 2.473 | 100.0% | $0.0104 |
 -| Grok 4.5 | xAI | 11.33 | 24.67 | 1.344 | 3.446 | 100.0% | $0.0065 |
 -| Kimi K2.6 | Moonshot AI | 12 | 26 | 1.11 | 3.23 | 100.0% | — |
-+| Gemini 3.5 Flash | Google | 10.67 | 15 | 1.16 | 2.473 | 100.0% | $0.0104 |
-+| Grok 4.5 | xAI | 11.5 | 24.67 | 1.344 | 3.446 | 100.0% | $0.0065 |
++| Gemini 3.5 Flash | Google | 10.67 | 15 | 1.16 | 2.474 | 100.0% | $0.0104 |
++| Grok 4.5 | xAI | 11.5 | 24.67 | 1.344 | 3.445 | 100.0% | $0.0065 |
 +| Kimi K2.6 | Moonshot AI | 11.67 | 26 | 1.11 | 3.23 | 100.0% | — |
 @@ -20 +20 @@
 -| Inkling | Thinking Machines | 16 | 17 | 1.069 | 2.457 | 100.0% | — |
 +| Inkling | Thinking Machines | 16 | 17 | 1.087 | 2.457 | 100.0% | — |
+@@ -24 +24 @@
+-| Gemini 3.1 Flash-Lite | Google | 19.17 | 11.67 | 1.164 | 2.943 | 100.0% | $0.0007 |
++| Gemini 3.1 Flash-Lite | Google | 19.17 | 11.67 | 1.164 | 2.942 | 100.0% | $0.0007 |
+@@ -27 +27 @@
+-| Grok 4.1 Fast | xAI | 20 | 13.17 | 0.907 | 1.785 | 100.0% | $0.0001 |
++| Grok 4.1 Fast | xAI | 20 | 13.33 | 0.907 | 1.785 | 100.0% | $0.0001 |
+@@ -35 +35 @@
+-| Claude Opus 4.7 | Anthropic | 26.33 | 10.33 | 0.878 | 2.224 | 100.0% | $0.0211 |
++| Claude Opus 4.7 | Anthropic | 26.33 | 10.33 | 0.878 | 2.223 | 100.0% | $0.0211 |
 ```
 
 ## `paper/tables/model-overview-simulation.md` (Markdown)
 
 ```diff
+@@ -11 +11 @@
+-| Grok 4.5 | xAI | 8.42 | 20.17 | 0.266 | 0.665 | 100.0% | $0.0064 |
++| Grok 4.5 | xAI | 8.46 | 20.17 | 0.266 | 0.665 | 100.0% | $0.0064 |
 @@ -16 +16 @@
 -| Claude Haiku 4.5 | Anthropic | 12.5 | 21.08 | 0.247 | 0.678 | 100.0% | $0.0031 |
 +| Claude Haiku 4.5 | Anthropic | 12.58 | 21.08 | 0.247 | 0.678 | 100.0% | $0.0031 |
@@ -3688,12 +3816,14 @@ New: `this branch (regenerated)`
 -| Kimi K2.6 | Moonshot AI | 13.5 | 22.25 | 0.24 | 0.707 | 100.0% | — |
 +| Kimi K2.6 | Moonshot AI | 13.58 | 22.25 | 0.24 | 0.707 | 100.0% | — |
 +| Inkling | Thinking Machines | 16.5 | 6.33 | 0.224 | 0.473 | 100.0% | — |
-@@ -20 +20,0 @@
+@@ -20,2 +21 @@
 -| Inkling | Thinking Machines | 16.71 | 6.33 | 0.224 | 0.473 | 100.0% | — |
+-| GPT-5.6 Luna | OpenAI | 17.38 | 25.58 | 0.216 | 0.797 | 100.0% | — |
++| GPT-5.6 Luna | OpenAI | 17.33 | 25.58 | 0.216 | 0.797 | 100.0% | — |
 @@ -23,2 +23,2 @@
 -| Claude Fable 5 | Anthropic | 17.83 | 3.25 | 0.222 | 0.42 | 100.0% | $0.0468 |
 -| Gemini 3.1 Pro | Google | 18.79 | 3.75 | 0.216 | 0.432 | 100.0% | $0.0078 |
-+| Claude Fable 5 | Anthropic | 17.88 | 3.25 | 0.222 | 0.42 | 100.0% | $0.0468 |
++| Claude Fable 5 | Anthropic | 17.92 | 3.25 | 0.222 | 0.42 | 100.0% | $0.0468 |
 +| Gemini 3.1 Pro | Google | 18.88 | 3.75 | 0.216 | 0.432 | 100.0% | $0.0078 |
 @@ -26 +26 @@
 -| GPT-5.6 Sol | OpenAI | 19.25 | 11.67 | 0.211 | 0.536 | 100.0% | — |
@@ -3703,7 +3833,7 @@ New: `this branch (regenerated)`
 +| Qwen 3.8 Max | Alibaba | 22.08 | 26.92 | 0.196 | 0.872 | 100.0% | — |
 @@ -31 +31 @@
 -| MiniMax M3 | MiniMax | 25.08 | 17 | 0.173 | 0.657 | 100.0% | — |
-+| MiniMax M3 | MiniMax | 24.71 | 17 | 0.174 | 0.657 | 100.0% | — |
++| MiniMax M3 | MiniMax | 24.67 | 17 | 0.174 | 0.657 | 100.0% | — |
 @@ -33,3 +33,3 @@
 -| Gemini 3 Flash | Google | 27.17 | 8.58 | 0.163 | 0.503 | 100.0% | $0.0010 |
 -| Gemini 3.5 Flash | Google | 27.46 | 4.25 | 0.165 | 0.446 | 100.0% | $0.0100 |
@@ -3767,12 +3897,12 @@ New: `this branch (regenerated)`
 -| GPT-5.4 mini | 23.12 | 21.31 | 21.27 | 1.85 |
 -| Grok 4.20 | 23.77 | 23 | 22.23 | 1.54 |
 -| GPT-5.6 Luna | 26.15 | 25.85 | 25.54 | 0.62 |
-+| Claude Fable 5 | 6.92 | 7.81 | 7.23 | 0.88 |
++| Claude Fable 5 | 6.88 | 7.81 | 7.23 | 0.92 |
 +| Gemini 3.6 Flash | 7.62 | 10.46 | 9.27 | 2.85 |
 +| Claude Haiku 4.5 | 9.38 | 8.62 | 8.46 | 0.92 |
 +| Claude Opus 4.7 | 9.62 | 13.38 | 11.92 | 3.77 |
 +| Claude Sonnet 5 | 9.92 | 12.46 | 11.62 | 2.54 |
-+| Gemini 3.5 Flash | 11.08 | 13.31 | 14 | 2.92 |
++| Gemini 3.5 Flash | 11.08 | 13.27 | 14 | 2.92 |
 +| Claude Opus 4.8 | 11.19 | 14.73 | 13.92 | 3.54 |
 +| Gemini 3.1 Pro | 11.19 | 10 | 10.31 | 1.19 |
 +| Inkling | 12.08 | 9.23 | 9.85 | 2.85 |
@@ -3793,30 +3923,24 @@ New: `this branch (regenerated)`
 +| Qwen 3.8 Max | 19.46 | 18.35 | 18.62 | 1.12 |
 +| DeepSeek V4 Pro | 20.46 | 16.23 | 18.69 | 4.23 |
 +| Qwen 3.7 Max | 20.54 | 18.58 | 19.12 | 1.96 |
-+| GLM-5.2 | 20.85 | 17.23 | 18.81 | 3.62 |
++| GLM-5.2 | 20.85 | 17.27 | 18.81 | 3.58 |
 +| Kimi K2.6 | 22.54 | 18.54 | 19 | 4 |
 +| GPT-5.4 mini | 23.12 | 21.54 | 21.58 | 1.58 |
-+| Grok 4.20 | 24 | 23.23 | 22.38 | 1.62 |
++| Grok 4.20 | 24.04 | 23.23 | 22.38 | 1.65 |
 +| GPT-5.6 Luna | 26.15 | 26 | 25.77 | 0.38 |
 ```
 
 ## `paper/tables/quantile-rule-appendix.md` (Markdown)
 
 ```diff
-@@ -5,6 +5,6 @@
+@@ -5,18 +5,17 @@
 -| Claude Fable 5 | 6.85 | 8.15 | 1.31 |
 -| Gemini 3.6 Flash | 7.46 | 9.31 | 1.85 |
 -| Claude Haiku 4.5 | 9.31 | 8.23 | -1.08 |
 -| Claude Opus 4.7 | 9.46 | 13.38 | 3.92 |
 -| Claude Sonnet 5 | 9.77 | 12.08 | 2.31 |
 -| Claude Opus 4.8 | 11.04 | 14.42 | 3.38 |
-+| Claude Fable 5 | 6.92 | 8.23 | 1.31 |
-+| Gemini 3.6 Flash | 7.62 | 9.46 | 1.85 |
-+| Claude Haiku 4.5 | 9.38 | 8.46 | -0.92 |
-+| Claude Opus 4.7 | 9.62 | 13.62 | 4 |
-+| Claude Sonnet 5 | 9.92 | 12.31 | 2.38 |
-+| Gemini 3.5 Flash | 11.08 | 13 | 1.92 |
-@@ -12,11 +12,10 @@
+-| Gemini 3.1 Pro | 11.19 | 9.92 | -1.27 |
 -| Inkling | 12.69 | 11.69 | -1 |
 -| Gemini 3 Flash | 12.92 | 12.62 | -0.31 |
 -| Claude Opus 5 | 13 | 14.38 | 1.38 |
@@ -3828,11 +3952,18 @@ New: `this branch (regenerated)`
 -| GPT-5.4 | 15.31 | 16.77 | 1.46 |
 -| GPT-5.6 Sol | 17.38 | 19.62 | 2.23 |
 -| Grok 4.3 | 18.69 | 18.15 | -0.54 |
++| Claude Fable 5 | 6.92 | 8.23 | 1.31 |
++| Gemini 3.6 Flash | 7.62 | 9.46 | 1.85 |
++| Claude Haiku 4.5 | 9.38 | 8.46 | -0.92 |
++| Claude Opus 4.7 | 9.62 | 13.62 | 4 |
++| Claude Sonnet 5 | 10 | 12.31 | 2.31 |
++| Gemini 3.5 Flash | 11.08 | 13 | 1.92 |
 +| Claude Opus 4.8 | 11.19 | 14.73 | 3.54 |
++| Gemini 3.1 Pro | 11.23 | 9.92 | -1.31 |
 +| Inkling | 12.08 | 9.77 | -2.31 |
 +| Gemini 3 Flash | 13 | 12.77 | -0.23 |
 +| Claude Opus 5 | 13.08 | 14.62 | 1.54 |
-+| Claude Sonnet 4.6 | 13.85 | 18.35 | 4.5 |
++| Claude Sonnet 4.6 | 13.81 | 18.35 | 4.54 |
 +| GPT-5.6 Terra | 13.92 | 14.15 | 0.23 |
 +| Gemini 3.1 Flash-Lite | 14.23 | 14.08 | -0.15 |
 +| GPT-5.5 | 15.31 | 17.69 | 2.38 |
@@ -3849,25 +3980,28 @@ New: `this branch (regenerated)`
 +| Kimi K3 | 18.77 | 18.54 | -0.23 |
 +| Grok 4.3 | 18.85 | 18.38 | -0.46 |
 +| MiniMax M3 | 19 | 13.85 | -5.15 |
-+| Grok 4.5 | 19.08 | 19.31 | 0.23 |
-+| Grok 4.1 Fast | 19.19 | 17.46 | -1.73 |
++| Grok 4.5 | 19 | 19.31 | 0.31 |
++| Grok 4.1 Fast | 19.23 | 17.46 | -1.77 |
 +| Qwen 3.8 Max | 19.46 | 18.23 | -1.23 |
 +| DeepSeek V4 Pro | 20.46 | 16.69 | -3.77 |
 +| Qwen 3.7 Max | 20.54 | 18 | -2.54 |
-@@ -32 +32 @@
+@@ -32,3 +32,3 @@
 -| Kimi K2.6 | 22.69 | 19.31 | -3.38 |
-+| Kimi K2.6 | 22.54 | 18.69 | -3.85 |
-@@ -34 +34 @@
+-| GPT-5.4 mini | 23.12 | 22.08 | -1.04 |
 -| Grok 4.20 | 23.77 | 23.08 | -0.69 |
++| Kimi K2.6 | 22.54 | 18.69 | -3.85 |
++| GPT-5.4 mini | 23.08 | 22.08 | -1 |
 +| Grok 4.20 | 24 | 23.31 | -0.69 |
 ```
 
 ## `paper/tables/quantity-disagreement.md` (Markdown)
 
 ```diff
-@@ -7 +7 @@
+@@ -7,2 +7,2 @@
 -| Capital gains realizations elasticity | GPT-5.4 mini | -0.93 | Gemini 3.5 Flash | 0.01 | 0.94 | 1.894 | 0.496 |
+-| Coefficient of relative risk aversion | Claude Haiku 4.5 | 1.567 | GLM-5.2 | 2.1 | 0.533 | 8.117 | 0.066 |
 +| Capital gains realizations elasticity | GPT-5.4 mini | -0.93 | MiniMax M3 | -0.327 | 0.603 | 1.797 | 0.335 |
++| Coefficient of relative risk aversion | Claude Haiku 4.5 | 1.567 | GLM-5.2 | 2.1 | 0.533 | 8.118 | 0.066 |
 @@ -15 +15 @@
 -| Income elasticity of labor supply | Grok 4.20 | -0.107 | Gemini 3.5 Flash | 0.011 | 0.118 | 0.377 | 0.312 |
 +| Income elasticity of labor supply | Grok 4.20 | -0.107 | GPT-5.4 nano | -0.001 | 0.106 | 0.373 | 0.284 |
@@ -3948,6 +4082,14 @@ New: `this branch (regenerated)`
 +| 10 | 403 | 0.002 | 0.023 | 0.01 | 0.13 |
 ```
 
+## `paper/tables/support-bounds.md` (Markdown)
+
+```diff
+@@ -1 +1 @@
+-Note: Registry support bounds used for quantile-bin reconstruction, tail extrapolation, and the transforms behind the REML and Bayesian estimators. Unbounded sides use a tail-extrapolation rule that extends 0.25 x the adjacent inter-quantile gap beyond the elicited p05/p95.
++Note: Registry support bounds used for quantile-bin reconstruction, tail extrapolation, and the transforms behind the REML and Bayesian estimators. Unbounded sides use a tail-extrapolation rule that extends 0.25 x the adjacent inter-quantile gap beyond the elicited p05/p95. A bound is not a hard limit: when a run states a p05 or p95 outside it, the reconstruction keeps the stated value.
+```
+
 ## `paper/tables/variance-decomposition.md` (Markdown)
 
 ```diff
@@ -4019,9 +4161,20 @@ New: `this branch (regenerated)`
 +| Qwen 3.8 Max | 13 | 0.714 | 0.071 | 0% | 15% |
 ```
 
+## `paper/tables/wording-comparison-tau.md` (Markdown)
+
+```diff
+@@ -1 +1 @@
+-Note: The Appendix A9 implied-tau bootstrap (1,000 draws, fixed seed, tau = -rho / (1 - rho) with rho = epsilon_taxrate / epsilon_netoftax) applied separately to each wording's 15 tax-rate and 15 net-of-tax-rate runs for the four models elicited under both v4 clarifier wordings. Bands as in Appendix Table A9: LTCG-rate [0.15, 0.37], ordinary-income-rate (0.37, 0.55]. All eight model-wording cells are sign-consistent (tax-rate median < 0 < net-of-tax median), so the identity's premise holds throughout. See the Table A18 note for the harness-path confound.
++Note: The Appendix A9 implied-tau bootstrap (1,000 draws, fixed seed, tau = -rho / (1 - rho) with rho = epsilon_taxrate / epsilon_netoftax) applied separately to each wording's 15 tax-rate and 15 net-of-tax-rate runs for the four models elicited under both v4 clarifier wordings. Bands as in Appendix Table A9: LTCG-rate [0.15, 0.37], ordinary-income-rate (0.37, 0.55]. All eight model-wording cells are sign-consistent (tax-rate median < 0 < net-of-tax median), so the identity's premise holds throughout. Each share is taken over the draws that give a finite tau; Gemini 3.1 Pro's original wording is the only cell with undefined draws (78 of 1,000). See the Table A18 note for the harness-path confound.
+```
+
 ## `paper/tables/wording-comparison.md` (Markdown)
 
 ```diff
+@@ -1 +1 @@
+-Note: Same four models (the April premium tier), same quantities, same repeated-run design, two v4 clarifier wordings: the superseded April 19 elicitation (original wording — plain conditionals with the conventional direction first; the net-of-tax sibling's definition line states the conversion identity backwards) versus the published April 21 re-elicitation (revised wording — symmetric if-and-only-if clauses, worked magnitude example, corrected identity). April 19 runs are read from git history (commit ddca2375); every cell's prompt text is byte-verified against the original wording preserved in the seven holdout models' committed archives and against the current prompt builder's revised wording. Each cell pools 15 runs with the headline piecewise-uniform mixture. The comparison is not a pure wording experiment: the April 21 re-elicitation also moved to the per-quantity fallback harness that added request logging, and two days elapsed between elicitations, so wording is confounded with harness path and time.
++Note: Same four models (the April premium tier), same quantities, same repeated-run design, two v4 clarifier wordings: the superseded April 19 elicitation (original wording — plain conditionals with the conventional direction first; the net-of-tax sibling's definition line states the conversion identity backwards) versus the published April 21 re-elicitation (revised wording — symmetric if-and-only-if clauses, worked magnitude example, corrected identity). April 19 runs are read from git history (commit ddca2375); every cell's prompt text is byte-verified against the original wording preserved in the seven holdout models' committed archives and against the current prompt builder's revised wording. Each cell pools 15 runs. The headline piecewise-uniform mixture gives every width but one: five of the 15 April 19 answers in Gemini 3.1 Pro's net-of-tax cell lack full quantiles, so that width uses the clipped normal approximation. The comparison is not a pure wording experiment: the April 21 re-elicitation also moved to the per-quantity fallback harness that added request logging, and two days elapsed between elicitations, so wording is confounded with harness path and time.
 @@ -13 +13 @@
 -| Gemini 3.1 Pro | Capital gains realizations elasticity (net-of-tax-rate convention) | 0.373 | 2.077 | 1.703 | 4.832 | 4.598 |
 +| Gemini 3.1 Pro | Capital gains realizations elasticity (net-of-tax-rate convention) | 0.373 | 2.077 | 1.703 | 4.793 | 4.598 |
