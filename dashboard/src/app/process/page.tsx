@@ -252,7 +252,8 @@ export default function ProcessPage() {
               >
                 build_tables.py
               </a>{" "}
-              regenerates every paper table from the committed artifacts, and{" "}
+              regenerates the paper tables from the committed artifacts (three also
+              need PolicyEngine-US), and{" "}
               <a
                 className="underline underline-offset-2"
                 href={`${REPO}/blob/main/scripts/verify_paper_prose.py`}

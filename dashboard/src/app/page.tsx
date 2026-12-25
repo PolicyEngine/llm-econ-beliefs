@@ -101,6 +101,9 @@ export default function Home() {
   const geminiNegative = geminiRuns.filter(
     (run) => (run.pointEstimate ?? 0) < 0,
   ).length;
+  const geminiPositive = geminiRuns.filter(
+    (run) => (run.pointEstimate ?? 0) > 0,
+  ).length;
 
   const headline = HEADLINE_QUANTITY_IDS.map((quantityId) =>
     data.quantities.find((q) => q.quantityId === quantityId),
@@ -186,9 +189,7 @@ export default function Home() {
               body={
                 geminiNegative === geminiRuns.length
                   ? `All ${geminiRuns.length} of Gemini 3.5 Flash's capital-gains runs are negative. An earlier version showed a positive cluster that a parser sign error created; the paper's correction note has the details.`
-                  : `Gemini 3.5 Flash's capital-gains runs split ${geminiNegative} negative to ${
-                      geminiRuns.length - geminiNegative
-                    } positive.`
+                  : `${geminiNegative} of Gemini 3.5 Flash's ${geminiRuns.length} capital-gains runs are negative and ${geminiPositive} are positive.`
               }
             >
               <svg

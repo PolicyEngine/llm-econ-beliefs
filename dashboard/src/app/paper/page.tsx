@@ -7,7 +7,7 @@ const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 // Bump on every manuscript revision, in lockstep everywhere this page
 // links the render (tests/test_paper_embed.py locks the lockstep).
-const PAPER_VERSION = "n31-corrected-20261119b";
+const PAPER_VERSION = "n31-corrected-20261225";
 
 const STANDALONE_HREF = `${basePath}/paper/web/index.html?v=${PAPER_VERSION}`;
 const PDF_HREF = `${basePath}/paper/web/index.pdf?v=${PAPER_VERSION}`;
@@ -87,7 +87,7 @@ export default function PaperPage(): ReactNode {
             calibration. This page embeds the manuscript snapshot that
             matches the live site — the 31-model panel with capability
             correlates pinned to PolicyBench release dashboard-data-20260805
-            — and a 187-check prose gate tests many of its stated numbers
+            — and a 194-check prose gate tests many of its stated numbers
             against the committed tables and run data.
           </p>
           <p className="mt-3">
@@ -98,7 +98,7 @@ export default function PaperPage(): ReactNode {
                 color: "var(--muted-foreground)",
               }}
             >
-              31-model panel · corrected 2026-09-27 · Max Ghenis, PolicyEngine
+              31-model panel · corrected 2026-12-25 · Max Ghenis, PolicyEngine
             </span>
           </p>
           <div className="mt-4 flex flex-wrap gap-2">

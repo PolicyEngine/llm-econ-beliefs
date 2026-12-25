@@ -87,8 +87,9 @@ export default function MethodsPage() {
             (4,168 records across the Chinese-lab wave).
           </MethodBlock>
           <MethodBlock title="Reproduce it">
-            Every table rebuilds from the committed artifacts without API
-            access, and a{" "}
+            The tables rebuild from the committed artifacts without API access
+            (Table 4 and Appendix Tables A12 and A13 also need PolicyEngine-US),
+            and a{" "}
             <a
               className="underline underline-offset-2"
               href="https://github.com/PolicyEngine/llm-econ-beliefs/blob/main/scripts/verify_paper_prose.py"

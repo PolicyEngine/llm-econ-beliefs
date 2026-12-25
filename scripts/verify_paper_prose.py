@@ -409,7 +409,6 @@ def verify_correlates() -> None:
         len(eti_rows) == 2
         and rho_claim in PAPER
         and p_claim in PAPER
-        and "$\\rho \\approx -0.5$" in PAPER
         and len(n_values) == 1
         and f"$n = {next(iter(n_values))}$" in PAPER,
         f"expected {rho_claim!r} and {p_claim!r}; got "
@@ -1295,17 +1294,27 @@ PRE_CORRECTION_COMMIT = "22b4ceee3183ebd6aa73c159405c1539e2c0424d"  # origin/mai
 QUANTILE_KEYS = ("p05", "p25", "p50", "p75", "p95")
 
 
-def _correction_note() -> str:
-    start = PAPER.find("## Correction (")
+def _section(heading: str) -> str:
+    start = PAPER.find(heading)
     end = PAPER.find("\n## ", start + 1)
     return PAPER[start:end] if start >= 0 else ""
 
 
-def _git_show(path: str) -> str | None:
+def _correction_summary() -> str:
+    """The short dated note at the front of the paper."""
+    return _section("## Correction (")
+
+
+def _correction_note() -> str:
+    """The full account behind the note, in its own appendix."""
+    return _section("## Appendix: Correction Details")
+
+
+def _git_show(path: str, commit: str | None = None) -> str | None:
     import subprocess
 
     result = subprocess.run(
-        ["git", "-C", str(REPO_ROOT), "show", f"{PRE_CORRECTION_COMMIT}:{path}"],
+        ["git", "-C", str(REPO_ROOT), "show", f"{commit or PRE_CORRECTION_COMMIT}:{path}"],
         capture_output=True,
     )
     return result.stdout.decode("utf-8") if result.returncode == 0 else None
@@ -1423,8 +1432,8 @@ def verify_correction_note() -> None:
     )
     check(
         "correction quantile-repair counts",
-        "Panel-wide quantile repairs, in which each of a run's quantiles is raised to the largest value "
-        f"before it, fall from {old_repairs} to {new_repairs}" in note,
+        "Panel-wide quantile repairs, in which each of a run's quantiles is raised, where lower, to the "
+        f"largest value before it, fall from {old_repairs} to {new_repairs}" in note,
         f"got {old_repairs} -> {new_repairs}",
     )
     clarify_prose = kinds.get((False, "prose"), [])
@@ -1687,7 +1696,8 @@ def verify_correction_note() -> None:
         and "**Between-run variance.** The between-run term of the Appendix Table A15 decomposition, and "
         "the post-hoc run-consistency correlates built on it, used the variance of run medians in place "
         "of the variance of run means. Both now use "
-        "run means. The reported center, the mean of run medians, is unchanged, and the headline "
+        "run means. The largest single-cell shares" in note
+        and "The reported center, the mean of run medians, is unchanged, and the headline "
         "pooled intervals do not depend on this term." in note
         and "A cell in which a run lacks full quantiles falls back to a normal approximation built from "
         "the total SD, so a few clarify-probe intervals in Appendix Tables A7 and A8 move slightly, as "
@@ -1718,8 +1728,8 @@ def verify_correction_note() -> None:
     check(
         "correction A9 band for Gemini 3.5 Flash",
         old_band.startswith("uninformative")
-        and new_band.endswith("consistent")
-        and "Gemini 3.5 Flash's implied-tau row in Appendix Table A9 receives a band" in note,
+        and new_band == "ordinary-income-rate consistent"
+        and "Gemini 3.5 Flash's implied-tau row in Appendix Table A9 joins the ordinary-income-rate window" in note,
         f"band {old_band!r} -> {new_band!r}",
     )
 
@@ -1768,13 +1778,13 @@ def verify_correction_note() -> None:
     check(
         "correction open-item row counts",
         len(stale) == 9 and len(main_stale) == 1
-        and "Nine retained rows do not reparse; they are listed in "
+        and "Nine rows in the results directories that were accepted at collection do not reparse; they are listed in "
         "`tests/fixtures/stale_cached_rows.json`." in note
         and "One is a main-panel run" in note
         and "machine-parseable" not in PAPER
         and "A run counts as successful if the parser in use at collection accepted its output as an "
-        "estimate; failed runs stay missing and drop out of the pooled summaries. The correction note "
-        "lists the retained runs that the corrected parser would reject." in PAPER
+        "estimate; failed runs stay missing and drop out of the pooled summaries. The appendix on "
+        "correction details lists the retained runs that the corrected parser would reject." in PAPER
         and "The other eight are clarify-probe rows (" in note
         and ") that lack full quantiles." in note
         and f"and {words_small[len(main_stale)]} of those does not reparse under the corrected parser" in PAPER
@@ -1838,7 +1848,7 @@ def verify_correction_note() -> None:
         and len(changed) > 0
         and f"Every model-quantity cell holds 15 runs that were accepted as parsed at collection, after "
         "the re-elicitations described below. Not every accepted answer was clean JSON: some were read "
-        "from text by the parser fallback that the correction note describes, and "
+        "from text by the parser fallback that the appendix on correction details describes, and "
         f"{words_small[len(main_stale)]} of those does not reparse under the corrected parser." in data_section
         and not any(
             phrase in scoped
@@ -1890,14 +1900,14 @@ def verify_correction_note() -> None:
     check(
         "correction opening sentence and parser mechanism",
         heads == ["Parser fallback", "Between-run variance", "Sample count", "Open items"]
-        and f"This version corrects {count_words[defects + len(heads) - 2]} errors in the paper as "
+        and f"This version corrects {count_words[defects + len(heads) - 2]} data errors in the paper as "
         f"previously posted ({count_words[defects]} defects in the parser fallback, the between-run "
         f"variance term, and a stale sample count) and flags {count_words[len(bullets)]} open items." in note
         and "When a response did not parse as JSON, the published parser fell back to reading numbers "
         f"out of the text, with {count_words[defects]} defects. It treated a minus sign as separator "
         "filler and kept only the digits, and it took the point estimate from the first number after "
         'words such as "around" or "roughly" in the prose, ahead of the stated median. Reparsing every '
-        "retained raw answer in the results directories with the corrected parser changes" in note,
+        "answer in the results directories that was accepted at collection with the corrected parser changes" in note,
         f"got heads {heads}, defects {defects}",
     )
     check(
@@ -1985,8 +1995,9 @@ def verify_correction_note() -> None:
         and f"Because all {words.get(len(clarify_stale), len(clarify_stale))} clarify-probe rows lack "
         f"full quantiles, the {words.get(len(fallback_dirs), len(fallback_dirs))} clarify cells that "
         f"hold them (the Armington cells of {cell_labels('armington')}, and the IES cells of "
-        f"{cell_labels('ies')}) use the normal approximation described above, and their lower ends in "
-        "Appendix Tables A7 and A8 sit at the support floor of `0`; no other clarify cell does." in note,
+        f"{cell_labels('ies')}) use the normal approximation described above, so their intervals widen "
+        "and their lower ends in Appendix Tables A7 and A8 sit at the support floor of `0`; no other clarify cell's "
+        "does." in note,
         f"fallback cells {sorted(fallback_dirs)}",
     )
     # The rendered A7 and A8 rows, keyed by model, carry the same centers and
@@ -2063,7 +2074,7 @@ def verify_correction_note() -> None:
         and f"{words.get(new_repairs)} main-panel runs ({model_text}) list their quantiles in descending order"
         in note
         and "`-0.1, -0.4, -0.7, -1.0, -1.5` with a stated point estimate of `-0.7`" in note
-        and "with a stated point estimate of `-0.7`. Raising each quantile to the largest value before it "
+        and "with a stated point estimate of `-0.7`. Raising each lower quantile to the largest value before it "
         "collapses each run to its first value, so the stored point estimate is the stated p05 rather "
         "than the stated median. Using the stated medians would move" in note,
         f"got {dict(per_model)}, shapes ok {shapes_ok}, example {example_seen}",
@@ -2154,6 +2165,13 @@ def verify_correction_note() -> None:
         and f"Under the table's fixed-seed bootstrap, Table A9 would hold {moved_counts[ordinary]} "
         f"ordinary-income-window rows and "
         f"{moved_counts[ltcg]} LTCG-window rows rather than {a9_counts[ordinary]} and {a9_counts[ltcg]}"
+        in note
+        # Both movers answered the revised wording, so the A9 caveat's 15 of 24
+        # rises by two and its five original-wording rows still move in the
+        # extreme case.
+        and "(15 of its 24 banded models, alongside 5 of the 6 banded original-wording models)" in PAPER
+        and f"would count {15 + moved_counts[ordinary] - a9_counts[ordinary]} of 24 revised-wording models in the "
+        f"ordinary-income window, with an extreme case of {moved_counts[ordinary] - 5} to {moved_counts[ltcg] + 5}."
         in note,
         f"got {a9_detail}, counts {dict(a9_counts)} -> {dict(moved_counts)}",
     )
@@ -2265,6 +2283,180 @@ def verify_correction_note() -> None:
     )
 
 
+def _rows_at(path: str, commit: str | None = None) -> list[dict[str, str]]:
+    text = _git_show(path, commit)
+    return list(csv.DictReader((text or "").splitlines()))
+
+
+def verify_corrected_statements() -> None:
+    """Bind the front note and the statements that once contradicted the data.
+
+    The trend checks read the correlates each panel expansion committed, so
+    they need git history, like the run census above.
+    """
+    note = _correction_summary()
+    details = _correction_note()
+
+    harness = read_rows("harness-disclosure")
+    unsampled = [r["Model"] for r in harness if r["Sampling"].startswith("none accepted")]
+    names = ", ".join(sorted(name.removeprefix("Claude ") for name in unsampled))
+    check(
+        "no-sampling-parameter Claude models",
+        len(unsampled) == 4
+        and all(name.startswith("Claude ") for name in unsampled)
+        and names == "Fable 5, Opus 4.8, Opus 5, Sonnet 5"
+        and "the four Claude models that accept no sampling parameters (Fable 5, Opus 5, Opus 4.8, Sonnet 5)" in PAPER
+        and "the four Claude models that accept no sampling parameters rank under a different draw regime" in PAPER
+        and "Four Claude models accept no sampling parameters, not three." in note
+        and "Four Claude models accept no sampling parameters" in (TABLES / "variance-decomposition.md").read_text()
+        and "three no-sampling" not in PAPER,
+        f"got {names}",
+    )
+
+    openrouter = {r["Model"] for r in harness if "OpenRouter" in r["Provider path"]}
+    with (REPO_ROOT / "results" / "correlates-country.csv").open() as handle:
+        country = list(csv.DictReader(handle))
+    phrase = "and only one US-lab model, ran"
+    check(
+        "country confound is heavy, not perfect",
+        len(openrouter) == int(country[0]["china_n"]) + 1
+        and "Inkling" in openrouter
+        and phrase in (TABLES / "correlates-country.md").read_text()
+        and all(phrase in r["disclosure"] and "perfectly" not in r["disclosure"] for r in country)
+        and "perfectly confounded" not in (TABLES / "correlates-country.md").read_text()
+        and "Lab country is heavily confounded with serving path, not perfectly as the note to Table 7 said." in note,
+        f"got {sorted(openrouter)}",
+    )
+
+    build_tables = _build_tables_module()
+    eti = [
+        r
+        for r in build_tables.read_comparison_rows(build_tables.MAIN_COMPARISON_PATH)
+        if r.quantity_id == "tax.elasticity_of_taxable_income.top_earners"
+    ]
+    lowest = min(eti, key=lambda r: r.pooled_lower)
+    label = build_tables.model_label(lowest.model_name)
+    table_p05 = [float(r["ETI median [90%]"].split("[")[1].split(",")[0]) for r in read_rows("toy-top-rate-labor-tax")]
+    check(
+        "ETI truncation at zero",
+        len(eti) == 31
+        and lowest.pooled_lower > 0
+        and "Before truncation, every model's pooled ETI p05 is positive (the lowest is "
+        f"`{lowest.pooled_lower:.3f}`, for `{label}`), so the truncation removes less than 5 percent of any model's "
+        "distribution." in PAPER
+        and sum(value < 0.10 for value in table_p05) == 4
+        and "Four models have an elasticity-of-taxable-income p05 below `0.10` in Table 4" in note,
+        f"got {label} {lowest.pooled_lower:.4f}, {sum(value < 0.10 for value in table_p05)} below 0.10",
+    )
+
+    def headline(commit: str | None) -> tuple[int, float, float, float]:
+        rows = (
+            _rows_at("results/correlates-spearman.csv", commit)
+            if commit
+            else list(csv.DictReader((REPO_ROOT / "results" / "correlates-spearman.csv").read_text().splitlines()))
+        )
+        row = next(
+            (r for r in rows if r["predictor"].startswith("Overall") and r["outcome"] == "ETI pooled median"), None
+        )
+        if row is None:
+            return (0, float("nan"), float("nan"), float("nan"))
+        return (int(row["n_models"]), float(row["spearman_rho"]), float(row["raw_p"]), float(row["bh_adjusted_p"]))
+
+    # One commit per overlap size: 22, 23, 24 and 25 shared models.
+    history = [headline(c) for c in ("4172ec8", "430962d", "cadffde", "eb67a25")]
+    now = headline(None)
+    strengths = [abs(h[1]) for h in history]
+    check(
+        "PolicyBench association across overlap sizes",
+        [h[0] for h in history] == [22, 23, 24, 25]
+        and now[0] == 28
+        and abs(now[1]) < min(strengths)
+        and strengths != sorted(strengths, reverse=True)
+        and history[-1][3] < 0.05
+        and f"$\\rho$ stayed between `-{min(strengths):.2f}` and `-{max(strengths):.2f}` as the overlap grew from 22 to "
+        f"25 models, where it was Benjamini-Hochberg significant (raw $p = {history[-1][2]:.3f}$), and fell to "
+        f"`{now[1]:.2f}` with the August release and its three added models." in PAPER
+        and "an association that is weaker at 28 shared models than at any smaller overlap" in PAPER
+        and "monotonically" not in sentence_with("PolicyBench release"),
+        f"got {[(h[0], round(h[1], 3)) for h in history]} now {now[1]:.3f}",
+    )
+
+    def gaps(rows: list[dict[str, str]]) -> tuple[int, float, float]:
+        by_outcome = {r["outcome"]: r for r in rows}
+        top = by_outcome.get("Implied optimal top rate (%)")
+        eti_row = by_outcome.get("ETI pooled median")
+        if top is None or eti_row is None:
+            return (0, float("nan"), float("nan"))
+        return (
+            int(top["us_n"]) + int(top["china_n"]),
+            abs(float(top["china_minus_us"])),
+            abs(float(eti_row["china_minus_us"])),
+        )
+
+    # One commit per panel size: 25 to 29 models. Opus 5 is the last addition.
+    past = [gaps(_rows_at("results/correlates-country.csv", c)) for c in ("4172ec8", "430962d", "d227f02", "1411964", "46d8ce4")]
+    current = gaps(country)
+    check(
+        "country gaps across panel sizes",
+        [g[0] for g in past] == [25, 26, 27, 28, 29]
+        and current[0] == 31
+        and current[1] < min(g[1] for g in past)
+        and current[2] < min(g[2] for g in past)
+        and past[4][1] > past[3][1]
+        and past[4][2] > past[3][2]
+        and f"smaller here (`{current[1]:.1f}` points and `{current[2]:.3f}`) than at any earlier panel size, though they "
+        f"did not shrink at every step: from 25 to 29 models they ranged from `{min(g[1] for g in past):.1f}` to "
+        f"`{max(g[1] for g in past):.1f}` points and from `{min(g[2] for g in past):.3f}` to "
+        f"`{max(g[2] for g in past):.3f}`, and adding `claude-opus-5` widened both." in PAPER
+        and "weakened with each addition" not in PAPER,
+        f"got {past} now {current}",
+    )
+
+    old_country = _rows_at("results/correlates-country.csv")
+    benchmark = "paper/tables/benchmark-comparison-labor-tax.csv"
+    moved = re.search(r"and (\d+) main-panel centers move", details)
+    check(
+        "front note headline counts",
+        moved is not None
+        and f"The two parser errors together move {moved.group(1)} of the {31 * 26} main-panel centers." in note
+        and sum(float(r["permutation_p"]) < 0.05 for r in old_country) == 2
+        and not any(float(r["permutation_p"]) < 0.05 for r in country)
+        and "no US-lab versus Chinese-lab contrast in Table 7 reaches raw $p < 0.05$ (published: two did)" in note
+        and next(r for r in _rows_at(benchmark) if r["Quantity"].startswith("Capital gains"))["Models in range"] == "30 / 31"
+        and "for all 31 models (published: 30)" in note
+        and "gave 11,310 successful main-panel runs. The panel holds 12,090." in note
+        and "all 30 of those answers are negative" in note
+        and "`-0.55` for capital gains realizations and `-0.030` for the income elasticity (published: `+0.010` and "
+        "`+0.011`)" in note
+        and "`+0.010` and `+0.011`" in details,
+        f"got moved={moved.group(1) if moved else None}",
+    )
+
+    def top_shares(rows: list[dict[str, str]]) -> list[int]:
+        column = "Max between-run variance share"
+        return sorted((round(float(r[column].rstrip("%"))) for r in rows), reverse=True)[:3]
+
+    old_shares = top_shares(_rows_at("paper/tables/variance-decomposition.csv"))
+    new_shares = top_shares(read_rows("variance-decomposition"))
+
+    def worst_case(rows: list[dict[str, str]]) -> tuple[float, float]:
+        row = next(
+            r for r in rows if r["predictor"].startswith("Overall") and r["outcome"] == "Max between-run variance share"
+        )
+        return float(row["spearman_rho"]), float(row["raw_p"])
+
+    old_rho, old_p = worst_case(_rows_at("results/correlates-posthoc.csv"))
+    new_rho, new_p = worst_case(
+        list(csv.DictReader((REPO_ROOT / "results" / "correlates-posthoc.csv").read_text().splitlines()))
+    )
+    check(
+        "between-run effect sizes",
+        "move from `{}%`, `{}%`, and `{}%` to `{}%`, `{}%`, and `{}%`".format(*old_shares, *new_shares) in details
+        and f"moves from `{old_rho:.2f}` ($p = {old_p:.3f}$) to `{new_rho:.2f}` ($p = {new_p:.3f}$)" in details,
+        f"got {old_shares} {new_shares} {old_rho:.3f} {new_rho:.3f}",
+    )
+
+
 def verify_cited_tables_fresh() -> None:
     """Rebuild, in memory, the tables the correction note and its effects cite
     and compare them with the committed CSV and Markdown table bodies.
@@ -2340,6 +2532,7 @@ def verify_check_count_copy() -> None:
 def main() -> int:
     CHECKS_RUN[0] = 0
     verify_correction_note()
+    verify_corrected_statements()
     verify_cited_tables_fresh()
     verify_superlatives()
     verify_top_rate()

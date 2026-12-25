@@ -922,9 +922,9 @@ COUNTRY_OUTCOMES = [
 COUNTRY_PRIMARY_OUTCOME_LABEL = "ETI pooled median"
 
 COUNTRY_DISCLOSURE = (
-    "Exploratory. Lab country is perfectly confounded with serving path "
-    "(every Chinese lab ran via OpenRouter JSON mode) and elicitation "
-    "wave, and co-varies with completion budget and reasoning "
+    "Exploratory. Lab country is heavily confounded with serving path "
+    "(every Chinese-lab model, and only one US-lab model, ran via "
+    "OpenRouter JSON mode) and with elicitation wave, and co-varies with completion budget and reasoning "
     "configuration; prompts are English-language."
 )
 

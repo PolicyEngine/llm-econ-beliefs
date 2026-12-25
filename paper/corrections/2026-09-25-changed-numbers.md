@@ -3,7 +3,7 @@
 Old: `22b4cee (origin/main before the correction; results/ and paper/ identical to 959a9d0)`  
 New: `this branch (regenerated)`
 
-2784 cells changed across 120 CSV files; 19 Markdown tables changed (shown as line diffs).
+2789 cells changed across 120 CSV files; 19 Markdown tables changed (shown as line diffs).
 
 ## `paper/tables/armington-clarify-delta.csv` (7 cells)
 
@@ -1087,26 +1087,31 @@ New: `this branch (regenerated)`
 | 2 | claude-sonnet-5 / household.intertemporal_elasticity_of_substitution / Intertemporal elasticity of substitution | between_run_sd | 0.0 | 0.016612411691931492 |
 | 2 | claude-sonnet-5 / household.intertemporal_elasticity_of_substitution / Intertemporal elasticity of substitution | total_sd | 0.6744752847378637 | 0.6746798366221155 |
 
-## `results/correlates-country.csv` (16 cells)
+## `results/correlates-country.csv` (21 cells)
 
 | line | row | column | old | new |
 |---|---|---|---|---|
 | 2 | Implied optimal top rate (%) / True / Exploratory. Lab country is perfectly confounded with serving path (every Chinese lab ran via OpenRouter JSON mode) and elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. | holm_adjusted_p | 0.2091 | 0.2371 |
+| 2 | Implied optimal top rate (%) / True / Exploratory. Lab country is perfectly confounded with serving path (every Chinese lab ran via OpenRouter JSON mode) and elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. | disclosure | Exploratory. Lab country is perfectly confounded with serving path (every Chinese lab ran via OpenRouter JSON mode) and elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. | Exploratory. Lab country is heavily confounded with serving path (every Chinese-lab model, and only one US-lab model, ran via OpenRouter JSON mode) and with elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. |
 | 3 | ETI pooled median / False / Exploratory. Lab country is perfectly confounded with serving path (every Chinese lab ran via OpenRouter JSON mode) and elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. | holm_adjusted_p | 0.2091 | 0.2371 |
+| 3 | ETI pooled median / False / Exploratory. Lab country is perfectly confounded with serving path (every Chinese lab ran via OpenRouter JSON mode) and elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. | disclosure | Exploratory. Lab country is perfectly confounded with serving path (every Chinese lab ran via OpenRouter JSON mode) and elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. | Exploratory. Lab country is heavily confounded with serving path (every Chinese-lab model, and only one US-lab model, ran via OpenRouter JSON mode) and with elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. |
 | 4 | Avg interval-width rank (1 = tightest) / False / Exploratory. Lab country is perfectly confounded with serving path (every Chinese lab ran via OpenRouter JSON mode) and elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. | us_median | 13.7885 | 13.8654 |
 | 4 | Avg interval-width rank (1 = tightest) / False / Exploratory. Lab country is perfectly confounded with serving path (every Chinese lab ran via OpenRouter JSON mode) and elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. | china_median | 20.3077 | 20.4615 |
 | 4 | Avg interval-width rank (1 = tightest) / False / Exploratory. Lab country is perfectly confounded with serving path (every Chinese lab ran via OpenRouter JSON mode) and elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. | china_minus_us | 6.5192 | 6.5962 |
 | 4 | Avg interval-width rank (1 = tightest) / False / Exploratory. Lab country is perfectly confounded with serving path (every Chinese lab ran via OpenRouter JSON mode) and elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. | permutation_p | 0.028617 | 0.055464 |
 | 4 | Avg interval-width rank (1 = tightest) / False / Exploratory. Lab country is perfectly confounded with serving path (every Chinese lab ran via OpenRouter JSON mode) and elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. | holm_adjusted_p | 0.1072 | 0.2219 |
 | 4 | Avg interval-width rank (1 = tightest) / False / Exploratory. Lab country is perfectly confounded with serving path (every Chinese lab ran via OpenRouter JSON mode) and elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. | bh_adjusted_p | 0.0572 | 0.1394 |
+| 4 | Avg interval-width rank (1 = tightest) / False / Exploratory. Lab country is perfectly confounded with serving path (every Chinese lab ran via OpenRouter JSON mode) and elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. | disclosure | Exploratory. Lab country is perfectly confounded with serving path (every Chinese lab ran via OpenRouter JSON mode) and elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. | Exploratory. Lab country is heavily confounded with serving path (every Chinese-lab model, and only one US-lab model, ran via OpenRouter JSON mode) and with elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. |
 | 5 | Mean |center|, labor-and-tax / False / Exploratory. Lab country is perfectly confounded with serving path (every Chinese lab ran via OpenRouter JSON mode) and elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. | china_median | 0.3237 | 0.3342 |
 | 5 | Mean |center|, labor-and-tax / False / Exploratory. Lab country is perfectly confounded with serving path (every Chinese lab ran via OpenRouter JSON mode) and elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. | china_minus_us | -0.0442 | -0.0337 |
 | 5 | Mean |center|, labor-and-tax / False / Exploratory. Lab country is perfectly confounded with serving path (every Chinese lab ran via OpenRouter JSON mode) and elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. | permutation_p | 0.026791 | 0.079033 |
 | 5 | Mean |center|, labor-and-tax / False / Exploratory. Lab country is perfectly confounded with serving path (every Chinese lab ran via OpenRouter JSON mode) and elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. | holm_adjusted_p | 0.1072 | 0.2371 |
 | 5 | Mean |center|, labor-and-tax / False / Exploratory. Lab country is perfectly confounded with serving path (every Chinese lab ran via OpenRouter JSON mode) and elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. | bh_adjusted_p | 0.0572 | 0.1394 |
+| 5 | Mean |center|, labor-and-tax / False / Exploratory. Lab country is perfectly confounded with serving path (every Chinese lab ran via OpenRouter JSON mode) and elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. | disclosure | Exploratory. Lab country is perfectly confounded with serving path (every Chinese lab ran via OpenRouter JSON mode) and elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. | Exploratory. Lab country is heavily confounded with serving path (every Chinese-lab model, and only one US-lab model, ran via OpenRouter JSON mode) and with elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. |
 | 6 | Mean |center|, macro-and-trade / False / Exploratory. Lab country is perfectly confounded with serving path (every Chinese lab ran via OpenRouter JSON mode) and elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. | permutation_p | 0.169396 | 0.16827 |
 | 6 | Mean |center|, macro-and-trade / False / Exploratory. Lab country is perfectly confounded with serving path (every Chinese lab ran via OpenRouter JSON mode) and elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. | holm_adjusted_p | 0.2091 | 0.2371 |
 | 6 | Mean |center|, macro-and-trade / False / Exploratory. Lab country is perfectly confounded with serving path (every Chinese lab ran via OpenRouter JSON mode) and elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. | bh_adjusted_p | 0.1694 | 0.1683 |
+| 6 | Mean |center|, macro-and-trade / False / Exploratory. Lab country is perfectly confounded with serving path (every Chinese lab ran via OpenRouter JSON mode) and elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. | disclosure | Exploratory. Lab country is perfectly confounded with serving path (every Chinese lab ran via OpenRouter JSON mode) and elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. | Exploratory. Lab country is heavily confounded with serving path (every Chinese-lab model, and only one US-lab model, ran via OpenRouter JSON mode) and with elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language. |
 
 ## `results/correlates-model-summary.csv` (30 cells)
 
@@ -3441,7 +3446,7 @@ New: `this branch (regenerated)`
 ```diff
 @@ -1 +1 @@
 -Note: US-lab versus Chinese-lab medians with exact group-label permutation p-values on the difference in medians, and Holm and Benjamini-Hochberg adjustment over the four-outcome family (* = the top-rate row is a derived transform of the ETI row and mirrors its adjusted values rather than entering the family). Exploratory: lab country is perfectly confounded with the serving path (every Chinese-lab model ran through OpenRouter JSON mode) and with elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language, and the group sizes (5 versus 20) put a floor near 0.02-0.05 on attainable p-values.
-+Note: US-lab versus Chinese-lab medians with exact group-label permutation p-values on the difference in medians, and Holm and Benjamini-Hochberg adjustment over the four-outcome family (* = the top-rate row is a derived transform of the ETI row and mirrors its adjusted values rather than entering the family). Exploratory: lab country is perfectly confounded with the serving path (every Chinese-lab model ran through OpenRouter JSON mode) and with elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language, and the groups are small (7 Chinese-lab versus 24 US-lab models).
++Note: US-lab versus Chinese-lab medians with exact group-label permutation p-values on the difference in medians, and Holm and Benjamini-Hochberg adjustment over the four-outcome family (* = the top-rate row is a derived transform of the ETI row and mirrors its adjusted values rather than entering the family). Exploratory: lab country is heavily confounded with the serving path (every Chinese-lab model, and only one US-lab model, ran through OpenRouter JSON mode) and with elicitation wave, and co-varies with completion budget and reasoning configuration; prompts are English-language, and the groups are small (7 Chinese-lab versus 24 US-lab models).
 @@ -5,5 +5,5 @@
 -| Implied optimal top rate (%) | 35.843 (24) | 32.942 (7) | -2.901 | 0.126 | 0.209* | 0.139* |
 -| ETI pooled median | 0.421 (24) | 0.479 (7) | +0.058 | 0.105 | 0.209 | 0.139 |
@@ -3519,6 +3524,9 @@ New: `this branch (regenerated)`
 ## `paper/tables/ies-clarify-delta.md` (Markdown)
 
 ```diff
+@@ -1 +1 @@
+-Note: Full-panel follow-up across all 11 models. Change in the intertemporal elasticity of substitution after clarifying that the target is the annual macro-calibration IES for nondurable consumption, not a generic inverse-CRRA or asset-pricing object.
++Note: Change in the intertemporal elasticity of substitution after clarifying that the target is the annual macro-calibration IES for nondurable consumption, not a generic inverse-CRRA or asset-pricing object.
 @@ -21 +21 @@
 -| Gemini 3 Flash | 0.5 | 0.478 | -0.022 | [0.1, 1.979] | [0, 1.667] |
 +| Gemini 3 Flash | 0.5 | 0.478 | -0.022 | [0.1, 1.979] | [0, 1.671] |
@@ -3943,6 +3951,9 @@ New: `this branch (regenerated)`
 ## `paper/tables/variance-decomposition.md` (Markdown)
 
 ```diff
+@@ -1 +1 @@
+-Note: Split of the pooled predictive variance over the canonical 13-quantity subpanel into the within-run component (the model's own stated p05-p95 quantiles) and the between-run component (variation of run means across the 15 repeated draws). The between-run share is the only component affected by the sampling regime, which differs for the three no-sampling-parameter Claude models.
++Note: Split of the pooled predictive variance over the canonical 13-quantity subpanel into the within-run component (the model's own stated p05-p95 quantiles) and the between-run component (variation of run means across the 15 repeated draws). Four Claude models accept no sampling parameters and ran under provider-default sampling; the table does not separate that difference.
 @@ -5,31 +5,31 @@
 -| Claude Fable 5 | 13 | 0.679 | 0.012 | 0% | 1% |
 -| Claude Haiku 4.5 | 13 | 0.672 | 0.018 | 0% | 4% |

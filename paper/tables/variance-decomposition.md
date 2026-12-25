@@ -1,4 +1,4 @@
-Note: Split of the pooled predictive variance over the canonical 13-quantity subpanel into the within-run component (the model's own stated p05-p95 quantiles) and the between-run component (variation of run means across the 15 repeated draws). The between-run share is the only component affected by the sampling regime, which differs for the three no-sampling-parameter Claude models.
+Note: Split of the pooled predictive variance over the canonical 13-quantity subpanel into the within-run component (the model's own stated p05-p95 quantiles) and the between-run component (variation of run means across the 15 repeated draws). Four Claude models accept no sampling parameters and ran under provider-default sampling; the table does not separate that difference.
 
 | Model | Cells | Median within-run SD | Median between-run SD | Median between-run variance share | Max between-run variance share |
 | --- | --- | --- | --- | --- | --- |

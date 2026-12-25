@@ -340,7 +340,7 @@ def main() -> int:
             stem="ies-clarify-delta",
             rows=ies_delta,
             note=(
-                "Full-panel follow-up across all 11 models. Change in the intertemporal elasticity of substitution after clarifying that the target is the annual macro-calibration IES for nondurable consumption, not a generic inverse-CRRA or asset-pricing object."
+                "Change in the intertemporal elasticity of substitution after clarifying that the target is the annual macro-calibration IES for nondurable consumption, not a generic inverse-CRRA or asset-pricing object."
             ),
         )
     if tool_use:
@@ -414,8 +414,8 @@ def main() -> int:
         note=(
             f"Split of the pooled predictive variance over the canonical {canonical_quantity_count}-quantity subpanel into the "
             "within-run component (the model's own stated p05-p95 quantiles) and the between-run component "
-            "(variation of run means across the 15 repeated draws). The between-run share is the only component "
-            "affected by the sampling regime, which differs for the three no-sampling-parameter Claude models."
+            "(variation of run means across the 15 repeated draws). Four Claude models accept no sampling "
+            "parameters and ran under provider-default sampling; the table does not separate that difference."
         ),
     )
     write_table_bundle(
@@ -537,11 +537,11 @@ def main() -> int:
                 "and Benjamini-Hochberg adjustment over the four-outcome "
                 "family (* = the top-rate row is a derived transform of the "
                 "ETI row and mirrors its adjusted values rather than "
-                "entering the family). Exploratory: lab country is perfectly "
-                "confounded with the serving path (every Chinese-lab model "
-                "ran through OpenRouter JSON mode) and with elicitation "
-                "wave, and co-varies with completion budget and reasoning "
-                "configuration; prompts are English-language, and the groups "
+                "entering the family). Exploratory: lab country is heavily "
+                "confounded with the serving path (every Chinese-lab model, "
+                "and only one US-lab model, ran through OpenRouter JSON "
+                "mode) and with elicitation wave, and co-varies with "
+                "completion budget and reasoning configuration; prompts are English-language, and the groups "
                 f"are small ({first_outcome['china_n']} Chinese-lab versus "
                 f"{first_outcome['us_n']} US-lab models)."
             ),
