@@ -197,21 +197,22 @@ The canonical order matters: `build_tables.py` writes the microdata
 calibration to `results/top-rate-calibration.json`, which
 `scripts/build_correlates.py` consumes to regenerate
 `results/correlates-*.csv`, which `build_tables.py` in turn reformats
-into `paper/tables/`. Starting from the committed artifacts, the
-sequence above is a fixed point — `git status` stays clean — and
-`verify_paper_prose.py` then checks the numbers it pins in
-`paper/paper.qmd` against the regenerated tables and run data. It covers
-many of the paper's numbers, not all of them.
+into `paper/tables/`. `verify_paper_prose.py` then checks the numbers it
+pins in `paper/paper.qmd` against the regenerated tables and run data. It
+covers many of the paper's numbers, not all of them.
 
-Two tables (Table 4 and Appendix A13) calibrate a Pareto tail from
-PolicyEngine US microdata. Point `POLICYENGINE_US_REPO` at a
-policyengine-us checkout with an installed `.venv` (or set
-`POLICYENGINE_US_PYTHON` to its interpreter) to reproduce the
-committed `a = 1.621` build; without it, `build_tables.py` prints a
-loud warning, uses the fallback `a = 1.5` for those two tables only,
-and leaves the committed `results/top-rate-calibration.json`
-untouched so `build_correlates.py` keeps working from the microdata
-values.
+Three tables also need PolicyEngine-US microdata: Table 4 and Appendix
+Table A13 calibrate a Pareto tail from it, and Appendix Table A12 runs a
+static reform on it. Point `POLICYENGINE_US_REPO` at a policyengine-us
+checkout with an installed `.venv` (or set `POLICYENGINE_US_PYTHON` to its
+interpreter). The committed versions date from July 7, 2026, and the build
+did not record its PolicyEngine-US version, so expect small differences
+in those three tables; the other tables rebuild exactly. Without
+PolicyEngine-US, `build_tables.py` prints a loud warning, builds Table 4
+and Table A13 with the fallback `a = 1.5`, skips Table A12, and leaves the
+committed `results/top-rate-calibration.json` untouched, so
+`build_correlates.py` keeps working from the microdata values. Restore the
+committed Table 4 and Table A13 afterwards.
 
 ### (b) Re-elicit from scratch
 

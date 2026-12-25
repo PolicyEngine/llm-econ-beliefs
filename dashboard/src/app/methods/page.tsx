@@ -73,7 +73,8 @@ export default function MethodsPage() {
             Gemini 3.6 Flash, and Claude Opus 5 additions), and 2 in
             August 2026 (Qwen 3.8 Max and Inkling), all under the
             same v4 prompts, except that the three sign-clarified quantities
-            use one of two clarifier wordings. 26 U.S.-scoped quantities: 9 headline elasticities in
+            use one of two clarifier wordings. 26 quantities, U.S.-scoped except for risk aversion and the discount
+            factor: 9 headline elasticities in
             two subpanels, 4 calibration parameters, a capital-gains
             convention sibling, and 12 simulation-facing coefficients.
             12,090 successful runs, every one accepted as parsed at collection, with every

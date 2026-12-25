@@ -1,4 +1,4 @@
-Note: Change in the Armington elasticity after clarifying that the target is the top-level import-versus-domestic elasticity, not source-country or sector-level substitution. Claude Opus 4.7 is left out: its follow-up runs repeated the base prompt, so they do not test the clarification.
+Note: Change in the Armington elasticity after a longer clarification. The base prompt already names the top-level import-versus-domestic elasticity; the clarification adds that it is not source-country or sector-level substitution. Claude Opus 4.7 is left out: its follow-up runs repeated the base prompt, so they do not test the clarification.
 
 | Model | Old center | Clarified center | Change | Old pooled 90% interval | Clarified pooled 90% interval |
 | --- | --- | --- | --- | --- | --- |

@@ -21,7 +21,7 @@ export function generateMetadata() {
   const modelCount = getSummaryData().stats.modelCount;
   return {
     title: "AI beliefs · PolicyEngine",
-    description: `What ${modelCount} frontier language models answer when asked for economic elasticities: interval charts, run-level responses, and a peer-review-hardened paper.`,
+    description: `What ${modelCount} frontier language models answer when asked for economic elasticities: interval charts, run-level responses, and the paper.`,
   };
 }
 

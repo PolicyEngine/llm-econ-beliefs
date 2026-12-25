@@ -217,6 +217,7 @@ def main() -> int:
         note=(
             f"Canonical labor-and-tax subpanel only: {len(LABOR_TAX_QUANTITY_IDS)} quantities x {panel_model_count} models x 15 runs. "
             "Average ranks are computed within quantity using the absolute value of the pooled point estimate."
+            " Success rate is accepted runs over planned runs, after failed runs were re-elicited."
             + unpriced_request_note(labor_tax_rows)
         ),
     )
@@ -226,6 +227,7 @@ def main() -> int:
         note=(
             f"Canonical macro-and-trade subpanel only: {len(MACRO_TRADE_QUANTITY_IDS)} quantities x {panel_model_count} models x 15 runs. "
             "Average ranks are computed within quantity using the absolute value of the pooled point estimate."
+            " Success rate is accepted runs over planned runs, after failed runs were re-elicited."
             + unpriced_request_note(macro_trade_rows)
         ),
     )
@@ -244,7 +246,7 @@ def main() -> int:
             "Toy public-finance mapping from each model's pooled ETI distribution to an optimal top marginal tax rate "
             "under the Saez top-bracket formula tau* = (1 - g_bar) / (1 - g_bar + a e), with a Pareto parameter "
             f"a = {top_rate_calibration['a']:.3f} estimated from the weighted top {100 * (1 - top_rate_calibration['percentile']):.0f}% "
-            f"tax-unit AGI tail in PolicyEngine's certified microdata (threshold ${top_rate_calibration['threshold']:,.0f}, "
+            f"AGI tail among tax units with positive AGI in PolicyEngine's Populace US 2024 microdata (threshold ${top_rate_calibration['threshold']:,.0f}, "
             f"tail mean ${top_rate_calibration['mean_above']:,.0f}). "
             f"The welfare weight g_bar = a / (a + gamma) = {top_rate_calibration['welfare_weight']:.3f} is the average marginal "
             "utility of top-bracket earners under CRRA (gamma = 1) utility and a Pareto(a) income tail, normalized to the marginal "
@@ -299,7 +301,7 @@ def main() -> int:
             stem="flat-tax-demogrant-appendix",
             rows=flat_tax_frontier,
             note=(
-                "Static PolicyEngine benchmark on Enhanced CPS 2024 microdata. Each row applies a flat tax to the "
+                "Static PolicyEngine benchmark on Populace US 2024 microdata. Each row applies a flat tax to the "
                 "current positive-AGI base and rebates the revenue as an equal per-person demogrant using tax-unit size. "
                 "This is a distributional frontier, not a behavioral or leisure-adjusted optimal-tax exercise. Mean per-person "
                 "resources are mechanically constant across rows, so the informative objects are the demogrant, the distributional "
@@ -314,6 +316,7 @@ def main() -> int:
             "used in a U.S. tax-benefit microsimulation. These rows are reported separately from the "
             "canonical elasticity panel because they are implementation-facing response parameters rather "
             "than standard elasticity objects."
+            " Success rate is accepted runs over planned runs, after failed runs were re-elicited."
             + unpriced_request_note(simulation_rows)
         ),
     )
@@ -338,7 +341,7 @@ def main() -> int:
             stem="armington-clarify-delta",
             rows=armington_delta,
             note=(
-                "Change in the Armington elasticity after clarifying that the target is the top-level import-versus-domestic elasticity, not source-country or sector-level substitution. "
+                "Change in the Armington elasticity after a longer clarification. The base prompt already names the top-level import-versus-domestic elasticity; the clarification adds that it is not source-country or sector-level substitution. "
                 "Claude Opus 4.7 is left out: its follow-up runs repeated the base prompt, so they do not test the clarification."
             ),
         )
@@ -347,7 +350,7 @@ def main() -> int:
             stem="ies-clarify-delta",
             rows=ies_delta,
             note=(
-                "Change in the intertemporal elasticity of substitution after clarifying that the target is the annual macro-calibration IES for nondurable consumption, not a generic inverse-CRRA or asset-pricing object."
+                "Change in the intertemporal elasticity of substitution after a longer clarification. The base prompt already asks for the annual macro-calibration IES for nondurable consumption, distinct from risk aversion; the clarification adds that it is not a generic inverse-CRRA or asset-pricing object."
             ),
         )
     if tool_use:
@@ -434,8 +437,7 @@ def main() -> int:
             f"Monte Carlo uncertainty in the pooled summaries from resampling the 15 runs within each canonical cell "
             "(200 bootstrap resamples, fixed seed). Center MC SE is the standard error of the pooled center; relative "
             "width MC SE is the standard error of the pooled 90% width divided by its mean. The final columns show the "
-            "distribution of each model's average width rank across resamples; narrow intervals indicate the "
-            "predictive-uncertainty ordering is stable to run-level resampling at R = 15."
+            "distribution of each model's average width rank across resamples; narrow intervals indicate that the broad predictive-uncertainty ordering is stable to run-level resampling at R = 15, though closely ranked models can swap places."
         ),
     )
     write_table_bundle(
@@ -443,8 +445,7 @@ def main() -> int:
         rows=build_support_bounds_table(),
         note=(
             "Registry support bounds used for quantile-bin reconstruction, tail extrapolation, and the transforms "
-            "behind the REML and Bayesian estimators. Unbounded sides use a tail-extrapolation rule that extends "
-            "0.25 x the adjacent inter-quantile gap beyond the elicited p05/p95. A bound is not a hard limit: when a "
+            "behind the REML and Bayesian estimators. Every quantity here has two finite bounds, so the code's rule for unbounded sides never applies. A bound is not a hard limit: when a "
             "run states a p05 or p95 outside it, the reconstruction keeps the stated value."
         ),
     )
@@ -515,7 +516,7 @@ def main() -> int:
             rows=correlates_summary,
             note=(
                 "Per-model summary joining the elicitation panel to the published PolicyBench "
-                f"leaderboard ({policybench_release}, US, no-tools, household-weighted within-$1 rate — the leaderboard headline). Width rank averages "
+                f"leaderboard ({policybench_release}, US, no-tools, household-weighted within-$1 rate, which requires exact agreement on yes-or-no outcomes — the leaderboard headline). Width rank averages "
                 "tie-averaged 90 percent interval-width ranks across the canonical panel "
                 "(1 = tightest). Implied top rates come from Table 4's threshold-normalized "
                 "log-utility mapping. Dashes mark models outside the PolicyBench panel."
@@ -532,7 +533,7 @@ def main() -> int:
                 "n <= 8) plus Holm and Benjamini-Hochberg adjustments across the eight "
                 "non-derived tests spanning both predictors. The top-rate row is the same "
                 "ETI hypothesis under a monotone transformation, not an additional test. "
-                "Descriptive: models differ across every axis at once, so these are "
+                "Descriptive: models differ in organization, training and serving path together, so these are "
                 "cross-family associations, not causal effects."
             ),
         )

@@ -7,7 +7,7 @@ const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 // Bump on every manuscript revision, in lockstep everywhere this page
 // links the render (tests/test_paper_embed.py locks the lockstep).
-const PAPER_VERSION = "n31-corrected-20261225c";
+const PAPER_VERSION = "n31-corrected-20261225d";
 
 const STANDALONE_HREF = `${basePath}/paper/web/index.html?v=${PAPER_VERSION}`;
 const PDF_HREF = `${basePath}/paper/web/index.pdf?v=${PAPER_VERSION}`;
@@ -82,12 +82,12 @@ export default function PaperPage(): ReactNode {
           >
             A repeated-elicitation study of prompt-conditioned response
             distributions: 31 models from ten organizations, 15 runs per
-            model-quantity cell over 26 US-scoped quantities, pooled into
+            model-quantity cell over 26 quantities, pooled into
             predictive distributions and mapped through a fixed optimal-tax
             calibration. This page embeds the manuscript snapshot that
             matches the live site — the 31-model panel with capability
             correlates pinned to PolicyBench release dashboard-data-20260805
-            — and a 211-check prose gate tests many of its stated numbers
+            — and a 218-check prose gate tests many of its stated numbers
             against the committed tables and run data.
           </p>
           <p className="mt-3">

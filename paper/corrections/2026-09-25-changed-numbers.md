@@ -3,7 +3,7 @@
 Old: `22b4cee (origin/main before the correction; results/ and paper/ identical to 959a9d0)`  
 New: `this branch (regenerated)`
 
-2875 cells changed across 121 CSV files; 23 Markdown tables changed (shown as line diffs).
+2875 cells changed across 121 CSV files; 24 Markdown tables changed (shown as line diffs).
 
 ## `paper/tables/armington-clarify-delta.csv` (7 cells)
 
@@ -3505,7 +3505,7 @@ New: `this branch (regenerated)`
 ```diff
 @@ -1 +1 @@
 -Note: Change in the Armington elasticity after clarifying that the target is the top-level import-versus-domestic elasticity, not source-country or sector-level substitution.
-+Note: Change in the Armington elasticity after clarifying that the target is the top-level import-versus-domestic elasticity, not source-country or sector-level substitution. Claude Opus 4.7 is left out: its follow-up runs repeated the base prompt, so they do not test the clarification.
++Note: Change in the Armington elasticity after a longer clarification. The base prompt already names the top-level import-versus-domestic elasticity; the clarification adds that it is not source-country or sector-level substitution. Claude Opus 4.7 is left out: its follow-up runs repeated the base prompt, so they do not test the clarification.
 @@ -7 +6,0 @@
 -| Claude Opus 4.7 | 1.533 | 1.5 | -0.033 | [0.6788, 4.574] | [0.6687, 3.983] |
 @@ -21 +20 @@
@@ -3575,6 +3575,9 @@ New: `this branch (regenerated)`
 ## `paper/tables/correlates-model-summary.md` (Markdown)
 
 ```diff
+@@ -1 +1 @@
+-Note: Per-model summary joining the elicitation panel to the published PolicyBench leaderboard (PolicyEngine/policybench dashboard-data-20260805, US, no-tools, household-weighted within-$1 rate — the leaderboard headline). Width rank averages tie-averaged 90 percent interval-width ranks across the canonical panel (1 = tightest). Implied top rates come from Table 4's threshold-normalized log-utility mapping. Dashes mark models outside the PolicyBench panel.
++Note: Per-model summary joining the elicitation panel to the published PolicyBench leaderboard (PolicyEngine/policybench dashboard-data-20260805, US, no-tools, household-weighted within-$1 rate, which requires exact agreement on yes-or-no outcomes — the leaderboard headline). Width rank averages tie-averaged 90 percent interval-width ranks across the canonical panel (1 = tightest). Implied top rates come from Table 4's threshold-normalized log-utility mapping. Dashes mark models outside the PolicyBench panel.
 @@ -5 +5 @@
 -| Claude Opus 5 | Anthropic | July 2026 late | 79.8 | 0.337 | 41.2% | 13.0 |
 +| Claude Opus 5 | Anthropic | July 2026 late | 79.8 | 0.337 | 41.2% | 13.1 |
@@ -3631,6 +3634,14 @@ New: `this branch (regenerated)`
 @@ -35 +35 @@
 -| Qwen 3.7 Max | Alibaba | July 2026 independent labs | 73.6 | 0.555 | 29.8% | 20.3 |
 +| Qwen 3.7 Max | Alibaba | July 2026 independent labs | 73.6 | 0.555 | 29.8% | 20.5 |
+```
+
+## `paper/tables/flat-tax-demogrant-appendix.md` (Markdown)
+
+```diff
+@@ -1 +1 @@
+-Note: Static PolicyEngine benchmark on Enhanced CPS 2024 microdata. Each row applies a flat tax to the current positive-AGI base and rebates the revenue as an equal per-person demogrant using tax-unit size. This is a distributional frontier, not a behavioral or leisure-adjusted optimal-tax exercise. Mean per-person resources are mechanically constant across rows, so the informative objects are the demogrant, the distributional quantiles, and the Gini of per-person post-tax positive-AGI resources.
++Note: Static PolicyEngine benchmark on Populace US 2024 microdata. Each row applies a flat tax to the current positive-AGI base and rebates the revenue as an equal per-person demogrant using tax-unit size. This is a distributional frontier, not a behavioral or leisure-adjusted optimal-tax exercise. Mean per-person resources are mechanically constant across rows, so the informative objects are the demogrant, the distributional quantiles, and the Gini of per-person post-tax positive-AGI resources.
 ```
 
 ## `paper/tables/harness-disclosure.md` (Markdown)
@@ -3691,7 +3702,7 @@ New: `this branch (regenerated)`
 ```diff
 @@ -1 +1 @@
 -Note: Full-panel follow-up across all 11 models. Change in the intertemporal elasticity of substitution after clarifying that the target is the annual macro-calibration IES for nondurable consumption, not a generic inverse-CRRA or asset-pricing object.
-+Note: Change in the intertemporal elasticity of substitution after clarifying that the target is the annual macro-calibration IES for nondurable consumption, not a generic inverse-CRRA or asset-pricing object.
++Note: Change in the intertemporal elasticity of substitution after a longer clarification. The base prompt already asks for the annual macro-calibration IES for nondurable consumption, distinct from risk aversion; the clarification adds that it is not a generic inverse-CRRA or asset-pricing object.
 @@ -21 +21 @@
 -| Gemini 3 Flash | 0.5 | 0.478 | -0.022 | [0.1, 1.979] | [0, 1.667] |
 +| Gemini 3 Flash | 0.5 | 0.478 | -0.022 | [0.1, 1.979] | [0, 1.671] |
@@ -3797,7 +3808,7 @@ New: `this branch (regenerated)`
 ```diff
 @@ -1 +1 @@
 -Note: Canonical labor-and-tax subpanel only: 6 quantities x 31 models x 15 runs. Average ranks are computed within quantity using the absolute value of the pooled point estimate.
-+Note: Canonical labor-and-tax subpanel only: 6 quantities x 31 models x 15 runs. Average ranks are computed within quantity using the absolute value of the pooled point estimate. The GPT-5.5 cost leaves out 20 replacement requests whose logs carry no cost; at list prices they would raise it from $0.0159 to $0.0224.
++Note: Canonical labor-and-tax subpanel only: 6 quantities x 31 models x 15 runs. Average ranks are computed within quantity using the absolute value of the pooled point estimate. Success rate is accepted runs over planned runs, after failed runs were re-elicited. The GPT-5.5 cost leaves out 20 replacement requests whose logs carry no cost; at list prices they would raise it from $0.0159 to $0.0224.
 @@ -5,21 +5,21 @@
 -| Claude Sonnet 4.6 | Anthropic | 8.25 | 15.83 | 0.428 | 0.978 | 100.0% | $0.0112 |
 -| Grok 4.20 | xAI | 9.83 | 23.83 | 0.362 | 1.245 | 100.0% | $0.0092 |
@@ -3865,6 +3876,9 @@ New: `this branch (regenerated)`
 ## `paper/tables/model-overview-macro-trade.md` (Markdown)
 
 ```diff
+@@ -1 +1 @@
+-Note: Canonical macro-and-trade subpanel only: 3 quantities x 31 models x 15 runs. Average ranks are computed within quantity using the absolute value of the pooled point estimate.
++Note: Canonical macro-and-trade subpanel only: 3 quantities x 31 models x 15 runs. Average ranks are computed within quantity using the absolute value of the pooled point estimate. Success rate is accepted runs over planned runs, after failed runs were re-elicited.
 @@ -5,3 +5,3 @@
 -| Grok 4.3 | xAI | 5.83 | 26.67 | 1.509 | 3.887 | 100.0% | $0.0018 |
 -| Grok 4.20 | xAI | 6.83 | 28.33 | 1.257 | 3.986 | 100.0% | $0.0089 |
@@ -3901,7 +3915,7 @@ New: `this branch (regenerated)`
 ```diff
 @@ -1 +1 @@
 -Note: Simulation-facing subpanel only: 12 PolicyEngine-style substitution-response coefficients used in a U.S. tax-benefit microsimulation. These rows are reported separately from the canonical elasticity panel because they are implementation-facing response parameters rather than standard elasticity objects.
-+Note: Simulation-facing subpanel only: 12 PolicyEngine-style substitution-response coefficients used in a U.S. tax-benefit microsimulation. These rows are reported separately from the canonical elasticity panel because they are implementation-facing response parameters rather than standard elasticity objects. The GPT-5.5 cost leaves out 5 replacement requests whose logs carry no cost; at list prices they would raise it from $0.0137 to $0.0144.
++Note: Simulation-facing subpanel only: 12 PolicyEngine-style substitution-response coefficients used in a U.S. tax-benefit microsimulation. These rows are reported separately from the canonical elasticity panel because they are implementation-facing response parameters rather than standard elasticity objects. Success rate is accepted runs over planned runs, after failed runs were re-elicited. The GPT-5.5 cost leaves out 5 replacement requests whose logs carry no cost; at list prices they would raise it from $0.0137 to $0.0144.
 @@ -11 +11 @@
 -| Grok 4.5 | xAI | 8.42 | 20.17 | 0.266 | 0.665 | 100.0% | $0.0064 |
 +| Grok 4.5 | xAI | 8.46 | 20.17 | 0.266 | 0.665 | 100.0% | $0.0064 |
@@ -3942,6 +3956,9 @@ New: `this branch (regenerated)`
 ## `paper/tables/policybench-correlates.md` (Markdown)
 
 ```diff
+@@ -1 +1 @@
+-Note: Spearman rank correlations between the PolicyBench within-$1 rate (PolicyEngine/policybench dashboard-data-20260805, US, no-tools) and per-model elicitation outcomes, with raw two-sided permutation p-values (20,000 draws, fixed seed; exact when n <= 8) plus Holm and Benjamini-Hochberg adjustments across the eight non-derived tests spanning both predictors. The top-rate row is the same ETI hypothesis under a monotone transformation, not an additional test. Descriptive: models differ across every axis at once, so these are cross-family associations, not causal effects.
++Note: Spearman rank correlations between the PolicyBench within-$1 rate (PolicyEngine/policybench dashboard-data-20260805, US, no-tools) and per-model elicitation outcomes, with raw two-sided permutation p-values (20,000 draws, fixed seed; exact when n <= 8) plus Holm and Benjamini-Hochberg adjustments across the eight non-derived tests spanning both predictors. The top-rate row is the same ETI hypothesis under a monotone transformation, not an additional test. Descriptive: models differ in organization, training and serving path together, so these are cross-family associations, not causal effects.
 @@ -5,3 +5,3 @@
 -| Tax within-$1 (domain-matched) | Mean |center|, labor-and-tax | 28 | 0.085 | 0.665 | 1.000 | 0.760 | 8 | no |
 -| Tax within-$1 (domain-matched) | Mean |center|, macro-and-trade | 28 | 0.236 | 0.227 | 1.000 | 0.453 | 8 | no |
@@ -4106,6 +4123,9 @@ New: `this branch (regenerated)`
 ## `paper/tables/resampling-stability.md` (Markdown)
 
 ```diff
+@@ -1 +1 @@
+-Note: Monte Carlo uncertainty in the pooled summaries from resampling the 15 runs within each canonical cell (200 bootstrap resamples, fixed seed). Center MC SE is the standard error of the pooled center; relative width MC SE is the standard error of the pooled 90% width divided by its mean. The final columns show the distribution of each model's average width rank across resamples; narrow intervals indicate the predictive-uncertainty ordering is stable to run-level resampling at R = 15.
++Note: Monte Carlo uncertainty in the pooled summaries from resampling the 15 runs within each canonical cell (200 bootstrap resamples, fixed seed). Center MC SE is the standard error of the pooled center; relative width MC SE is the standard error of the pooled 90% width divided by its mean. The final columns show the distribution of each model's average width rank across resamples; narrow intervals indicate that the broad predictive-uncertainty ordering is stable to run-level resampling at R = 15, though closely ranked models can swap places.
 @@ -5,19 +5,19 @@
 -| Claude Fable 5 | 0.003 | 3% | 7.44 | [6.62, 8.08] |
 -| Gemini 3.6 Flash | 0.006 | 2% | 7.83 | [7.08, 8.54] |
@@ -4183,7 +4203,7 @@ New: `this branch (regenerated)`
 ```diff
 @@ -1 +1 @@
 -Note: Registry support bounds used for quantile-bin reconstruction, tail extrapolation, and the transforms behind the REML and Bayesian estimators. Unbounded sides use a tail-extrapolation rule that extends 0.25 x the adjacent inter-quantile gap beyond the elicited p05/p95.
-+Note: Registry support bounds used for quantile-bin reconstruction, tail extrapolation, and the transforms behind the REML and Bayesian estimators. Unbounded sides use a tail-extrapolation rule that extends 0.25 x the adjacent inter-quantile gap beyond the elicited p05/p95. A bound is not a hard limit: when a run states a p05 or p95 outside it, the reconstruction keeps the stated value.
++Note: Registry support bounds used for quantile-bin reconstruction, tail extrapolation, and the transforms behind the REML and Bayesian estimators. Every quantity here has two finite bounds, so the code's rule for unbounded sides never applies. A bound is not a hard limit: when a run states a p05 or p95 outside it, the reconstruction keeps the stated value.
 ```
 
 ## `paper/tables/toy-top-rate-labor-tax.md` (Markdown)
@@ -4191,7 +4211,7 @@ New: `this branch (regenerated)`
 ```diff
 @@ -1 +1 @@
 -Note: Toy public-finance mapping from each model's pooled ETI distribution to an optimal top marginal tax rate under the Saez top-bracket formula tau* = (1 - g_bar) / (1 - g_bar + a e), with a Pareto parameter a = 1.621 estimated from the weighted top 1% tax-unit AGI tail in PolicyEngine's certified microdata (threshold $725,533, tail mean $1,894,129). The welfare weight g_bar = a / (a + gamma) = 0.618 is the average marginal utility of top-bracket earners under CRRA (gamma = 1) utility and a Pareto(a) income tail, normalized to the marginal utility of the earner at the top-bracket threshold. It is a threshold-normalized weight, not the population-normalized utilitarian weight, which would drive g_bar toward zero; the Revenue-max column reports that g_bar -> 0 (Diamond-Saez revenue-maximizing) benchmark tau* = 1 / (1 + a e) at the ETI median. ETI is truncated below at zero for this policy mapping.
-+Note: Toy public-finance mapping from each model's pooled ETI distribution to an optimal top marginal tax rate under the Saez top-bracket formula tau* = (1 - g_bar) / (1 - g_bar + a e), with a Pareto parameter a = 1.621 estimated from the weighted top 1% tax-unit AGI tail in PolicyEngine's certified microdata (threshold $725,533, tail mean $1,894,129). The welfare weight g_bar = a / (a + gamma) = 0.618 is the average marginal utility of top-bracket earners under CRRA (gamma = 1) utility and a Pareto(a) income tail, normalized to the marginal utility of the earner at the top-bracket threshold. It is a threshold-normalized weight, not the population-normalized utilitarian weight, which would drive g_bar toward zero; the Revenue-max column reports that g_bar -> 0 (Diamond-Saez revenue-maximizing) benchmark tau* = 1 / (1 + a e) at the ETI median. For this mapping the lower support of each run's ETI distribution is moved to zero, so probability below the p05 is spread between zero and the p05; the distribution is not truncated.
++Note: Toy public-finance mapping from each model's pooled ETI distribution to an optimal top marginal tax rate under the Saez top-bracket formula tau* = (1 - g_bar) / (1 - g_bar + a e), with a Pareto parameter a = 1.621 estimated from the weighted top 1% AGI tail among tax units with positive AGI in PolicyEngine's Populace US 2024 microdata (threshold $725,533, tail mean $1,894,129). The welfare weight g_bar = a / (a + gamma) = 0.618 is the average marginal utility of top-bracket earners under CRRA (gamma = 1) utility and a Pareto(a) income tail, normalized to the marginal utility of the earner at the top-bracket threshold. It is a threshold-normalized weight, not the population-normalized utilitarian weight, which would drive g_bar toward zero; the Revenue-max column reports that g_bar -> 0 (Diamond-Saez revenue-maximizing) benchmark tau* = 1 / (1 + a e) at the ETI median. For this mapping the lower support of each run's ETI distribution is moved to zero, so probability below the p05 is spread between zero and the p05; the distribution is not truncated.
 ```
 
 ## `paper/tables/variance-decomposition.md` (Markdown)

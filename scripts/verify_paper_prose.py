@@ -550,15 +550,23 @@ def verify_cap_gains_audit() -> None:
 
 
 def verify_top_rate_robustness() -> None:
-    rows = read_rows("top-rate-robustness")
+    # Differences of printed rates carry two roundings, so recompute from the medians.
+    tables = _build_tables_module()
+    baseline = json.loads((REPO_ROOT / "results" / "top-rate-calibration.json").read_text())["a"]
+    medians = [
+        tables.pooled_eti_quantiles_from_csv_rows(tables.read_csv(Path(row.source_dir) / "runs.csv"))[1]
+        for row in tables.read_comparison_rows(tables.MAIN_COMPARISON_PATH)
+        if row.quantity_id == "tax.elasticity_of_taxable_income.top_earners"
+    ]
 
-    def pct(cell: str) -> float:
-        return float(cell.replace("%", "").strip())
+    def shifts(a: float, gamma: float) -> list[float]:
+        return [
+            100 * tables.optimal_top_rate_from_eti(eti, pareto_parameter=a, crra_gamma=gamma)
+            - 100 * tables.optimal_top_rate_from_eti(eti, pareto_parameter=baseline, crra_gamma=1.0)
+            for eti in medians
+        ]
 
-    base = "Baseline top rate (a=1.621, gamma=1)"
-    shift13 = [pct(r["Top rate (a=1.3, gamma=1)"]) - pct(r[base]) for r in rows]
-    shift17 = [pct(r["Top rate (a=1.7, gamma=1)"]) - pct(r[base]) for r in rows]
-    shiftg2 = [pct(r["Top rate (a=1.621, gamma=2)"]) - pct(r[base]) for r in rows]
+    shift13, shift17, shiftg2 = shifts(1.3, 1.0), shifts(1.7, 1.0), shifts(baseline, 2.0)
     check(
         "A13 a=1.3 shift range",
         f"up by `{min(shift13):.1f}` to `{max(shift13):.1f}` percentage points" in PAPER,
@@ -1803,10 +1811,10 @@ def verify_correction_note() -> None:
         and len(a18_changes) == 1
         and "width" in a18_changes[0][1]
         and "**Between-run variance.** The between-run term of the Appendix Table A15 decomposition, and "
-        "the post-hoc run-consistency correlates built on it, used the variance of run medians in place "
+        "the post-hoc run-consistency correlates built on it, used the variance of the runs' stored point estimates in place "
         "of the variance of run means. Both now use "
         "run means. The largest single-cell shares" in note
-        and "The reported center, the mean of run medians, is unchanged, and the headline "
+        and "The reported center, the mean of run point estimates, is unchanged, and the headline "
         "pooled intervals do not depend on this term." in note
         and "A cell in which a run lacks full quantiles falls back to a normal approximation built from "
         "the total SD, so a few clarify-probe intervals in Appendix Tables A7 and A8 move slightly, as "
@@ -1875,8 +1883,8 @@ def verify_correction_note() -> None:
         in PAPER
         and f"\n- {n_models} models from ten organizations" in PAPER
         and f"The current main panel includes {n_models} models from ten organizations" in PAPER
-        and f"over {quantities} U.S.-scoped quantities" in PAPER
-        and f"uses a {quantities}-quantity U.S.-scoped panel" in PAPER
+        and f"over {quantities} quantities (including a capital-gains" in PAPER
+        and f"uses a {quantities}-quantity panel, U.S.-scoped except for" in PAPER
         and f"\n- {quantities} quantities (" in PAPER
         and "\n- 15 runs per model-quantity cell" in PAPER,
         f"got {n_runs} runs, {n_models} models, {quantities} quantities, old {old_count and old_count[1]}",
@@ -2007,10 +2015,10 @@ def verify_correction_note() -> None:
     heads = re.findall(r"^\*\*([^*]+)\.\*\*", note, flags=re.MULTILINE)
     check(
         "correction opening sentence and parser mechanism",
-        heads == ["Parser fallback", "Between-run variance", "Rankings", "Other tables", "Sample count", "Costs",
+        heads == ["Parser fallback", "Between-run variance", "Rankings", "Other tables", "Microdata", "Sample count", "Costs",
                   "Smaller text corrections", "Open items"]
         and f"It covers {count_words[defects]} defects in the parser fallback, the between-run variance term, the "
-        "rankings, other table errors, a stale sample count, an incomplete cost total, and smaller text corrections, and it flags "
+        "rankings, other table errors, the source of the microdata, a stale sample count, an incomplete cost total, and smaller text corrections, and it flags "
         f"{count_words[len(bullets)]} open items." in note
         and "When a response did not parse as JSON, the published parser fell back to reading numbers "
         f"out of the text, with {count_words[defects]} defects. It treated a minus sign as separator "
@@ -2487,7 +2495,7 @@ def verify_corrected_statements() -> None:
         and history[-1][3] < 0.05
         and f"$\\rho$ stayed between `-{min(strengths):.2f}` and `-{max(strengths):.2f}` as the overlap grew from 22 to "
         f"25 models, where it was Benjamini-Hochberg significant (raw $p = {history[-1][2]:.3f}$), and fell to "
-        f"`{now[1]:.2f}` with the August release and its three added models." in PAPER
+        f"`{now[1]:.2f}` when the August release added three models to the join." in PAPER
         and "an association that is weaker at 28 shared models than at any smaller overlap" in PAPER
         and "monotonically" not in sentence_with("PolicyBench release"),
         f"got {[(h[0], round(h[1], 3)) for h in history]} now {now[1]:.3f}",
@@ -2620,9 +2628,9 @@ The version of this paper posted in August 2026 contained errors in its data pro
 - **Withdrawn finding.** The paper said that Gemini 3.5 Flash's answers split between positive and negative values on two sign-sensitive quantities. They do not: all {sum(v < 0 for v in answers)} of those answers are negative. The parser dropped minus signs when it read answers that were not clean JSON. The corrected centers are `{now[cg]:.2f}` for capital gains realizations and `{now[income]:.3f}` for the income elasticity (published: `{old[cg]:+.3f}` and `{old[income]:+.3f}`).
 - **Other estimates.** The same parser sometimes took a number from an answer's prose instead of its stated median. The two parser errors together move {moved} of the {len(now)} main-panel centers. Capital-gains centers now lie inside the review band for all {band_new} models (published: {band_old}), and no US-lab versus Chinese-lab contrast in Table 7 reaches raw $p < 0.05$ (published: {words.get(below_old)} did).
 - **Rankings.** The most elastic model in each subpanel is unchanged. The labor-and-tax runner-up is now {" and ".join(labor_new[1])} (published: {" and ".join(labor_old[1])}), and the macro-and-trade runner-up is a tie between {" and ".join(sorted(macro_new[1], reverse=True))} (published: {" and ".join(macro_old[1])} alone). The ranking code also broke some exact ties and ranked rounded interval widths, which moves some average ranks slightly.
-- **Variance and correlation.** Appendix Table A15 and the run-consistency correlations used the variance of run medians where they should have used the variance of run means. Appendix Table A3 called its correlations Spearman but did not rank the average ranks first; the lowest is now `{rho_new}` (published: `{rho_old}`).
+- **Variance and correlation.** Appendix Table A15 and the run-consistency correlations used the variance of the runs' point estimates where they should have used the variance of run means. Appendix Table A3 called its correlations Spearman but did not rank the average ranks first; the lowest is now `{rho_new}` (published: `{rho_old}`).
 - **Counts and costs.** The panel holds {len(now) * 15:,} successful main-panel runs; the Data section said 11,310. Its request logs, clarify probes included, record `${spend:.2f}` of spend; the Data section said `${cost_old.group(1) if cost_old else None}` and left out {words.get(len(openrouter_july))} models and April probes whose logs do record costs.
-- **Statements that contradicted the paper's own data.** {words.get(unsampled, "?").capitalize()} Claude models ran without a temperature setting, not three. {words.get(low_p05, "?").capitalize()} models have an elasticity-of-taxable-income p05 below `0.10` in Table 4, where the text said none did. The PolicyBench association and the US-lab versus Chinese-lab gaps in top rates and taxable-income elasticities are smaller now than at earlier panel sizes, but they did not shrink at every step. Lab country is heavily confounded with serving path, not perfectly as the note to Table 7 said. Claude Sonnet 4.6 did use the backwards conversion formula that the April 19 prompt stated; the appendix said it did not.
+- **Statements that contradicted the paper's own data.** {words.get(unsampled, "?").capitalize()} Claude models ran without a temperature setting, not three. {words.get(low_p05, "?").capitalize()} models have an elasticity-of-taxable-income p05 below `0.10` in Table 4, where the text said none did. The PolicyBench association and the US-lab versus Chinese-lab gaps in top rates and taxable-income elasticities are smaller now than at earlier panel sizes, but they did not shrink at every step. Lab country is heavily confounded with serving path, not perfectly as the note to Table 7 said. Claude Sonnet 4.6 did use the backwards conversion formula that the April 19 prompt stated; the appendix said it did not. The Chinese-lab models do not state wider intervals than the US-lab models; their pooled intervals, which also reflect movement between runs, are wider. The microdata behind Table 4 and Appendix Tables A12 and A13 are PolicyEngine's Populace US 2024 file, not the Enhanced CPS.
 
 Three groups of retained answers still await a methodology call. Each is kept as stored. The appendix on correction details describes them, gives their effects, and lists the smaller text corrections; `paper/corrections/2026-09-25-changed-numbers.md` in the repository lists every changed table cell.
 """
@@ -2670,6 +2678,213 @@ def _logged_spend() -> tuple[float, dict[str, float], dict[str, float]]:
                 parts["july"] += listed
     parts["openrouter-july"] = sum(openrouter_july.values())
     return sum(parts.values()), openrouter_july, parts
+
+
+def verify_reviewed_claims() -> None:
+    """Statements a full review found false, bound to a recomputation."""
+    from collections import Counter, defaultdict
+    from statistics import median
+
+    from llm_econ_beliefs.aggregate import aggregate_beliefs
+    from llm_econ_beliefs.model_registry import PANEL_MODEL_IDS
+    from llm_econ_beliefs.registry import get_quantity
+
+    results = REPO_ROOT / "results"
+    tables = _build_tables_module()
+    comparison = tables.read_comparison_rows(tables.MAIN_COMPARISON_PATH)
+    canonical = [row for row in comparison if tables.quantity_panel(row.quantity_id) == "canonical"]
+    runs = {
+        model: [
+            json.loads(line)
+            for line in (results / f"{model}-elasticities-batch15" / "runs.jsonl").read_text().splitlines()
+        ]
+        for model in PANEL_MODEL_IDS
+    }
+
+    # TFP persistence: annual and quarterly answers share a cell.
+    tfp = "macro.tfp_persistence.ar1"
+
+    def frequency(run: dict) -> str:
+        text = (run["interpretation"] or "").lower()
+        return ("quarterly" if "quarter" in text else "") + ("annual" if "annual" in text else "")
+
+    counts: Counter[str] = Counter()
+    mixed, quarterly = 0, {}
+    support = get_quantity(tfp)
+    for model, rows in runs.items():
+        cell = [run for run in rows if run["quantity_id"] == tfp]
+        kinds = Counter(map(frequency, cell))
+        counts += kinds
+        mixed += kinds["quarterly"] > 0 and kinds["annual"] > 0
+        keep = {str(run["run_index"]) for run in cell if frequency(run) == "quarterly"}
+        estimates = [
+            tables._belief_estimate_from_row(row)
+            for row in tables.read_csv(results / f"{model}-elasticities-batch15" / "runs.csv")
+            if row["quantity_id"] == tfp and row["run_index"] in keep
+        ]
+        quarterly[model] = aggregate_beliefs(
+            estimates, lower_support=support.lower_support, upper_support=support.upper_support
+        )
+    centers = [belief.point_estimate for belief in quarterly.values()]
+    ratio = (max(centers) - min(centers)) / (
+        sum(b.upper_bound - b.lower_bound for b in quarterly.values()) / len(quarterly)
+    )
+    check(
+        "TFP answers mix frequencies",
+        f"`{counts['quarterly']}` of the `{sum(counts.values())}` answers are explicitly quarterly and "
+        f"`{counts['annual']}` annual, and {NUMBER_WORDS[mixed]} models mix the two. Among quarterly answers alone "
+        f"the ratio is `{ratio:.2f}`" in PAPER,
+        f"got {dict(counts)}, {mixed} mixed, ratio {ratio:.3f}",
+    )
+
+    # Post-hoc correlations when the TFP cell keeps quarterly answers only.
+    def share(within: float, between: float) -> float:
+        return between**2 / (within**2 + between**2) if within or between else 0.0
+
+    worst, worst_cell, worst_quarterly = {}, {}, {}
+    for model in PANEL_MODEL_IDS:
+        summary = {
+            row["quantity_id"]: share(float(row["within_run_sd"]), float(row["between_run_sd"]))
+            for row in tables.read_csv(results / f"{model}-elasticities-batch15" / "summary.csv")
+            if tables.quantity_panel(row["quantity_id"]) == "canonical"
+        }
+        worst_cell[model], worst[model] = max(summary.items(), key=lambda item: item[1])
+        belief = quarterly[model]
+        worst_quarterly[model] = max(
+            {**summary, tfp: share(belief.within_run_sd or 0.0, belief.between_run_sd or 0.0)}.values()
+        )
+    scores = {
+        row["model"]: row for row in tables.read_csv(results / "correlates-model-summary.csv")
+        if row["policybench_within_dollar"] not in ("", "nan")
+    }
+
+    def rho(column: str, outcome: dict[str, float]) -> float:
+        return tables.spearman_rank_correlation(
+            {model: float(row[column]) for model, row in scores.items()},
+            {model: outcome[model] for model in scores},
+        )
+
+    top_four = sorted(worst, key=worst.get, reverse=True)[:4]
+    overall, tax = (rho(c, worst_quarterly) for c in ("policybench_within_dollar", "policybench_tax_within_dollar"))
+    check(
+        "post-hoc correlation without mixed TFP frequencies",
+        all(worst_cell[model] == tfp for model in top_four)
+        and "The top four come from TFP persistence" in PAPER
+        and f"weakens the two correlations to `{overall:.2f}` and `{tax:.2f}`" in PAPER
+        and abs(overall) < abs(rho("policybench_within_dollar", worst))
+        and abs(tax) < abs(rho("policybench_tax_within_dollar", worst)),
+        f"got {overall:.4f}, {tax:.4f}; top cells {[worst_cell[m] for m in top_four]}",
+    )
+
+    # Leave one quantity out of the labor-and-tax subpanel.
+    labor = [row for row in comparison if row.quantity_id in tables.LABOR_TAX_QUANTITY_IDS]
+
+    def without(quantity: str) -> list[tuple[float, str]]:
+        kept = [row for row in labor if row.quantity_id != quantity]
+        return sorted((rank, tables.model_label(m)) for m, rank in tables._average_abs_rank_by_model(kept).items())
+
+    eti = without("tax.elasticity_of_taxable_income.top_earners")
+    single = without("labor_supply.extensive_margin.single_mothers")
+    check(
+        "quantity list affects the ranking",
+        f"without the ETI, `{eti[0][1]}` would lead the labor-and-tax subpanel (average rank `{eti[0][0]:.2f}`, against "
+        f"`{eti[1][0]:.2f}` for `{eti[1][1]}`), and without the single-mother elasticity `{single[0][1]}` would "
+        f"(`{single[0][0]:.2f}`)" in PAPER,
+        f"got {eti[:2]}, {single[:1]}",
+    )
+
+    # Widths the models state within a run, by lab country.
+    ranks: dict[str, list[float]] = defaultdict(list)
+    for quantity in {row.quantity_id for row in canonical}:
+        stated = {
+            model: _mean(
+                [
+                    run["quantiles"]["p95"] - run["quantiles"]["p05"]
+                    for run in rows
+                    if run["quantity_id"] == quantity and {"p05", "p95"} <= set(run["quantiles"] or {})
+                ]
+            )
+            for model, rows in runs.items()
+        }
+        for model, rank in tables.average_ranks(stated, reverse=False).items():
+            ranks[model].append(rank)
+    average = {model: sum(values) / len(values) for model, values in ranks.items()}
+    chinese = {"deepseek-v4-pro", "qwen-3.7-max", "kimi-k2.6", "glm-5.2", "minimax-m3", "kimi-k3", "qwen3.8-max"}
+    china = median(average[m] for m in chinese)
+    us = median(rank for m, rank in average.items() if m not in chinese)
+    check(
+        "stated widths by lab country",
+        f"ranked on the widths the models state within a run, the gap nearly vanishes, at `{china:.1f}` versus `{us:.1f}`"
+        in PAPER
+        and "models state wider intervals" not in PAPER.replace("do not state wider intervals", ""),
+        f"got {china:.2f} versus {us:.2f}",
+    )
+
+    # Causes of the archived failures.
+    def cause(error: str) -> str:
+        for name, pattern in (
+            ("dns", "nodename"),
+            ("credit", "credit|402|afford"),
+            ("harness", "RateLimit|429|No module"),
+            ("content", "missing a point|Could not parse a point|missing quantiles"),
+        ):
+            if re.search(pattern, error, flags=re.IGNORECASE):
+                return name
+        return "other"
+
+    def causes(models: set[str]) -> Counter[str]:
+        return Counter(
+            cause(str(json.loads(line).get("error")))
+            for model in models
+            for path in results.glob(f"{model}-*-batch15/failed-runs-archive.jsonl")
+            for line in path.read_text().splitlines()
+        )
+
+    july = causes({"deepseek-v4-pro", "qwen-3.7-max", "kimi-k2.6", "glm-5.2", "minimax-m3"})
+    august = causes({"qwen3.8-max", "inkling"})
+    check(
+        "causes of archived failures",
+        f"make up `{july['dns']:,}` of the `{sum(july.values()):,}` failure records" in PAPER
+        and f"`{august['credit']:,}` of the `{sum(august.values()):,}` were credit errors, `{august['dns']}` DNS failures, "
+        f"`{august['harness']}` other harness or rate-limit errors, and `{august['content']}` `inkling` responses" in PAPER
+        and not august["other"]
+        and causes({"qwen3.8-max"}) == Counter(credit=220),
+        f"got {july}, {august}",
+    )
+
+    # Scope, timing and calibration statements.
+    prompts = {run["quantity_id"]: run["prompt"] for run in runs["gpt-5.4"]}
+    unscoped = {q for q, text in prompts.items() if not re.search(r"U\.S\.|United States", text)}
+    ies = [r for r in runs["gemini-3.1-pro-preview"] if r["quantity_id"] == "household.intertemporal_elasticity_of_substitution"]
+    check(
+        "prompt scope and Gemini 3.1 Pro's IES reading",
+        unscoped == {"household.annual_discount_factor", "household.relative_risk_aversion.crra"}
+        and len(ies) == 15
+        and all("Epstein" in run["raw_response"] for run in ies)
+        and "whose 15 base-prompt answers all invoke Epstein–Zin preferences" in PAPER,
+        f"got {unscoped}",
+    )
+    calibration = json.loads((results / "top-rate-calibration.json").read_text())
+    rebuilt = 1_894_530 / (1_894_530 - calibration["threshold"])
+    medians = [
+        tables.pooled_eti_quantiles_from_csv_rows(tables.read_csv(Path(row.source_dir) / "runs.csv"))[1]
+        for row in comparison
+        if row.quantity_id == "tax.elasticity_of_taxable_income.top_earners"
+    ]
+    moved = sum(
+        round(100 * tables.optimal_top_rate_from_eti(e, pareto_parameter=calibration["a"], crra_gamma=1.0), 1)
+        != round(100 * tables.optimal_top_rate_from_eti(e, pareto_parameter=rebuilt, crra_gamma=1.0), 1)
+        for e in medians
+    )
+    check(
+        "effect of the rebuilt tail mean",
+        f"would change {NUMBER_WORDS[moved]} of the {len(medians)} median top rates in Table 4 by `0.1`" in PAPER,
+        f"got {moved}",
+    )
+
+
+def _mean(values: list[float]) -> float:
+    return sum(values) / len(values)
 
 
 def verify_data_section_claims() -> None:
@@ -2942,6 +3157,7 @@ def main() -> int:
     verify_corrected_statements()
     verify_front_note()
     verify_data_section_claims()
+    verify_reviewed_claims()
     verify_cited_tables_fresh()
     verify_superlatives()
     verify_top_rate()

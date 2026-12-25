@@ -1,4 +1,4 @@
-Note: Change in the intertemporal elasticity of substitution after clarifying that the target is the annual macro-calibration IES for nondurable consumption, not a generic inverse-CRRA or asset-pricing object.
+Note: Change in the intertemporal elasticity of substitution after a longer clarification. The base prompt already asks for the annual macro-calibration IES for nondurable consumption, distinct from risk aversion; the clarification adds that it is not a generic inverse-CRRA or asset-pricing object.
 
 | Model | Old center | Clarified center | Change | Old pooled 90% interval | Clarified pooled 90% interval |
 | --- | --- | --- | --- | --- | --- |
