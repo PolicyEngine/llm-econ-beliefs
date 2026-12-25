@@ -3,9 +3,12 @@
 Old: `22b4cee (origin/main before the correction; results/ and paper/ identical to 959a9d0)`  
 New: `this branch (regenerated)`
 
-2843 cells changed across 120 CSV files; 22 Markdown tables changed (shown as line diffs).
+2875 cells changed across 121 CSV files; 23 Markdown tables changed (shown as line diffs).
 
 ## `paper/tables/armington-clarify-delta.csv` (7 cells)
+
+- row count changed: 31 -> 30
+- row removed: Claude Opus 4.7
 
 | line | row | column | old | new |
 |---|---|---|---|---|
@@ -90,6 +93,36 @@ New: `this branch (regenerated)`
 | 29 | Grok 4.20 / xAI / April 2026 | Avg width rank | 23.8 | 24.0 |
 | 30 | Claude Haiku 4.5 / Anthropic / April 2026 | Avg width rank | 9.3 | 9.4 |
 | 32 | Qwen 3.7 Max / Alibaba / July 2026 independent labs | Avg width rank | 20.3 | 20.5 |
+
+## `paper/tables/harness-disclosure.csv` (25 cells)
+
+| line | row | column | old | new |
+|---|---|---|---|---|
+| 2 | GPT-5.5 / OpenAI Chat Completions / strict JSON schema | Sampling | temperature 1.0, batched n <= 8 | temperature 1.0, 5 answers per request |
+| 3 | GPT-5.6 Sol / OpenAI Chat Completions / strict JSON schema | Sampling | temperature 1.0, batched n <= 8 | temperature 1.0, 5 answers per request |
+| 4 | GPT-5.6 Luna / OpenAI Chat Completions / strict JSON schema | Sampling | temperature 1.0, batched n <= 8 | temperature 1.0, 5 answers per request |
+| 5 | GPT-5.6 Terra / OpenAI Chat Completions / strict JSON schema | Sampling | temperature 1.0, batched n <= 8 | temperature 1.0, 5 answers per request |
+| 6 | GPT-5.4 / OpenAI Chat Completions / strict JSON schema | Sampling | temperature 1.0, batched n <= 8 | temperature 1.0, 5 answers per request |
+| 7 | GPT-5.4 mini / OpenAI Chat Completions / strict JSON schema | Sampling | temperature 1.0, batched n <= 8 | temperature 1.0, 5 answers per request |
+| 8 | GPT-5.4 nano / OpenAI Chat Completions / strict JSON schema | Sampling | temperature 1.0, batched n <= 8 | temperature 1.0, 5 answers per request |
+| 9 | Claude Fable 5 / native Anthropic API / strict JSON schema | Sampling | none accepted (provider default) | not set (provider default) |
+| 9 | Claude Fable 5 / native Anthropic API / strict JSON schema | Identifier type | alias | pinned (dateless) |
+| 10 | Claude Opus 4.8 / native Anthropic API / strict JSON schema | Sampling | none accepted (provider default) | not set (provider default) |
+| 10 | Claude Opus 4.8 / native Anthropic API / strict JSON schema | Identifier type | alias | pinned (dateless) |
+| 11 | Claude Sonnet 5 / native Anthropic API / strict JSON schema | Sampling | none accepted (provider default) | not set (provider default) |
+| 11 | Claude Sonnet 5 / native Anthropic API / strict JSON schema | Identifier type | alias | pinned (dateless) |
+| 12 | Claude Opus 5 / native Anthropic API / strict JSON schema | Sampling | none accepted (provider default) | not set (provider default) |
+| 12 | Claude Opus 5 / native Anthropic API / strict JSON schema | Identifier type | alias | pinned (dateless) |
+| 13 | Claude Opus 4.7 / LiteLLM / forced function call | Identifier type | alias | pinned (dateless) |
+| 14 | Claude Sonnet 4.6 / LiteLLM / forced function call | Identifier type | alias | pinned (dateless) |
+| 24 | DeepSeek V4 Pro / LiteLLM via OpenRouter / forced JSON object (schema validated locally) | Output mechanism | forced JSON object (schema validated locally) | forced JSON object |
+| 25 | Qwen 3.7 Max / LiteLLM via OpenRouter / forced JSON object (schema validated locally) | Output mechanism | forced JSON object (schema validated locally) | forced JSON object |
+| 26 | Kimi K2.6 / LiteLLM via OpenRouter / forced JSON object (schema validated locally) | Output mechanism | forced JSON object (schema validated locally) | forced JSON object |
+| 27 | Kimi K3 / LiteLLM via OpenRouter / forced JSON object (schema validated locally) | Output mechanism | forced JSON object (schema validated locally) | forced JSON object |
+| 28 | GLM-5.2 / LiteLLM via OpenRouter / forced JSON object (schema validated locally) | Output mechanism | forced JSON object (schema validated locally) | forced JSON object |
+| 29 | MiniMax M3 / LiteLLM via OpenRouter / forced JSON object (schema validated locally) | Output mechanism | forced JSON object (schema validated locally) | forced JSON object |
+| 31 | Qwen 3.8 Max / LiteLLM via OpenRouter / forced JSON object (schema validated locally) | Output mechanism | forced JSON object (schema validated locally) | forced JSON object |
+| 32 | Inkling / LiteLLM via OpenRouter / forced JSON object (schema validated locally) | Output mechanism | forced JSON object (schema validated locally) | forced JSON object |
 
 ## `paper/tables/ies-clarify-delta.csv` (4 cells)
 
@@ -289,19 +322,19 @@ New: `this branch (regenerated)`
 | 9 | Overall within-$1 (leaderboard headline) / Avg interval-width rank (1 = tightest) / no | Raw permutation p | 0.357 | 0.394 |
 | 9 | Overall within-$1 (leaderboard headline) / Avg interval-width rank (1 = tightest) / no | BH-adjusted p | 0.571 | 0.630 |
 
-## `paper/tables/pooling-robustness-appendix.csv` (111 cells)
+## `paper/tables/pooling-robustness-appendix.csv` (119 cells)
 
 - row order changed; rows matched by identity
 
 | line | row | column | old | new |
 |---|---|---|---|---|
-| 2 | Claude Fable 5 | Avg pooled rank | 6.85 | 6.88 |
-| 2 | Claude Fable 5 | Avg REML rank | 7.73 | 7.81 |
+| 2 | Claude Fable 5 | Avg pooled rank | 6.85 | 6.92 |
+| 2 | Claude Fable 5 | Avg REML rank | 7.73 | 7.77 |
 | 2 | Claude Fable 5 | Avg Bayes rank | 7.0 | 7.23 |
-| 2 | Claude Fable 5 | Max rank spread | 0.88 | 0.92 |
+| 2 | Claude Fable 5 | Max rank spread | 0.88 | 0.85 |
 | 3 | Gemini 3.6 Flash | Avg pooled rank | 7.46 | 7.62 |
 | 3 | Gemini 3.6 Flash | Avg REML rank | 10.23 | 10.46 |
-| 3 | Gemini 3.6 Flash | Avg Bayes rank | 9.12 | 9.27 |
+| 3 | Gemini 3.6 Flash | Avg Bayes rank | 9.12 | 9.23 |
 | 3 | Gemini 3.6 Flash | Max rank spread | 2.77 | 2.85 |
 | 4 | Claude Haiku 4.5 | Avg pooled rank | 9.31 | 9.38 |
 | 4 | Claude Haiku 4.5 | Avg REML rank | 8.38 | 8.62 |
@@ -311,21 +344,22 @@ New: `this branch (regenerated)`
 | 5 | Claude Opus 4.7 | Avg REML rank | 13.15 | 13.38 |
 | 5 | Claude Opus 4.7 | Avg Bayes rank | 11.77 | 11.92 |
 | 5 | Claude Opus 4.7 | Max rank spread | 3.69 | 3.77 |
-| 6 | Claude Sonnet 5 | Avg pooled rank | 9.77 | 9.92 |
+| 6 | Claude Sonnet 5 | Avg pooled rank | 9.77 | 10.0 |
 | 6 | Claude Sonnet 5 | Avg REML rank | 12.15 | 12.46 |
 | 6 | Claude Sonnet 5 | Avg Bayes rank | 11.46 | 11.62 |
-| 6 | Claude Sonnet 5 | Max rank spread | 2.38 | 2.54 |
+| 6 | Claude Sonnet 5 | Max rank spread | 2.38 | 2.46 |
 | 7 | Claude Opus 4.8 | Avg pooled rank | 11.04 | 11.19 |
-| 7 | Claude Opus 4.8 | Avg REML rank | 14.42 | 14.73 |
+| 7 | Claude Opus 4.8 | Avg REML rank | 14.42 | 14.69 |
 | 7 | Claude Opus 4.8 | Avg Bayes rank | 13.77 | 13.92 |
-| 7 | Claude Opus 4.8 | Max rank spread | 3.38 | 3.54 |
+| 7 | Claude Opus 4.8 | Max rank spread | 3.38 | 3.5 |
+| 8 | Gemini 3.1 Pro | Avg pooled rank | 11.19 | 11.23 |
 | 8 | Gemini 3.1 Pro | Avg REML rank | 9.85 | 10.0 |
 | 8 | Gemini 3.1 Pro | Avg Bayes rank | 10.15 | 10.31 |
-| 8 | Gemini 3.1 Pro | Max rank spread | 1.35 | 1.19 |
+| 8 | Gemini 3.1 Pro | Max rank spread | 1.35 | 1.23 |
 | 9 | Inkling | Avg pooled rank | 12.69 | 12.08 |
-| 9 | Inkling | Avg REML rank | 11.0 | 9.23 |
+| 9 | Inkling | Avg REML rank | 11.0 | 9.31 |
 | 9 | Inkling | Avg Bayes rank | 12.15 | 9.85 |
-| 9 | Inkling | Max rank spread | 1.69 | 2.85 |
+| 9 | Inkling | Max rank spread | 1.69 | 2.77 |
 | 10 | Gemini 3 Flash | Avg pooled rank | 12.92 | 13.0 |
 | 10 | Gemini 3 Flash | Avg REML rank | 13.0 | 13.31 |
 | 10 | Gemini 3 Flash | Avg Bayes rank | 12.0 | 12.23 |
@@ -335,19 +369,21 @@ New: `this branch (regenerated)`
 | 11 | Claude Opus 5 | Avg Bayes rank | 13.08 | 13.23 |
 | 11 | Claude Opus 5 | Max rank spread | 1.15 | 1.31 |
 | 12 | Gemini 3.5 Flash | Avg pooled rank | 13.31 | 11.08 |
-| 12 | Gemini 3.5 Flash | Avg REML rank | 15.69 | 13.27 |
+| 12 | Gemini 3.5 Flash | Avg REML rank | 15.69 | 13.23 |
 | 12 | Gemini 3.5 Flash | Avg Bayes rank | 17.15 | 14.0 |
 | 12 | Gemini 3.5 Flash | Max rank spread | 3.85 | 2.92 |
-| 13 | Claude Sonnet 4.6 | Avg pooled rank | 13.77 | 13.85 |
+| 13 | Claude Sonnet 4.6 | Avg pooled rank | 13.77 | 13.81 |
 | 13 | Claude Sonnet 4.6 | Avg REML rank | 18.31 | 18.38 |
 | 13 | Claude Sonnet 4.6 | Avg Bayes rank | 17.23 | 17.54 |
+| 13 | Claude Sonnet 4.6 | Max rank spread | 4.54 | 4.58 |
 | 14 | GPT-5.6 Terra | Avg pooled rank | 13.85 | 13.92 |
 | 14 | GPT-5.6 Terra | Avg REML rank | 14.46 | 14.62 |
 | 14 | GPT-5.6 Terra | Avg Bayes rank | 15.38 | 15.62 |
 | 14 | GPT-5.6 Terra | Max rank spread | 1.54 | 1.69 |
 | 15 | Gemini 3.1 Flash-Lite | Avg pooled rank | 13.92 | 14.23 |
-| 15 | Gemini 3.1 Flash-Lite | Avg REML rank | 14.12 | 14.42 |
+| 15 | Gemini 3.1 Flash-Lite | Avg REML rank | 14.12 | 14.38 |
 | 15 | Gemini 3.1 Flash-Lite | Avg Bayes rank | 13.69 | 14.0 |
+| 15 | Gemini 3.1 Flash-Lite | Max rank spread | 0.42 | 0.38 |
 | 16 | GPT-5.5 | Avg pooled rank | 15.08 | 15.31 |
 | 16 | GPT-5.5 | Avg REML rank | 17.77 | 18.08 |
 | 16 | GPT-5.5 | Avg Bayes rank | 16.77 | 17.0 |
@@ -361,10 +397,12 @@ New: `this branch (regenerated)`
 | 18 | GPT-5.6 Sol | Avg Bayes rank | 19.0 | 19.15 |
 | 18 | GPT-5.6 Sol | Max rank spread | 2.08 | 2.15 |
 | 19 | Grok 4.3 | Avg pooled rank | 18.69 | 18.85 |
-| 19 | Grok 4.3 | Avg REML rank | 18.19 | 18.35 |
+| 19 | Grok 4.3 | Avg REML rank | 18.19 | 18.38 |
 | 19 | Grok 4.3 | Avg Bayes rank | 17.69 | 18.0 |
 | 19 | Grok 4.3 | Max rank spread | 1.0 | 0.85 |
+| 20 | GPT-5.4 nano | Avg REML rank | 16.23 | 16.15 |
 | 20 | GPT-5.4 nano | Avg Bayes rank | 18.15 | 18.23 |
+| 20 | GPT-5.4 nano | Max rank spread | 2.54 | 2.62 |
 | 21 | Kimi K3 | Avg REML rank | 18.31 | 18.38 |
 | 21 | Kimi K3 | Avg Bayes rank | 18.69 | 19.0 |
 | 21 | Kimi K3 | Max rank spread | 0.46 | 0.62 |
@@ -372,37 +410,40 @@ New: `this branch (regenerated)`
 | 22 | MiniMax M3 | Avg REML rank | 14.31 | 14.15 |
 | 22 | MiniMax M3 | Avg Bayes rank | 17.38 | 17.69 |
 | 22 | MiniMax M3 | Max rank spread | 4.46 | 4.85 |
-| 23 | Grok 4.5 | Avg pooled rank | 18.85 | 19.08 |
+| 23 | Grok 4.5 | Avg pooled rank | 18.85 | 19.0 |
 | 23 | Grok 4.5 | Avg REML rank | 19.46 | 19.69 |
-| 23 | Grok 4.5 | Avg Bayes rank | 18.04 | 18.27 |
+| 23 | Grok 4.5 | Avg Bayes rank | 18.04 | 18.31 |
+| 23 | Grok 4.5 | Max rank spread | 1.42 | 1.38 |
+| 24 | Grok 4.1 Fast | Avg pooled rank | 19.19 | 19.23 |
 | 24 | Grok 4.1 Fast | Avg REML rank | 17.92 | 18.08 |
-| 24 | Grok 4.1 Fast | Avg Bayes rank | 17.5 | 17.73 |
-| 24 | Grok 4.1 Fast | Max rank spread | 1.69 | 1.46 |
+| 24 | Grok 4.1 Fast | Avg Bayes rank | 17.5 | 17.69 |
+| 24 | Grok 4.1 Fast | Max rank spread | 1.69 | 1.54 |
 | 25 | Qwen 3.8 Max | Avg pooled rank | 19.38 | 19.46 |
-| 25 | Qwen 3.8 Max | Avg REML rank | 18.19 | 18.35 |
+| 25 | Qwen 3.8 Max | Avg REML rank | 18.19 | 18.38 |
 | 25 | Qwen 3.8 Max | Avg Bayes rank | 18.46 | 18.62 |
-| 25 | Qwen 3.8 Max | Max rank spread | 1.19 | 1.12 |
+| 25 | Qwen 3.8 Max | Max rank spread | 1.19 | 1.08 |
 | 26 | Qwen 3.7 Max | Avg pooled rank | 20.31 | 20.54 |
-| 26 | Qwen 3.7 Max | Avg REML rank | 18.42 | 18.58 |
-| 26 | Qwen 3.7 Max | Avg Bayes rank | 18.81 | 19.12 |
-| 26 | Qwen 3.7 Max | Max rank spread | 1.88 | 1.96 |
+| 26 | Qwen 3.7 Max | Avg REML rank | 18.42 | 18.62 |
+| 26 | Qwen 3.7 Max | Avg Bayes rank | 18.81 | 19.15 |
+| 26 | Qwen 3.7 Max | Max rank spread | 1.88 | 1.92 |
 | 27 | DeepSeek V4 Pro | Avg pooled rank | 20.38 | 20.46 |
 | 27 | DeepSeek V4 Pro | Avg Bayes rank | 18.31 | 18.69 |
 | 27 | DeepSeek V4 Pro | Max rank spread | 4.15 | 4.23 |
-| 28 | GLM-5.2 | Avg REML rank | 17.0 | 17.27 |
-| 28 | GLM-5.2 | Avg Bayes rank | 18.5 | 18.81 |
-| 28 | GLM-5.2 | Max rank spread | 3.85 | 3.58 |
+| 28 | GLM-5.2 | Avg REML rank | 17.0 | 17.31 |
+| 28 | GLM-5.2 | Avg Bayes rank | 18.5 | 18.85 |
+| 28 | GLM-5.2 | Max rank spread | 3.85 | 3.54 |
 | 29 | Kimi K2.6 | Avg pooled rank | 22.69 | 22.54 |
 | 29 | Kimi K2.6 | Avg REML rank | 19.31 | 18.54 |
 | 29 | Kimi K2.6 | Avg Bayes rank | 20.08 | 19.0 |
 | 29 | Kimi K2.6 | Max rank spread | 3.38 | 4.0 |
+| 30 | GPT-5.4 mini | Avg pooled rank | 23.12 | 23.08 |
 | 30 | GPT-5.4 mini | Avg REML rank | 21.31 | 21.54 |
-| 30 | GPT-5.4 mini | Avg Bayes rank | 21.27 | 21.58 |
-| 30 | GPT-5.4 mini | Max rank spread | 1.85 | 1.58 |
-| 31 | Grok 4.20 | Avg pooled rank | 23.77 | 24.04 |
+| 30 | GPT-5.4 mini | Avg Bayes rank | 21.27 | 21.54 |
+| 30 | GPT-5.4 mini | Max rank spread | 1.85 | 1.54 |
+| 31 | Grok 4.20 | Avg pooled rank | 23.77 | 24.0 |
 | 31 | Grok 4.20 | Avg REML rank | 23.0 | 23.23 |
 | 31 | Grok 4.20 | Avg Bayes rank | 22.23 | 22.38 |
-| 31 | Grok 4.20 | Max rank spread | 1.54 | 1.65 |
+| 31 | Grok 4.20 | Max rank spread | 1.54 | 1.62 |
 | 32 | GPT-5.6 Luna | Avg REML rank | 25.85 | 26.0 |
 | 32 | GPT-5.6 Luna | Avg Bayes rank | 25.54 | 25.77 |
 | 32 | GPT-5.6 Luna | Max rank spread | 0.62 | 0.38 |
@@ -507,37 +548,37 @@ New: `this branch (regenerated)`
 
 | line | row | column | old | new |
 |---|---|---|---|---|
-| 2 | Claude Fable 5 / 3% / [6.62, 8.08] | Avg width rank (mean) | 7.44 | 7.53 |
-| 2 | Claude Fable 5 / 3% / [6.62, 8.08] | Avg width rank 90% interval | [6.62, 8.08] | [6.77, 8.16] |
+| 2 | Claude Fable 5 / 3% / [6.62, 8.08] | Avg width rank (mean) | 7.44 | 7.54 |
+| 2 | Claude Fable 5 / 3% / [6.62, 8.08] | Avg width rank 90% interval | [6.62, 8.08] | [6.77, 8.23] |
 | 3 | Gemini 3.6 Flash / 2% / [7.08, 8.54] | Avg width rank (mean) | 7.83 | 8.0 |
 | 3 | Gemini 3.6 Flash / 2% / [7.08, 8.54] | Avg width rank 90% interval | [7.08, 8.54] | [7.30, 8.69] |
 | 4 | Claude Haiku 4.5 / 5% / [8.31, 10.00] | Avg width rank (mean) | 9.2 | 9.3 |
 | 4 | Claude Haiku 4.5 / 5% / [8.31, 10.00] | Avg width rank 90% interval | [8.31, 10.00] | [8.38, 10.08] |
-| 5 | Claude Opus 4.7 / 2% / [9.15, 10.85] | Avg width rank (mean) | 10.07 | 10.25 |
+| 5 | Claude Opus 4.7 / 2% / [9.15, 10.85] | Avg width rank (mean) | 10.07 | 10.26 |
 | 5 | Claude Opus 4.7 / 2% / [9.15, 10.85] | Avg width rank 90% interval | [9.15, 10.85] | [9.31, 11.08] |
 | 6 | Claude Sonnet 5 / 2% / [9.69, 11.08] | Avg width rank (mean) | 10.34 | 10.52 |
 | 6 | Claude Sonnet 5 / 2% / [9.69, 11.08] | Avg width rank 90% interval | [9.69, 11.08] | [9.84, 11.31] |
 | 7 | Gemini 3.1 Pro / 2% / [10.30, 11.69] | Avg width rank (mean) | 11.06 | 11.05 |
-| 8 | Claude Opus 4.8 / 1% / [10.69, 12.08] | Avg width rank (mean) | 11.4 | 11.57 |
-| 8 | Claude Opus 4.8 / 1% / [10.69, 12.08] | Avg width rank 90% interval | [10.69, 12.08] | [10.92, 12.23] |
+| 8 | Claude Opus 4.8 / 1% / [10.69, 12.08] | Avg width rank (mean) | 11.4 | 11.61 |
+| 8 | Claude Opus 4.8 / 1% / [10.69, 12.08] | Avg width rank 90% interval | [10.69, 12.08] | [10.92, 12.27] |
 | 9 | Inkling / 4% / [10.85, 13.39] | Avg width rank (mean) | 12.37 | 11.71 |
 | 9 | Inkling / 4% / [10.85, 13.39] | Avg width rank 90% interval | [10.85, 13.39] | [10.46, 12.85] |
 | 10 | Gemini 3 Flash / 1% / [12.38, 13.77] | Avg width rank (mean) | 13.11 | 13.21 |
 | 10 | Gemini 3 Flash / 1% / [12.38, 13.77] | Avg width rank 90% interval | [12.38, 13.77] | [12.46, 13.92] |
 | 11 | Gemini 3.5 Flash / 3% / [12.84, 14.08] | Median center MC SE | 0.0104 | 0.0038 |
 | 11 | Gemini 3.5 Flash / 3% / [12.84, 14.08] | Median relative width MC SE | 3% | 2% |
-| 11 | Gemini 3.5 Flash / 3% / [12.84, 14.08] | Avg width rank (mean) | 13.48 | 11.25 |
-| 11 | Gemini 3.5 Flash / 3% / [12.84, 14.08] | Avg width rank 90% interval | [12.84, 14.08] | [10.54, 11.85] |
+| 11 | Gemini 3.5 Flash / 3% / [12.84, 14.08] | Avg width rank (mean) | 13.48 | 11.17 |
+| 11 | Gemini 3.5 Flash / 3% / [12.84, 14.08] | Avg width rank 90% interval | [12.84, 14.08] | [10.46, 11.77] |
 | 12 | Claude Opus 5 / 3% / [12.85, 14.46] | Avg width rank (mean) | 13.67 | 13.78 |
 | 12 | Claude Opus 5 / 3% / [12.85, 14.46] | Avg width rank 90% interval | [12.85, 14.46] | [13.00, 14.62] |
 | 13 | GPT-5.6 Terra / 3% / [12.69, 14.69] | Avg width rank (mean) | 13.73 | 13.82 |
 | 13 | GPT-5.6 Terra / 3% / [12.69, 14.69] | Avg width rank 90% interval | [12.69, 14.69] | [12.77, 14.85] |
 | 14 | Gemini 3.1 Flash-Lite / 5% / [12.92, 14.85] | Avg width rank (mean) | 13.94 | 14.16 |
 | 14 | Gemini 3.1 Flash-Lite / 5% / [12.92, 14.85] | Avg width rank 90% interval | [12.92, 14.85] | [13.08, 15.08] |
-| 15 | Claude Sonnet 4.6 / 1% / [13.46, 15.23] | Avg width rank (mean) | 14.27 | 14.36 |
-| 15 | Claude Sonnet 4.6 / 1% / [13.46, 15.23] | Avg width rank 90% interval | [13.46, 15.23] | [13.53, 15.38] |
-| 16 | GPT-5.5 / 2% / [14.85, 16.00] | Avg width rank (mean) | 15.4 | 15.59 |
-| 16 | GPT-5.5 / 2% / [14.85, 16.00] | Avg width rank 90% interval | [14.85, 16.00] | [15.07, 16.23] |
+| 15 | Claude Sonnet 4.6 / 1% / [13.46, 15.23] | Avg width rank (mean) | 14.27 | 14.31 |
+| 15 | Claude Sonnet 4.6 / 1% / [13.46, 15.23] | Avg width rank 90% interval | [13.46, 15.23] | [13.46, 15.31] |
+| 16 | GPT-5.5 / 2% / [14.85, 16.00] | Avg width rank (mean) | 15.4 | 15.68 |
+| 16 | GPT-5.5 / 2% / [14.85, 16.00] | Avg width rank 90% interval | [14.85, 16.00] | [15.15, 16.31] |
 | 17 | GPT-5.4 / 3% / [14.54, 16.23] | Avg width rank (mean) | 15.49 | 15.58 |
 | 17 | GPT-5.4 / 3% / [14.54, 16.23] | Avg width rank 90% interval | [14.54, 16.23] | [14.62, 16.31] |
 | 18 | GPT-5.6 Sol / 3% / [16.69, 18.31] | Avg width rank (mean) | 17.57 | 17.67 |
@@ -564,17 +605,16 @@ New: `this branch (regenerated)`
 | 29 | Kimi K2.6 / 5% / [20.15, 22.92] | Avg width rank 90% interval | [20.15, 22.92] | [20.15, 22.77] |
 | 30 | GPT-5.4 mini / 4% / [22.07, 23.77] | Avg width rank (mean) | 22.98 | 22.99 |
 | 31 | Grok 4.20 / 3% / [23.30, 24.77] | Avg width rank (mean) | 24.1 | 24.27 |
-| 31 | Grok 4.20 / 3% / [23.30, 24.77] | Avg width rank 90% interval | [23.30, 24.77] | [23.46, 25.00] |
+| 31 | Grok 4.20 / 3% / [23.30, 24.77] | Avg width rank 90% interval | [23.30, 24.77] | [23.46, 24.92] |
 
-## `paper/tables/stability-appendix.csv` (5 cells)
+## `paper/tables/stability-appendix.csv` (4 cells)
 
 | line | row | column | old | new |
 |---|---|---|---|---|
-| 2 | (row) | 90th pct abs change in pooled center | 0.048 | 0.0433 |
-| 2 | (row) | 90th pct abs change in pooled width | 0.2687 | 0.249 |
+| 2 | (row) | 90th pct abs change in pooled center | 0.048 | 0.0467 |
 | 3 | (row) | Median abs change in pooled center | 0.0027 | 0.0023 |
 | 3 | (row) | 90th pct abs change in pooled center | 0.025 | 0.0233 |
-| 3 | (row) | 90th pct abs change in pooled width | 0.1339 | 0.1296 |
+| 3 | (row) | 90th pct abs change in pooled width | 0.1339 | 0.1336 |
 
 ## `paper/tables/variance-decomposition.csv` (47 cells)
 
@@ -3463,15 +3503,20 @@ New: `this branch (regenerated)`
 ## `paper/tables/armington-clarify-delta.md` (Markdown)
 
 ```diff
-@@ -21 +21 @@
+@@ -1 +1 @@
+-Note: Change in the Armington elasticity after clarifying that the target is the top-level import-versus-domestic elasticity, not source-country or sector-level substitution.
++Note: Change in the Armington elasticity after clarifying that the target is the top-level import-versus-domestic elasticity, not source-country or sector-level substitution. Claude Opus 4.7 is left out: its follow-up runs repeated the base prompt, so they do not test the clarification.
+@@ -7 +6,0 @@
+-| Claude Opus 4.7 | 1.533 | 1.5 | -0.033 | [0.6788, 4.574] | [0.6687, 3.983] |
+@@ -21 +20 @@
 -| Gemini 3 Flash | 1.633 | 1.573 | -0.061 | [0.6512, 5.783] | [0, 5.903] |
 +| Gemini 3 Flash | 1.633 | 1.573 | -0.061 | [0.6512, 5.783] | [0, 5.923] |
-@@ -23,2 +23,2 @@
+@@ -23,2 +22,2 @@
 -| Gemini 3.1 Pro | 1.653 | 1.444 | -0.209 | [0.5471, 4.933] | [0, 5.592] |
 -| Gemini 3.5 Flash | 1.753 | 1.387 | -0.367 | [0.6111, 5.062] | [0.5137, 3.815] |
 +| Gemini 3.1 Pro | 1.653 | 1.444 | -0.209 | [0.5471, 4.933] | [0, 5.625] |
 +| Gemini 3.5 Flash | 1.753 | 1.453 | -0.3 | [0.6111, 5.062] | [0.5137, 3.815] |
-@@ -30 +30 @@
+@@ -30 +29 @@
 -| Inkling | 1.66 | 1.48 | -0.18 | [0.7158, 5.05] | [0, 5.681] |
 +| Inkling | 1.713 | 1.48 | -0.233 | [0.7158, 5.05] | [0, 5.709] |
 ```
@@ -3492,7 +3537,7 @@ New: `this branch (regenerated)`
 ```diff
 @@ -1 +1 @@
 -Note: Both capital-gains-realizations conventions elicited independently under prompt v4. Under the identity epsilon_taxrate = -(tau / (1 - tau)) * epsilon_netoftax, any model whose two answers are jointly consistent with a single tau prior implies one specific tau. The implied-tau column reports the median and 90 percent interval of 1000 bootstrap draws that independently sample one tax-rate run and one net-of-tax-rate run from the 15 runs of each; this is not the plug-in ratio of medians, which differs from the bootstrap median because tau = -rho / (1 - rho) is nonlinear in rho (Jensen's inequality). The band flag is computed against the bootstrap median. 'LTCG-rate consistent' marks an implied median tau in [0.15, 0.37] (U.S. top-bracket long-term-capital-gains envelope, federal LTCG plus NIIT plus high state); 'ordinary-income-rate consistent' marks (0.37, 0.55] (federal ordinary-income top plus high state); 'plausible sign, outside bands' marks (0, 1) outside both windows; and 'out of band' marks a non-positive or > 1 median tau. The shared-tau coherence column flags the joint sign pattern of the two pooled medians: a model with (tax < 0, net > 0) is sign-consistent with the identity, whereas (both positive, both negative, or reversed) indicates that the two answers are not jointly consistent with a single tau prior — either because the model holds two independent literature anchors, or because one convention was answered with the opposite sign.
-+Note: Both capital-gains-realizations conventions elicited independently under prompt v4. Under the identity epsilon_taxrate = -(tau / (1 - tau)) * epsilon_netoftax, any model whose two answers are jointly consistent with a single tau prior implies one specific tau. The implied-tau column reports the median and 90 percent interval of 1000 bootstrap draws that independently sample one tax-rate run and one net-of-tax-rate run from the 15 runs of each; this can differ from the tau that the two pooled medians imply, because the median of ratios formed pair by pair is generally not the ratio of the two medians. The band flag is computed against the bootstrap median. 'LTCG-rate consistent' marks an implied median tau in [0.15, 0.37] (U.S. top-bracket long-term-capital-gains envelope, federal LTCG plus NIIT plus high state); 'ordinary-income-rate consistent' marks (0.37, 0.55] (federal ordinary-income top plus high state); 'plausible sign, outside bands' marks (0, 1) outside both windows; and 'out of band' marks a non-positive or > 1 median tau. The shared-tau coherence column flags the joint sign pattern of the two pooled medians: a model with (tax < 0, net > 0) is sign-consistent with the identity, whereas (both positive, both negative, or reversed) indicates that the two answers are not jointly consistent with a single tau prior — either because the model holds two independent literature anchors, or because one convention was answered with the opposite sign.
++Note: Both capital-gains-realizations conventions elicited independently under prompt v4. Under the identity epsilon_taxrate = -(tau / (1 - tau)) * epsilon_netoftax, any model whose two answers are jointly consistent with a single tau prior implies one specific tau. The implied-tau column reports the median and 90 percent interval of 1000 bootstrap draws that independently sample one tax-rate run and one net-of-tax-rate run from the 15 runs of each; this can differ from the tau that the two pooled medians imply, because the median of ratios formed pair by pair is generally not the ratio of the two medians. The band flag is computed against the bootstrap median. 'LTCG-rate consistent' marks an implied median tau in [0.15, 0.37] (U.S. top-bracket long-term-capital-gains envelope, federal LTCG plus NIIT plus high state); 'ordinary-income-rate consistent' marks (0.37, 0.55] (federal ordinary-income top plus high state); 'plausible sign, outside bands' marks (0, 1) outside both windows; and 'out of band' marks a non-positive or > 1 median tau. The shared-tau coherence column flags the joint sign pattern of the two pooled medians: (tax < 0, net > 0) is the conventional pattern, and any such pair implies some tau in (0, 1). Two medians of the same sign fit no tau in (0, 1). Reversed signs (tax > 0, net < 0) would fit one, but would say that realizations rise with the tax rate.
 @@ -3 +3 @@
 -| Model | Organization | epsilon w.r.t. tax rate (median) | epsilon w.r.t. net-of-tax rate (median) | Implied tau median [90%] | Share of draws in (0, 1) | Shared-tau coherence | Band (LTCG [0.15, 0.37], ordinary-income [0.37, 0.55]) |
 +| Model | Organization | epsilon w.r.t. tax rate (median) | epsilon w.r.t. net-of-tax rate (median) | Implied tau median [90%] | Share of draws in (0, 1) | Shared-tau coherence | Band (LTCG [0.15, 0.37], ordinary-income (0.37, 0.55]) |
@@ -3593,7 +3638,52 @@ New: `this branch (regenerated)`
 ```diff
 @@ -1 +1 @@
 -Note: Per-model generation-harness configuration. The prompt text and repeated-run design are identical across models; the structured-output mechanism, completion budget, sampling regime, and reasoning configuration follow each provider's API surface and are therefore confounded with model identity. Completion budgets are truncation guards: reasoning tokens count against them on models that reason, so budgets were raised where required to avoid truncation. Identifiers marked alias float with provider updates; dated snapshots are pinned.
-+Note: Per-model generation-harness configuration. The repeated-run design is the same for every model. So is the prompt text on 23 of the 26 quantities; the three sign-clarified quantities use two clarifier wordings, one for seven April models and one for the other 24. The structured-output mechanism, completion budget, sampling regime, and reasoning configuration follow each provider's API surface and are therefore confounded with model identity. Completion budgets are truncation guards: reasoning tokens count against them on models that reason, so budgets were raised where required to avoid truncation. Identifiers marked alias float with provider updates; dated snapshots are pinned.
++Note: Per-model generation-harness configuration. The repeated-run design is the same for every model. So is the prompt text on 23 of the 26 quantities; the three sign-clarified quantities use two clarifier wordings, one for seven April models and one for the other 24. The structured-output mechanism, completion budget, sampling regime, and reasoning configuration follow each provider's API surface and are therefore confounded with model identity. Completion budgets are truncation guards: reasoning tokens count against them on models that reason, so budgets were raised where required to avoid truncation. Anthropic keeps each Claude identifier listed here on one fixed snapshot; providers may update the models behind the identifiers marked alias. The output schema is a request to the model, not a guarantee: the parser requires an estimate and usable quantiles, not every schema field.
+@@ -5,13 +5,13 @@
+-| GPT-5.5 | OpenAI Chat Completions | strict JSON schema | 1200 (8000 for the 40 re-elicited runs) | temperature 1.0, batched n <= 8 | provider default effort | gpt-5.5 | alias |
+-| GPT-5.6 Sol | OpenAI Chat Completions | strict JSON schema | 8000 | temperature 1.0, batched n <= 8 | provider default effort | gpt-5.6-sol | alias |
+-| GPT-5.6 Luna | OpenAI Chat Completions | strict JSON schema | 8000 | temperature 1.0, batched n <= 8 | provider default effort | gpt-5.6-luna | alias |
+-| GPT-5.6 Terra | OpenAI Chat Completions | strict JSON schema | 8000 | temperature 1.0, batched n <= 8 | provider default effort | gpt-5.6-terra | alias |
+-| GPT-5.4 | OpenAI Chat Completions | strict JSON schema | 1200 | temperature 1.0, batched n <= 8 | provider default effort | gpt-5.4 | alias |
+-| GPT-5.4 mini | OpenAI Chat Completions | strict JSON schema | 1200 | temperature 1.0, batched n <= 8 | provider default effort | gpt-5.4-mini | alias |
+-| GPT-5.4 nano | OpenAI Chat Completions | strict JSON schema | 1200 | temperature 1.0, batched n <= 8 | provider default effort | gpt-5.4-nano | alias |
+-| Claude Fable 5 | native Anthropic API | strict JSON schema | 32000 | none accepted (provider default) | always-on reasoning | claude-fable-5 | alias |
+-| Claude Opus 4.8 | native Anthropic API | strict JSON schema | 32000 | none accepted (provider default) | off (provider default) | claude-opus-4-8 | alias |
+-| Claude Sonnet 5 | native Anthropic API | strict JSON schema | 32000 | none accepted (provider default) | adaptive (provider default) | claude-sonnet-5 | alias |
+-| Claude Opus 5 | native Anthropic API | strict JSON schema | 32000 | none accepted (provider default) | adaptive, on by default (provider default) | claude-opus-5 | alias |
+-| Claude Opus 4.7 | LiteLLM | forced function call | 1200 | temperature 1.0 | off (provider default) | claude-opus-4-7 | alias |
+-| Claude Sonnet 4.6 | LiteLLM | forced function call | 1200 | temperature 1.0 | off (provider default) | claude-sonnet-4-6 | alias |
++| GPT-5.5 | OpenAI Chat Completions | strict JSON schema | 1200 (8000 for the 40 re-elicited runs) | temperature 1.0, 5 answers per request | provider default effort | gpt-5.5 | alias |
++| GPT-5.6 Sol | OpenAI Chat Completions | strict JSON schema | 8000 | temperature 1.0, 5 answers per request | provider default effort | gpt-5.6-sol | alias |
++| GPT-5.6 Luna | OpenAI Chat Completions | strict JSON schema | 8000 | temperature 1.0, 5 answers per request | provider default effort | gpt-5.6-luna | alias |
++| GPT-5.6 Terra | OpenAI Chat Completions | strict JSON schema | 8000 | temperature 1.0, 5 answers per request | provider default effort | gpt-5.6-terra | alias |
++| GPT-5.4 | OpenAI Chat Completions | strict JSON schema | 1200 | temperature 1.0, 5 answers per request | provider default effort | gpt-5.4 | alias |
++| GPT-5.4 mini | OpenAI Chat Completions | strict JSON schema | 1200 | temperature 1.0, 5 answers per request | provider default effort | gpt-5.4-mini | alias |
++| GPT-5.4 nano | OpenAI Chat Completions | strict JSON schema | 1200 | temperature 1.0, 5 answers per request | provider default effort | gpt-5.4-nano | alias |
++| Claude Fable 5 | native Anthropic API | strict JSON schema | 32000 | not set (provider default) | always-on reasoning | claude-fable-5 | pinned (dateless) |
++| Claude Opus 4.8 | native Anthropic API | strict JSON schema | 32000 | not set (provider default) | off (provider default) | claude-opus-4-8 | pinned (dateless) |
++| Claude Sonnet 5 | native Anthropic API | strict JSON schema | 32000 | not set (provider default) | adaptive (provider default) | claude-sonnet-5 | pinned (dateless) |
++| Claude Opus 5 | native Anthropic API | strict JSON schema | 32000 | not set (provider default) | adaptive, on by default (provider default) | claude-opus-5 | pinned (dateless) |
++| Claude Opus 4.7 | LiteLLM | forced function call | 1200 | temperature 1.0 | off (provider default) | claude-opus-4-7 | pinned (dateless) |
++| Claude Sonnet 4.6 | LiteLLM | forced function call | 1200 | temperature 1.0 | off (provider default) | claude-sonnet-4-6 | pinned (dateless) |
+@@ -27,6 +27,6 @@
+-| DeepSeek V4 Pro | LiteLLM via OpenRouter | forced JSON object (schema validated locally) | 8000 | temperature 1.0 | provider default | openrouter/deepseek/deepseek-v4-pro | alias |
+-| Qwen 3.7 Max | LiteLLM via OpenRouter | forced JSON object (schema validated locally) | 8000 | temperature 1.0 | provider default | openrouter/qwen/qwen3.7-max | alias |
+-| Kimi K2.6 | LiteLLM via OpenRouter | forced JSON object (schema validated locally) | 8000 | temperature 1.0 | provider default | openrouter/moonshotai/kimi-k2.6 | alias |
+-| Kimi K3 | LiteLLM via OpenRouter | forced JSON object (schema validated locally) | 8000 | temperature 1.0 | provider default | openrouter/moonshotai/kimi-k3 | alias |
+-| GLM-5.2 | LiteLLM via OpenRouter | forced JSON object (schema validated locally) | 16000 | temperature 1.0 | provider default | openrouter/z-ai/glm-5.2 | alias |
+-| MiniMax M3 | LiteLLM via OpenRouter | forced JSON object (schema validated locally) | 8000 | temperature 1.0 | provider default | openrouter/minimax/minimax-m3 | alias |
++| DeepSeek V4 Pro | LiteLLM via OpenRouter | forced JSON object | 8000 | temperature 1.0 | provider default | openrouter/deepseek/deepseek-v4-pro | alias |
++| Qwen 3.7 Max | LiteLLM via OpenRouter | forced JSON object | 8000 | temperature 1.0 | provider default | openrouter/qwen/qwen3.7-max | alias |
++| Kimi K2.6 | LiteLLM via OpenRouter | forced JSON object | 8000 | temperature 1.0 | provider default | openrouter/moonshotai/kimi-k2.6 | alias |
++| Kimi K3 | LiteLLM via OpenRouter | forced JSON object | 8000 | temperature 1.0 | provider default | openrouter/moonshotai/kimi-k3 | alias |
++| GLM-5.2 | LiteLLM via OpenRouter | forced JSON object | 16000 | temperature 1.0 | provider default | openrouter/z-ai/glm-5.2 | alias |
++| MiniMax M3 | LiteLLM via OpenRouter | forced JSON object | 8000 | temperature 1.0 | provider default | openrouter/minimax/minimax-m3 | alias |
+@@ -34,2 +34,2 @@
+-| Qwen 3.8 Max | LiteLLM via OpenRouter | forced JSON object (schema validated locally) | 32000 | temperature 1.0 | provider default | openrouter/qwen/qwen3.8-max | alias |
+-| Inkling | LiteLLM via OpenRouter | forced JSON object (schema validated locally) | 24000 | temperature 1.0 | provider default | openrouter/thinkingmachines/inkling | alias |
++| Qwen 3.8 Max | LiteLLM via OpenRouter | forced JSON object | 32000 | temperature 1.0 | provider default | openrouter/qwen/qwen3.8-max | alias |
++| Inkling | LiteLLM via OpenRouter | forced JSON object | 24000 | temperature 1.0 | provider default | openrouter/thinkingmachines/inkling | alias |
 ```
 
 ## `paper/tables/ies-clarify-delta.md` (Markdown)
@@ -3705,6 +3795,9 @@ New: `this branch (regenerated)`
 ## `paper/tables/model-overview-labor-tax.md` (Markdown)
 
 ```diff
+@@ -1 +1 @@
+-Note: Canonical labor-and-tax subpanel only: 6 quantities x 31 models x 15 runs. Average ranks are computed within quantity using the absolute value of the pooled point estimate.
++Note: Canonical labor-and-tax subpanel only: 6 quantities x 31 models x 15 runs. Average ranks are computed within quantity using the absolute value of the pooled point estimate. The GPT-5.5 cost leaves out 20 replacement requests whose logs carry no cost; at list prices they would raise it from $0.0159 to $0.0224.
 @@ -5,21 +5,21 @@
 -| Claude Sonnet 4.6 | Anthropic | 8.25 | 15.83 | 0.428 | 0.978 | 100.0% | $0.0112 |
 -| Grok 4.20 | xAI | 9.83 | 23.83 | 0.362 | 1.245 | 100.0% | $0.0092 |
@@ -3806,6 +3899,9 @@ New: `this branch (regenerated)`
 ## `paper/tables/model-overview-simulation.md` (Markdown)
 
 ```diff
+@@ -1 +1 @@
+-Note: Simulation-facing subpanel only: 12 PolicyEngine-style substitution-response coefficients used in a U.S. tax-benefit microsimulation. These rows are reported separately from the canonical elasticity panel because they are implementation-facing response parameters rather than standard elasticity objects.
++Note: Simulation-facing subpanel only: 12 PolicyEngine-style substitution-response coefficients used in a U.S. tax-benefit microsimulation. These rows are reported separately from the canonical elasticity panel because they are implementation-facing response parameters rather than standard elasticity objects. The GPT-5.5 cost leaves out 5 replacement requests whose logs carry no cost; at list prices they would raise it from $0.0137 to $0.0144.
 @@ -11 +11 @@
 -| Grok 4.5 | xAI | 8.42 | 20.17 | 0.266 | 0.665 | 100.0% | $0.0064 |
 +| Grok 4.5 | xAI | 8.46 | 20.17 | 0.266 | 0.665 | 100.0% | $0.0064 |
@@ -3897,36 +3993,36 @@ New: `this branch (regenerated)`
 -| GPT-5.4 mini | 23.12 | 21.31 | 21.27 | 1.85 |
 -| Grok 4.20 | 23.77 | 23 | 22.23 | 1.54 |
 -| GPT-5.6 Luna | 26.15 | 25.85 | 25.54 | 0.62 |
-+| Claude Fable 5 | 6.88 | 7.81 | 7.23 | 0.92 |
-+| Gemini 3.6 Flash | 7.62 | 10.46 | 9.27 | 2.85 |
++| Claude Fable 5 | 6.92 | 7.77 | 7.23 | 0.85 |
++| Gemini 3.6 Flash | 7.62 | 10.46 | 9.23 | 2.85 |
 +| Claude Haiku 4.5 | 9.38 | 8.62 | 8.46 | 0.92 |
 +| Claude Opus 4.7 | 9.62 | 13.38 | 11.92 | 3.77 |
-+| Claude Sonnet 5 | 9.92 | 12.46 | 11.62 | 2.54 |
-+| Gemini 3.5 Flash | 11.08 | 13.27 | 14 | 2.92 |
-+| Claude Opus 4.8 | 11.19 | 14.73 | 13.92 | 3.54 |
-+| Gemini 3.1 Pro | 11.19 | 10 | 10.31 | 1.19 |
-+| Inkling | 12.08 | 9.23 | 9.85 | 2.85 |
++| Claude Sonnet 5 | 10 | 12.46 | 11.62 | 2.46 |
++| Gemini 3.5 Flash | 11.08 | 13.23 | 14 | 2.92 |
++| Claude Opus 4.8 | 11.19 | 14.69 | 13.92 | 3.5 |
++| Gemini 3.1 Pro | 11.23 | 10 | 10.31 | 1.23 |
++| Inkling | 12.08 | 9.31 | 9.85 | 2.77 |
 +| Gemini 3 Flash | 13 | 13.31 | 12.23 | 1.08 |
 +| Claude Opus 5 | 13.08 | 14.38 | 13.23 | 1.31 |
-+| Claude Sonnet 4.6 | 13.85 | 18.38 | 17.54 | 4.54 |
++| Claude Sonnet 4.6 | 13.81 | 18.38 | 17.54 | 4.58 |
 +| GPT-5.6 Terra | 13.92 | 14.62 | 15.62 | 1.69 |
-+| Gemini 3.1 Flash-Lite | 14.23 | 14.42 | 14 | 0.42 |
++| Gemini 3.1 Flash-Lite | 14.23 | 14.38 | 14 | 0.38 |
 +| GPT-5.5 | 15.31 | 18.08 | 17 | 2.77 |
 +| GPT-5.4 | 15.38 | 18.62 | 17.77 | 3.23 |
 +| GPT-5.6 Sol | 17.46 | 19.62 | 19.15 | 2.15 |
-+| GPT-5.4 nano | 18.77 | 16.23 | 18.23 | 2.54 |
++| GPT-5.4 nano | 18.77 | 16.15 | 18.23 | 2.62 |
 +| Kimi K3 | 18.77 | 18.38 | 19 | 0.62 |
-+| Grok 4.3 | 18.85 | 18.35 | 18 | 0.85 |
++| Grok 4.3 | 18.85 | 18.38 | 18 | 0.85 |
++| Grok 4.5 | 19 | 19.69 | 18.31 | 1.38 |
 +| MiniMax M3 | 19 | 14.15 | 17.69 | 4.85 |
-+| Grok 4.5 | 19.08 | 19.69 | 18.27 | 1.42 |
-+| Grok 4.1 Fast | 19.19 | 18.08 | 17.73 | 1.46 |
-+| Qwen 3.8 Max | 19.46 | 18.35 | 18.62 | 1.12 |
++| Grok 4.1 Fast | 19.23 | 18.08 | 17.69 | 1.54 |
++| Qwen 3.8 Max | 19.46 | 18.38 | 18.62 | 1.08 |
 +| DeepSeek V4 Pro | 20.46 | 16.23 | 18.69 | 4.23 |
-+| Qwen 3.7 Max | 20.54 | 18.58 | 19.12 | 1.96 |
-+| GLM-5.2 | 20.85 | 17.27 | 18.81 | 3.58 |
++| Qwen 3.7 Max | 20.54 | 18.62 | 19.15 | 1.92 |
++| GLM-5.2 | 20.85 | 17.31 | 18.85 | 3.54 |
 +| Kimi K2.6 | 22.54 | 18.54 | 19 | 4 |
-+| GPT-5.4 mini | 23.12 | 21.54 | 21.58 | 1.58 |
-+| Grok 4.20 | 24.04 | 23.23 | 22.38 | 1.65 |
++| GPT-5.4 mini | 23.08 | 21.54 | 21.54 | 1.54 |
++| Grok 4.20 | 24 | 23.23 | 22.38 | 1.62 |
 +| GPT-5.6 Luna | 26.15 | 26 | 25.77 | 0.38 |
 ```
 
@@ -4030,22 +4126,22 @@ New: `this branch (regenerated)`
 -| GPT-5.6 Sol | 0.008 | 3% | 17.57 | [16.69, 18.31] |
 -| MiniMax M3 | 0.016 | 9% | 18.04 | [16.38, 19.38] |
 -| Kimi K3 | 0.008 | 3% | 18.69 | [17.69, 19.62] |
-+| Claude Fable 5 | 0.003 | 3% | 7.53 | [6.77, 8.16] |
++| Claude Fable 5 | 0.003 | 3% | 7.54 | [6.77, 8.23] |
 +| Gemini 3.6 Flash | 0.006 | 2% | 8 | [7.30, 8.69] |
 +| Claude Haiku 4.5 | 0.005 | 5% | 9.3 | [8.38, 10.08] |
-+| Claude Opus 4.7 | 0 | 2% | 10.25 | [9.31, 11.08] |
++| Claude Opus 4.7 | 0 | 2% | 10.26 | [9.31, 11.08] |
 +| Claude Sonnet 5 | 0.003 | 2% | 10.52 | [9.84, 11.31] |
 +| Gemini 3.1 Pro | 0.006 | 2% | 11.05 | [10.30, 11.69] |
-+| Gemini 3.5 Flash | 0.004 | 2% | 11.25 | [10.54, 11.85] |
-+| Claude Opus 4.8 | 0 | 1% | 11.57 | [10.92, 12.23] |
++| Gemini 3.5 Flash | 0.004 | 2% | 11.17 | [10.46, 11.77] |
++| Claude Opus 4.8 | 0 | 1% | 11.61 | [10.92, 12.27] |
 +| Inkling | 0.014 | 4% | 11.71 | [10.46, 12.85] |
 +| Gemini 3 Flash | 0 | 1% | 13.21 | [12.46, 13.92] |
 +| Claude Opus 5 | 0.008 | 3% | 13.78 | [13.00, 14.62] |
 +| GPT-5.6 Terra | 0.004 | 3% | 13.82 | [12.77, 14.85] |
 +| Gemini 3.1 Flash-Lite | 0.006 | 5% | 14.16 | [13.08, 15.08] |
-+| Claude Sonnet 4.6 | 0 | 1% | 14.36 | [13.53, 15.38] |
++| Claude Sonnet 4.6 | 0 | 1% | 14.31 | [13.46, 15.31] |
 +| GPT-5.4 | 0 | 3% | 15.58 | [14.62, 16.31] |
-+| GPT-5.5 | 0.005 | 2% | 15.59 | [15.07, 16.23] |
++| GPT-5.5 | 0.005 | 2% | 15.68 | [15.15, 16.31] |
 +| GPT-5.6 Sol | 0.008 | 3% | 17.67 | [16.77, 18.38] |
 +| MiniMax M3 | 0.016 | 9% | 18.18 | [16.38, 19.62] |
 +| Kimi K3 | 0.008 | 3% | 18.74 | [17.77, 19.69] |
@@ -4069,7 +4165,7 @@ New: `this branch (regenerated)`
 +| DeepSeek V4 Pro | 0.014 | 7% | 19.98 | [18.69, 21.15] |
 +| Kimi K2.6 | 0.027 | 4% | 21.6 | [20.15, 22.77] |
 +| GPT-5.4 mini | 0.009 | 4% | 22.99 | [22.07, 23.77] |
-+| Grok 4.20 | 0.011 | 3% | 24.27 | [23.46, 25.00] |
++| Grok 4.20 | 0.011 | 3% | 24.27 | [23.46, 24.92] |
 ```
 
 ## `paper/tables/stability-appendix.md` (Markdown)
@@ -4078,8 +4174,8 @@ New: `this branch (regenerated)`
 @@ -5,2 +5,2 @@
 -| 5 | 403 | 0.006 | 0.048 | 0.028 | 0.269 |
 -| 10 | 403 | 0.003 | 0.025 | 0.01 | 0.134 |
-+| 5 | 403 | 0.006 | 0.043 | 0.028 | 0.249 |
-+| 10 | 403 | 0.002 | 0.023 | 0.01 | 0.13 |
++| 5 | 403 | 0.006 | 0.047 | 0.028 | 0.269 |
++| 10 | 403 | 0.002 | 0.023 | 0.01 | 0.134 |
 ```
 
 ## `paper/tables/support-bounds.md` (Markdown)
@@ -4090,12 +4186,20 @@ New: `this branch (regenerated)`
 +Note: Registry support bounds used for quantile-bin reconstruction, tail extrapolation, and the transforms behind the REML and Bayesian estimators. Unbounded sides use a tail-extrapolation rule that extends 0.25 x the adjacent inter-quantile gap beyond the elicited p05/p95. A bound is not a hard limit: when a run states a p05 or p95 outside it, the reconstruction keeps the stated value.
 ```
 
+## `paper/tables/toy-top-rate-labor-tax.md` (Markdown)
+
+```diff
+@@ -1 +1 @@
+-Note: Toy public-finance mapping from each model's pooled ETI distribution to an optimal top marginal tax rate under the Saez top-bracket formula tau* = (1 - g_bar) / (1 - g_bar + a e), with a Pareto parameter a = 1.621 estimated from the weighted top 1% tax-unit AGI tail in PolicyEngine's certified microdata (threshold $725,533, tail mean $1,894,129). The welfare weight g_bar = a / (a + gamma) = 0.618 is the average marginal utility of top-bracket earners under CRRA (gamma = 1) utility and a Pareto(a) income tail, normalized to the marginal utility of the earner at the top-bracket threshold. It is a threshold-normalized weight, not the population-normalized utilitarian weight, which would drive g_bar toward zero; the Revenue-max column reports that g_bar -> 0 (Diamond-Saez revenue-maximizing) benchmark tau* = 1 / (1 + a e) at the ETI median. ETI is truncated below at zero for this policy mapping.
++Note: Toy public-finance mapping from each model's pooled ETI distribution to an optimal top marginal tax rate under the Saez top-bracket formula tau* = (1 - g_bar) / (1 - g_bar + a e), with a Pareto parameter a = 1.621 estimated from the weighted top 1% tax-unit AGI tail in PolicyEngine's certified microdata (threshold $725,533, tail mean $1,894,129). The welfare weight g_bar = a / (a + gamma) = 0.618 is the average marginal utility of top-bracket earners under CRRA (gamma = 1) utility and a Pareto(a) income tail, normalized to the marginal utility of the earner at the top-bracket threshold. It is a threshold-normalized weight, not the population-normalized utilitarian weight, which would drive g_bar toward zero; the Revenue-max column reports that g_bar -> 0 (Diamond-Saez revenue-maximizing) benchmark tau* = 1 / (1 + a e) at the ETI median. For this mapping the lower support of each run's ETI distribution is moved to zero, so probability below the p05 is spread between zero and the p05; the distribution is not truncated.
+```
+
 ## `paper/tables/variance-decomposition.md` (Markdown)
 
 ```diff
 @@ -1 +1 @@
 -Note: Split of the pooled predictive variance over the canonical 13-quantity subpanel into the within-run component (the model's own stated p05-p95 quantiles) and the between-run component (variation of run means across the 15 repeated draws). The between-run share is the only component affected by the sampling regime, which differs for the three no-sampling-parameter Claude models.
-+Note: Split of the pooled predictive variance over the canonical 13-quantity subpanel into the within-run component (the model's own stated p05-p95 quantiles) and the between-run component (variation of run means across the 15 repeated draws). Four Claude models accept no sampling parameters and ran under provider-default sampling; the table does not separate that difference.
++Note: Split of the pooled predictive variance over the canonical 13-quantity subpanel into the within-run component (the model's own stated p05-p95 quantiles) and the between-run component (variation of run means across the 15 repeated draws). Four Claude models' requests set no sampling parameters and used the provider default; the table does not separate that difference.
 @@ -5,31 +5,31 @@
 -| Claude Fable 5 | 13 | 0.679 | 0.012 | 0% | 1% |
 -| Claude Haiku 4.5 | 13 | 0.672 | 0.018 | 0% | 4% |

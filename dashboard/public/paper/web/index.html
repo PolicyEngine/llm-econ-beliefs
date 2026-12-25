@@ -146,14 +146,14 @@ div.csl-indent {
 </div>
 <section id="correction-2026-12-25" class="level2 unnumbered">
 <h2 class="unnumbered anchored" data-anchor-id="correction-2026-12-25">Correction (2026-12-25)</h2>
-<p>The version of this paper posted in August 2026 contained errors in its data processing and its text. This version corrects them.</p>
+<p>The version of this paper posted in August 2026 contained errors in its data processing and its text. This version corrects the ones listed here and in the appendix on correction details.</p>
 <ul>
 <li><strong>Withdrawn finding.</strong> The paper said that Gemini 3.5 Flash’s answers split between positive and negative values on two sign-sensitive quantities. They do not: all 30 of those answers are negative. The parser dropped minus signs when it read answers that were not clean JSON. The corrected centers are <code>-0.55</code> for capital gains realizations and <code>-0.030</code> for the income elasticity (published: <code>+0.010</code> and <code>+0.011</code>).</li>
 <li><strong>Other estimates.</strong> The same parser sometimes took a number from an answer’s prose instead of its stated median. The two parser errors together move 23 of the 806 main-panel centers. Capital-gains centers now lie inside the review band for all 31 models (published: 30), and no US-lab versus Chinese-lab contrast in Table 7 reaches raw <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>&lt;</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">p &lt; 0.05</annotation></semantics></math> (published: two did).</li>
-<li><strong>Rankings.</strong> The most elastic model in each subpanel is unchanged. The labor-and-tax runner-up is now Grok 4.5 (published: Grok 4.20), and the macro-and-trade runner-up is a tie between Grok 4.20 and GPT-5.6 Luna (published: Grok 4.20 alone). The ranking code also broke some exact ties and ranked rounded interval widths, which moves a few average ranks slightly.</li>
+<li><strong>Rankings.</strong> The most elastic model in each subpanel is unchanged. The labor-and-tax runner-up is now Grok 4.5 (published: Grok 4.20), and the macro-and-trade runner-up is a tie between Grok 4.20 and GPT-5.6 Luna (published: Grok 4.20 alone). The ranking code also broke some exact ties and ranked rounded interval widths, which moves some average ranks slightly.</li>
 <li><strong>Variance and correlation.</strong> Appendix Table A15 and the run-consistency correlations used the variance of run medians where they should have used the variance of run means. Appendix Table A3 called its correlations Spearman but did not rank the average ranks first; the lowest is now <code>0.986</code> (published: <code>0.994</code>).</li>
-<li><strong>Counts and costs.</strong> The panel holds 12,090 successful main-panel runs; the Data section said 11,310. Its request logs track <code>$111.34</code> of spend; the Data section said <code>$85.17</code> and left out six models whose logs do record costs.</li>
-<li><strong>Statements that contradicted the paper’s own data.</strong> Four Claude models accept no sampling parameters, not three. Four models have an elasticity-of-taxable-income p05 below <code>0.10</code> in Table 4, where the text said none did. The PolicyBench association and the US-lab versus Chinese-lab gaps in top rates and taxable-income elasticities are smaller now than at earlier panel sizes, but they did not shrink at every step. Lab country is heavily confounded with serving path, not perfectly as the note to Table 7 said. Claude Sonnet 4.6 did use the backwards conversion formula that the April 19 prompt stated; the appendix said it did not.</li>
+<li><strong>Counts and costs.</strong> The panel holds 12,090 successful main-panel runs; the Data section said 11,310. Its request logs, clarify probes included, record <code>$113.21</code> of spend; the Data section said <code>$85.17</code> and left out six models and April probes whose logs do record costs.</li>
+<li><strong>Statements that contradicted the paper’s own data.</strong> Four Claude models ran without a temperature setting, not three. Four models have an elasticity-of-taxable-income p05 below <code>0.10</code> in Table 4, where the text said none did. The PolicyBench association and the US-lab versus Chinese-lab gaps in top rates and taxable-income elasticities are smaller now than at earlier panel sizes, but they did not shrink at every step. Lab country is heavily confounded with serving path, not perfectly as the note to Table 7 said. Claude Sonnet 4.6 did use the backwards conversion formula that the April 19 prompt stated; the appendix said it did not.</li>
 </ul>
 <p>Three groups of retained answers still await a methodology call. Each is kept as stored. The appendix on correction details describes them, gives their effects, and lists the smaller text corrections; <code>paper/corrections/2026-09-25-changed-numbers.md</code> in the repository lists every changed table cell.</p>
 </section>
@@ -236,7 +236,7 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 </annotation></semantics></math></p>
 <p>with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">R = 15</annotation></semantics></math> in the main design. The tables report the pooled point estimate as the mean of the run-level point estimates, and the pooled 90 percent interval as <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><msubsup><mi>F</mi><mrow><mi>m</mi><mi>k</mi></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><mo stretchy="false" form="prefix">(</mo><mn>0.05</mn><mo stretchy="false" form="postfix">)</mo><mo>,</mo><msubsup><mi>F</mi><mrow><mi>m</mi><mi>k</mi></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><mo stretchy="false" form="prefix">(</mo><mn>0.95</mn><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[F_{mk}^{-1}(0.05), F_{mk}^{-1}(0.95)]</annotation></semantics></math>.</p>
 <p>The paper’s default interval object is the pooled predictive interval: it measures the predictive spread implied by the model’s repeated elicited answers, not the precision of their mean. The codebase implements REML and Bayesian hierarchical summaries as secondary estimators; the headline tables use the equal-weight pooled predictive mixture throughout.</p>
-<p>The choice of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">R = 15</annotation></semantics></math> is pragmatic. Appendix Table A1 reports a simple prefix-stability check on the canonical 13-quantity subpanel. Relative to the full 15-run pooled summary, using only the first 10 runs in a cell changes the pooled center by a median of <code>0.002</code> and the pooled 90 percent width by a median of <code>0.010</code>; using only the first 5 runs changes the pooled center by a median of <code>0.006</code> and the pooled width by a median of <code>0.028</code>. Appendix Table A14 attaches Monte Carlo standard errors to the same summaries by resampling the 15 runs within each cell: the median center standard error is <code>0.008</code> at the panel median, relative width standard errors run <code>1</code> to <code>9</code> percent, and each model’s average width rank carries a narrow 90 percent resampling interval, so the predictive-uncertainty ordering is not an artifact of run-level noise at <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">R = 15</annotation></semantics></math>. None of this proves convergence, but it bounds the sampling error the headline summaries carry.</p>
+<p>The choice of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">R = 15</annotation></semantics></math> is pragmatic. Appendix Table A1 reports a simple prefix-stability check on the canonical 13-quantity subpanel. Relative to the full 15-run pooled summary, using only the first 10 runs in a cell changes the pooled center by a median of <code>0.002</code> and the pooled 90 percent width by a median of <code>0.010</code>; using only the first 5 runs changes the pooled center by a median of <code>0.006</code> and the pooled width by a median of <code>0.028</code>. Appendix Table A14 attaches Monte Carlo standard errors to the same summaries by resampling the 15 runs within each cell: the median center standard error is <code>0.008</code> at the panel median, the median relative width standard error across a model’s cells runs <code>1</code> to <code>9</code> percent, and each model’s average width rank carries a narrow 90 percent resampling interval, so the predictive-uncertainty ordering is not an artifact of run-level noise at <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">R = 15</annotation></semantics></math>. None of this proves convergence, but it bounds the sampling error the headline summaries carry.</p>
 </section>
 <section id="models" class="level3" data-number="3.4">
 <h3 data-number="3.4" class="anchored" data-anchor-id="models"><span class="header-section-number">3.4</span> Models</h3>
@@ -285,15 +285,15 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <h3 data-number="3.5" class="anchored" data-anchor-id="generation-protocol-and-exclusions"><span class="header-section-number">3.5</span> Generation protocol and exclusions</h3>
 <p>One generation protocol covers the entire main no-tools panel.</p>
 <ul>
-<li>Models run at <code>temperature = 1.0</code> where the API accepts a sampling parameter. Claude Fable 5, Claude Opus 5, Claude Opus 4.8, and Claude Sonnet 5 reject sampling parameters, so their requests carry none and repeated-draw variation comes from default sampling.</li>
+<li>Requests set <code>temperature = 1.0</code>, except those to Claude Fable 5, Claude Opus 5, Claude Opus 4.8, and Claude Sonnet 5, which set no sampling parameters and so use the provider’s default.</li>
 <li>OpenAI models use Chat Completions with strict JSON-schema output and batched draws for cost efficiency: five completions per request, except the 40 re-elicited <code>gpt-5.5</code> runs, which ran one per request.</li>
 <li>Claude models through Opus 4.7 and all Gemini and xAI models run through LiteLLM with one request per run. Claude (through Opus 4.7) and Grok use forced function-call output; Gemini uses forced JSON-object output.</li>
 <li>The July 2026 Claude additions (Fable 5, Opus 4.8, Sonnet 5, and the late Opus 5) run through the native Anthropic API with strict JSON-schema structured outputs and one request per run. Each keeps its provider-default reasoning configuration: always-on for Fable 5, adaptive for Sonnet 5 and Opus 5, off for Opus 4.8.</li>
-<li>The seven Chinese-lab models and <code>inkling</code> run through OpenRouter via LiteLLM in forced JSON-object mode with local schema validation, one request per run. The GPT-5.6 family runs through the same OpenAI Chat Completions path as the other GPT models.</li>
+<li>The seven Chinese-lab models and <code>inkling</code> run through OpenRouter via LiteLLM in forced JSON-object mode, one request per run. The parser requires an estimate and usable quantiles but not every field of the schema, so some accepted answers lack a text field or add one. The GPT-5.6 family runs through the same OpenAI Chat Completions path as the other GPT models.</li>
 <li>The nominal completion budget is <code>1200</code> tokens per run for the April panel. Models whose reasoning tokens count against the completion budget receive more headroom (<code>4000</code> tokens for <code>gemini-3.5-flash</code> and <code>grok-4.3</code>; <code>8000</code> for the GPT-5.6 family, <code>grok-4.5</code>, <code>gemini-3.6-flash</code>, and five of the seven Chinese-lab models; <code>16000</code> for <code>glm-5.2</code>, whose 8,000-token pilot returned empty responses consistent with reasoning exhaustion; <code>24000</code> for <code>inkling</code>; <code>32000</code> for the native-path Claude models and <code>qwen3.8-max</code>); the budget is a truncation guard, not part of the elicitation content.</li>
 <li>Each run is a separate completion with no conversational carryover, no tool access, and no manual repair of malformed outputs. Runs of the OpenAI models share a request in batches, as noted above.</li>
 <li>A run counts as successful if the parser in use at collection accepted its output as an estimate; failed runs stay missing and drop out of the pooled summaries. The appendix on correction details lists the retained runs that the corrected parser would reject.</li>
-<li>Appendix Table A16 discloses the full per-model harness configuration — provider path, output mechanism, completion budget, sampling regime, reasoning configuration, and API identifier — in one place. Thirty of thirty-one identifiers are floating aliases; only <code>claude-haiku-4.5</code> pins a dated snapshot. Re-elicitation at a later date may therefore hit updated model builds, and the elicitation dates above scope every result.</li>
+<li>Appendix Table A16 discloses the full per-model harness configuration — provider path, output mechanism, completion budget, sampling regime, reasoning configuration, and API identifier — in one place. The seven Claude identifiers name fixed snapshots; the other 24 are aliases, so re-elicitation at a later date may hit updated model builds, and the elicitation dates above scope every result.</li>
 </ul>
 </section>
 </section>
@@ -333,7 +333,7 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <li><code>grok-4.5</code>: <code>$2.714</code></li>
 <li><code>grok-4.3</code>: <code>$0.751</code></li>
 </ul>
-<p>Total tracked v4 cost: request logs record <code>$111.34</code>. That is <code>$23.15</code> for the April main-panel rerun (which excludes April clarify-probe costs for the four per-quantity-fallback models, which predate the cost-aggregation fix; see <code>results/README.md</code>); <code>$37.74</code> for the July frontier additions across their main panel and clarify probes; <code>$2.71</code> for the late <code>grok-4.5</code> addition and <code>$2.99</code> for the late <code>gemini-3.6-flash</code> addition; <code>$26.16</code> for the six July models that ran through OpenRouter, of which <code>kimi-k3</code> is <code>$10.26</code>; and <code>$10.61</code> and <code>$7.97</code> for the August <code>qwen3.8-max</code> and <code>inkling</code> additions (parts are rounded). For the eight OpenRouter models these are the costs OpenRouter returned with each request; for the others they are token counts at list prices. The logs may not hold every failed attempt: the five original Chinese-lab models cost <code>$29.25</code> at the OpenRouter account level, including the failed calls their recovery replaced, against <code>$15.90</code> in their logs. Two groups have no cost in their logs: <code>claude-opus-5</code>, which ran before its pricing entry landed in the harness and whose logged tokens imply roughly <code>$11.30</code> at list prices, and the GPT-5.6 family. The cost columns in the tables use list-price estimates only, so they show an em dash, not a zero, for these models and for the OpenRouter models. Four April premium-tier models (<code>claude-sonnet-4.6</code>, <code>claude-opus-4.7</code>, <code>gemini-3.1-pro-preview</code>, <code>grok-4.20</code>) reran quantity-by-quantity to work around a provider-side SSL hang that appeared only when a single LiteLLM client pipelined many sequential structured-output calls; the per-quantity subprocess fallback preserves request-log aggregation, so cost figures for those four models are tracked end-to-end, not extrapolated. The July additions ran through the same per-quantity path with the fixed cost aggregation. Cost dispersion across the models with list-price estimates is large: the most expensive (<code>claude-fable-5</code>, whose always-on reasoning is billed as output tokens) costs roughly 310x the cheapest (<code>grok-4.1-fast</code>), and per-successful-run cost ranges by more than two orders of magnitude between the cheapest and most expensive tracked cells.</p>
+<p>Total recorded v4 cost: the request logs of the main panel and the clarify probes record <code>$113.21</code>. That is <code>$23.15</code> for the April main-panel rerun and <code>$1.87</code> for its clarify probes; <code>$37.74</code> for the July frontier additions across their main panel and clarify probes; <code>$2.71</code> for the late <code>grok-4.5</code> addition and <code>$2.99</code> for the late <code>gemini-3.6-flash</code> addition; <code>$26.16</code> for the six July models that ran through OpenRouter, of which <code>kimi-k3</code> is <code>$10.26</code>; and <code>$10.61</code> and <code>$7.97</code> for the August <code>qwen3.8-max</code> and <code>inkling</code> additions (parts are rounded). For the eight OpenRouter models these are the costs OpenRouter returned with each request; for the others they are token counts at list prices. The logs may not hold every failed attempt: the five original Chinese-lab models cost <code>$29.25</code> at the OpenRouter account level, including the failed calls their recovery replaced, against <code>$15.90</code> in their logs. Three sets of requests have no cost in their logs: <code>claude-opus-5</code>, which ran before its pricing entry landed in the harness and whose logged tokens imply roughly <code>$11.30</code> at list prices; the GPT-5.6 family; and 40 replacement requests for <code>gpt-5.5</code>, whose logged tokens imply <code>$1.39</code>. The cost columns in the tables use list-price estimates only, so they show an em dash, not a zero, for <code>claude-opus-5</code>, the GPT-5.6 family, and the OpenRouter models, and their notes say how much the <code>gpt-5.5</code> replacements would add. Four April premium-tier models (<code>claude-sonnet-4.6</code>, <code>claude-opus-4.7</code>, <code>gemini-3.1-pro-preview</code>, <code>grok-4.20</code>) reran quantity-by-quantity to work around a provider-side SSL hang that appeared only when a single LiteLLM client pipelined many sequential structured-output calls; the per-quantity subprocess fallback preserves request-log aggregation, so cost figures for those four models are tracked end-to-end, not extrapolated. The July additions ran through the same per-quantity path with the fixed cost aggregation. Cost dispersion across the models with list-price estimates is large: the most expensive (<code>claude-fable-5</code>, whose always-on reasoning is billed as output tokens) costs roughly 290x the cheapest (<code>grok-4.1-fast</code>), and per-successful-run cost ranges by more than two orders of magnitude between the cheapest and most expensive tracked cells.</p>
 </section>
 <section id="main-descriptive-results" class="level2" data-number="5">
 <h2 data-number="5" class="anchored" data-anchor-id="main-descriptive-results"><span class="header-section-number">5</span> Main Descriptive Results</h2>
@@ -343,7 +343,7 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <p>Table 1 reports the canonical labor-and-tax subpanel: Frisch, income, and Marshallian labor-supply elasticities; the extensive-margin elasticity for single mothers; the elasticity of taxable income; and the capital-gains realizations elasticity. On this subpanel, the highest-elasticity models by average within-quantity absolute-value rank are <code>Claude Sonnet 4.6</code>, <code>Grok 4.5</code>, and <code>Grok 4.20</code>. The lowest-elasticity models are <code>Gemini 3.5 Flash</code>, <code>GPT-5.5</code>, and <code>MiniMax M3</code>.</p>
 <p>That ordering is economically interpretable, but only loosely. On this labor-and-tax subset, lower absolute elasticities imply a more redistribution-permissive reading ceteris paribus, while higher absolute elasticities imply larger behavioral costs of redistribution. Under that narrow reading, <code>Gemini 3.5 Flash</code>, <code>GPT-5.5</code>, and <code>MiniMax M3</code> sit on the low-response side of the panel, while <code>Claude Sonnet 4.6</code>, <code>Grok 4.5</code>, and <code>Grok 4.20</code> sit on the high-response side. I treat that ranking only as directional. The more meaningful policy translation is the explicit top-tax exercise below.</p>
 <p><strong>Table 1. Labor-and-tax canonical overview.</strong></p>
-<p>Note: Canonical labor-and-tax subpanel only: 6 quantities x 31 models x 15 runs. Average ranks are computed within quantity using the absolute value of the pooled point estimate.</p>
+<p>Note: Canonical labor-and-tax subpanel only: 6 quantities x 31 models x 15 runs. Average ranks are computed within quantity using the absolute value of the pooled point estimate. The GPT-5.5 cost leaves out 20 replacement requests whose logs carry no cost; at list prices they would raise it from $0.0159 to $0.0224.</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 12%">
@@ -1120,7 +1120,7 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <p>The richer point is the propagated uncertainty, beyond the spread in medians. (Table 4 keys off pooled mixture medians, which differ slightly from the mean centers quoted elsewhere in the text — for example, <code>Claude Haiku 4.5</code>’s ETI median of <code>0.502</code> versus its mean center of <code>0.507</code>.) Under this threshold-normalized log-utility mapping with a microdata-calibrated Pareto tail, the implied optimal top-rate median ranges from <code>29.8%</code> for <code>Qwen 3.7 Max</code> to <code>41.2%</code> for <code>Claude Opus 5</code>, with <code>GPT-5.4</code> at <code>35.9%</code>. That is an <code>11.4</code> percentage-point cross-model spread in medians. But the within-model uncertainty bands are much wider: top-rate 90 percent intervals are roughly <code>40</code> to <code>65</code> percentage points wide across models, partly because several models place non-trivial elicited mass on top-earner ETIs above <code>1</code>, well beyond the empirical literature. The exercise cuts both ways: elicited ETI differences map into meaningfully different central policy conclusions, and any single model’s implied optimal-tax recommendation remains very noisy under the paper’s own uncertainty object.</p>
 <p>Appendix Table A13 reports the same median mapping under alternative values of the Pareto tail parameter <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math> and the CRRA curvature <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>γ</mi><annotation encoding="application/x-tex">\gamma</annotation></semantics></math>. Moving <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math> from the baseline <code>1.621</code> to <code>1.3</code> shifts every model’s implied top rate up by <code>7.8</code> to <code>8.6</code> percentage points, and moving <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math> to <code>1.7</code> shifts every model down by <code>1.6</code> to <code>1.9</code> percentage points — the cross-model ordering is invariant under these shifts. Replacing log utility with CRRA at <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>γ</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\gamma = 2</annotation></semantics></math> (holding <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math> at the baseline) lowers the threshold-normalized welfare weight from <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>g</mi><mo accent="true">‾</mo></mover><mo>=</mo><mn>0.618</mn></mrow><annotation encoding="application/x-tex">\bar g = 0.618</annotation></semantics></math> to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>g</mi><mo accent="true">‾</mo></mover><mo>=</mo><mn>0.448</mn></mrow><annotation encoding="application/x-tex">\bar g = 0.448</annotation></semantics></math> and raises every model’s top rate by <code>8.2</code> to <code>9.1</code> percentage points, again without re-ordering the models.</p>
 <p><strong>Table 4. Optimal top-tax exercise from ETI distributions.</strong></p>
-<p>Note: Toy public-finance mapping from each model’s pooled ETI distribution to an optimal top marginal tax rate under the Saez top-bracket formula tau* = (1 - g_bar) / (1 - g_bar + a e), with a Pareto parameter a = 1.621 estimated from the weighted top 1% tax-unit AGI tail in PolicyEngine’s certified microdata (threshold $725,533, tail mean $1,894,129). The welfare weight g_bar = a / (a + gamma) = 0.618 is the average marginal utility of top-bracket earners under CRRA (gamma = 1) utility and a Pareto(a) income tail, normalized to the marginal utility of the earner at the top-bracket threshold. It is a threshold-normalized weight, not the population-normalized utilitarian weight, which would drive g_bar toward zero; the Revenue-max column reports that g_bar -&gt; 0 (Diamond-Saez revenue-maximizing) benchmark tau* = 1 / (1 + a e) at the ETI median. ETI is truncated below at zero for this policy mapping.</p>
+<p>Note: Toy public-finance mapping from each model’s pooled ETI distribution to an optimal top marginal tax rate under the Saez top-bracket formula tau* = (1 - g_bar) / (1 - g_bar + a e), with a Pareto parameter a = 1.621 estimated from the weighted top 1% tax-unit AGI tail in PolicyEngine’s certified microdata (threshold $725,533, tail mean $1,894,129). The welfare weight g_bar = a / (a + gamma) = 0.618 is the average marginal utility of top-bracket earners under CRRA (gamma = 1) utility and a Pareto(a) income tail, normalized to the marginal utility of the earner at the top-bracket threshold. It is a threshold-normalized weight, not the population-normalized utilitarian weight, which would drive g_bar toward zero; the Revenue-max column reports that g_bar -&gt; 0 (Diamond-Saez revenue-maximizing) benchmark tau* = 1 / (1 + a e) at the ETI median. For this mapping the lower support of each run’s ETI distribution is moved to zero, so probability below the p05 is spread between zero and the p05; the distribution is not truncated.</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 20%">
@@ -1362,7 +1362,7 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <section id="convention-clarifications-in-the-main-prompt" class="level3" data-number="5.4">
 <h3 data-number="5.4" class="anchored" data-anchor-id="convention-clarifications-in-the-main-prompt"><span class="header-section-number">5.4</span> Convention clarifications in the main prompt</h3>
 <p>Two quantities with well-documented convention ambiguity have direction-first sign clarifiers embedded in the v4 main prompt: the prime-age income elasticity (whether extra non-labor income raises or reduces hours is a sign question) and the capital-gains realizations elasticity (whether epsilon is taken w.r.t. the tax rate tau or the net-of-tax rate (1 - tau) flips the sign). In the revised wording that 24 of the 31 models received, the clarifier names no conventional direction — it says “<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\varepsilon &gt; 0</annotation></semantics></math> if and only if X raises Y; <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\varepsilon &lt; 0</annotation></semantics></math> if and only if X reduces Y” for each quantity, which fixes the sign-of-reported-number <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>↔</mo><annotation encoding="application/x-tex">\leftrightarrow</annotation></semantics></math> behavioral-direction mapping without asserting which direction is empirically right — and lists the <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\varepsilon &gt; 0</annotation></semantics></math> clause first in all cases, which is itself a minor ordering-anchoring choice; a full treatment would randomize clause order across runs. The seven April models elicited before the April 21 revision (see the wording disclosure in the Design section) saw the same two directions as plain conditionals with the conventional direction listed first — an ordering cue aligned with the literature’s typical sign rather than uniformly with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\varepsilon &gt; 0</annotation></semantics></math>. Under v4, the canonical income elasticity center is negative for 31 of 31 models and inside the review band for 26 of 31. The five out-of-band centers are negative but sit above the band’s upper anchor of <code>-0.05</code>. The Armington and IES clarifications continue to produce meaningful cross-prompt deltas (Appendix Tables A7, A8). The capital-gains convention audit (Appendix Table A9) elicits both parameterizations of the same economic object to test whether each model answers consistently across conventions.</p>
-<p>A second prompt-sensitivity check on the macro-and-trade side confirms the same methodological point: a 31-model follow-up on the Armington elasticity with an explicit top-level-import-versus-domestic clarification shifts pooled centers downward for most models (Appendix Table A7). Some cross-model disagreement reflects object-definition differences the base prompt underspecifies, not substantive belief disagreement.</p>
+<p>A second prompt-sensitivity check on the macro-and-trade side confirms the same methodological point: a 30-model follow-up on the Armington elasticity with an explicit top-level-import-versus-domestic clarification shifts pooled centers downward for most models (Appendix Table A7). Some cross-model disagreement reflects object-definition differences the base prompt underspecifies, not substantive belief disagreement.</p>
 </section>
 <section id="what-correlates-with-a-models-answers" class="level3" data-number="5.5">
 <h3 data-number="5.5" class="anchored" data-anchor-id="what-correlates-with-a-models-answers"><span class="header-section-number">5.5</span> What correlates with a model’s answers?</h3>
@@ -1893,7 +1893,7 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <p>The protocol identifies prompt-conditioned response distributions under a fixed elicitation design — it adjudicates no model as correct and recovers no latent stable priors. That object is narrower than “belief” in a deep psychological sense, and it is exactly the object users meet when they interact with these systems through prompts.</p>
 <p>That matters for three reasons.</p>
 <p>First, the domain-specific ordering means no model carries one general “elasticity ideology.” A model can look relatively high-response on labor-and-tax quantities and relatively low-response on macro-and-trade quantities, or vice versa.</p>
-<p>Second, pooled predictive uncertainty is itself informative. Some models behave as if the relevant literature is tight and settled; others behave as if the same quantities are wide-open or as if their own answers are unstable across repeated runs. Users interacting with these models will experience that difference directly. One caveat applies to the four Claude models that accept no sampling parameters (Fable 5, Opus 5, Opus 4.8, Sonnet 5), which ran under provider-default sampling instead of the panel’s <code>temperature = 1.0</code>. Appendix Table A15 shows that run-to-run variation matters little: the between-run component contributes a median of <code>0</code> to <code>2</code> percent of pooled predictive variance for every model, so the models’ own stated quantiles dominate the widths. These four models were not run at <code>temperature = 1.0</code>, so I cannot test whether the sampling regime also shifts the quantiles they state.</p>
+<p>Second, pooled predictive uncertainty is itself informative. Some models behave as if the relevant literature is tight and settled; others behave as if the same quantities are wide-open or as if their own answers are unstable across repeated runs. Users interacting with these models will experience that difference directly. One caveat applies to the four Claude models whose requests set no sampling parameters (Fable 5, Opus 5, Opus 4.8, Sonnet 5), which ran under provider-default sampling while the rest of the panel set <code>temperature = 1.0</code>. Appendix Table A15 shows that run-to-run variation matters little: the between-run component contributes a median of <code>0</code> to <code>2</code> percent of pooled predictive variance for every model, so the models’ own stated quantiles dominate the widths. I ran no comparison of the two settings, so I cannot test whether the sampling regime also shifts the quantiles these four models state.</p>
 <p>Third, prompt sensitivity is part of the estimand, not a nuisance to hide. The income-elasticity sign clarification shows that a fixed protocol can still identify a mixture of economic judgment and convention handling — which calls for describing the object precisely and investing in quantity-specific prompt design.</p>
 <p>This also clarifies the relationship between the present paper and the LLM uncertainty literature discussed above. Papers such as <span class="citation" data-cites="can-llms-express-uncertainty-2023"><em>Can <span>LLMs</span> Express Their Uncertainty? An Empirical Evaluation of Confidence Elicitation in <span>LLMs</span></em> (<a href="#ref-can-llms-express-uncertainty-2023" role="doc-biblioref">2023</a>)</span>, <span class="citation" data-cites="generating-with-confidence-2023"><em>Generating with Confidence</em> (<a href="#ref-generating-with-confidence-2023" role="doc-biblioref">2023</a>)</span>, and <span class="citation" data-cites="llms-overconfident-2025"><em><span>LLMs</span> Are Overconfident</em> (<a href="#ref-llms-overconfident-2025" role="doc-biblioref">2025</a>)</span> mostly evaluate whether uncertainty reports line up with eventual correctness. By contrast, this paper asks how models respond when the target is a contested economic parameter and the disagreement itself is economically interesting. In that sense, the project is closer to synthetic expert elicitation than to benchmark evaluation.</p>
 </section>
@@ -1941,9 +1941,9 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <td>5</td>
 <td>403</td>
 <td>0.006</td>
-<td>0.043</td>
+<td>0.047</td>
 <td>0.028</td>
-<td>0.249</td>
+<td>0.269</td>
 </tr>
 <tr class="even">
 <td>10</td>
@@ -1951,7 +1951,7 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <td>0.002</td>
 <td>0.023</td>
 <td>0.01</td>
-<td>0.13</td>
+<td>0.134</td>
 </tr>
 <tr class="odd">
 <td>15</td>
@@ -1989,16 +1989,16 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <tbody>
 <tr class="odd">
 <td>Claude Fable 5</td>
-<td>6.88</td>
-<td>7.81</td>
+<td>6.92</td>
+<td>7.77</td>
 <td>7.23</td>
-<td>0.92</td>
+<td>0.85</td>
 </tr>
 <tr class="even">
 <td>Gemini 3.6 Flash</td>
 <td>7.62</td>
 <td>10.46</td>
-<td>9.27</td>
+<td>9.23</td>
 <td>2.85</td>
 </tr>
 <tr class="odd">
@@ -2017,38 +2017,38 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 </tr>
 <tr class="odd">
 <td>Claude Sonnet 5</td>
-<td>9.92</td>
+<td>10</td>
 <td>12.46</td>
 <td>11.62</td>
-<td>2.54</td>
+<td>2.46</td>
 </tr>
 <tr class="even">
 <td>Gemini 3.5 Flash</td>
 <td>11.08</td>
-<td>13.27</td>
+<td>13.23</td>
 <td>14</td>
 <td>2.92</td>
 </tr>
 <tr class="odd">
 <td>Claude Opus 4.8</td>
 <td>11.19</td>
-<td>14.73</td>
+<td>14.69</td>
 <td>13.92</td>
-<td>3.54</td>
+<td>3.5</td>
 </tr>
 <tr class="even">
 <td>Gemini 3.1 Pro</td>
-<td>11.19</td>
+<td>11.23</td>
 <td>10</td>
 <td>10.31</td>
-<td>1.19</td>
+<td>1.23</td>
 </tr>
 <tr class="odd">
 <td>Inkling</td>
 <td>12.08</td>
-<td>9.23</td>
+<td>9.31</td>
 <td>9.85</td>
-<td>2.85</td>
+<td>2.77</td>
 </tr>
 <tr class="even">
 <td>Gemini 3 Flash</td>
@@ -2066,10 +2066,10 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 </tr>
 <tr class="even">
 <td>Claude Sonnet 4.6</td>
-<td>13.85</td>
+<td>13.81</td>
 <td>18.38</td>
 <td>17.54</td>
-<td>4.54</td>
+<td>4.58</td>
 </tr>
 <tr class="odd">
 <td>GPT-5.6 Terra</td>
@@ -2081,9 +2081,9 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <tr class="even">
 <td>Gemini 3.1 Flash-Lite</td>
 <td>14.23</td>
-<td>14.42</td>
+<td>14.38</td>
 <td>14</td>
-<td>0.42</td>
+<td>0.38</td>
 </tr>
 <tr class="odd">
 <td>GPT-5.5</td>
@@ -2109,9 +2109,9 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <tr class="even">
 <td>GPT-5.4 nano</td>
 <td>18.77</td>
-<td>16.23</td>
+<td>16.15</td>
 <td>18.23</td>
-<td>2.54</td>
+<td>2.62</td>
 </tr>
 <tr class="odd">
 <td>Kimi K3</td>
@@ -2123,37 +2123,37 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <tr class="even">
 <td>Grok 4.3</td>
 <td>18.85</td>
-<td>18.35</td>
+<td>18.38</td>
 <td>18</td>
 <td>0.85</td>
 </tr>
 <tr class="odd">
+<td>Grok 4.5</td>
+<td>19</td>
+<td>19.69</td>
+<td>18.31</td>
+<td>1.38</td>
+</tr>
+<tr class="even">
 <td>MiniMax M3</td>
 <td>19</td>
 <td>14.15</td>
 <td>17.69</td>
 <td>4.85</td>
 </tr>
-<tr class="even">
-<td>Grok 4.5</td>
-<td>19.08</td>
-<td>19.69</td>
-<td>18.27</td>
-<td>1.42</td>
-</tr>
 <tr class="odd">
 <td>Grok 4.1 Fast</td>
-<td>19.19</td>
+<td>19.23</td>
 <td>18.08</td>
-<td>17.73</td>
-<td>1.46</td>
+<td>17.69</td>
+<td>1.54</td>
 </tr>
 <tr class="even">
 <td>Qwen 3.8 Max</td>
 <td>19.46</td>
-<td>18.35</td>
+<td>18.38</td>
 <td>18.62</td>
-<td>1.12</td>
+<td>1.08</td>
 </tr>
 <tr class="odd">
 <td>DeepSeek V4 Pro</td>
@@ -2165,16 +2165,16 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <tr class="even">
 <td>Qwen 3.7 Max</td>
 <td>20.54</td>
-<td>18.58</td>
-<td>19.12</td>
-<td>1.96</td>
+<td>18.62</td>
+<td>19.15</td>
+<td>1.92</td>
 </tr>
 <tr class="odd">
 <td>GLM-5.2</td>
 <td>20.85</td>
-<td>17.27</td>
-<td>18.81</td>
-<td>3.58</td>
+<td>17.31</td>
+<td>18.85</td>
+<td>3.54</td>
 </tr>
 <tr class="even">
 <td>Kimi K2.6</td>
@@ -2185,17 +2185,17 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 </tr>
 <tr class="odd">
 <td>GPT-5.4 mini</td>
-<td>23.12</td>
+<td>23.08</td>
 <td>21.54</td>
-<td>21.58</td>
-<td>1.58</td>
+<td>21.54</td>
+<td>1.54</td>
 </tr>
 <tr class="even">
 <td>Grok 4.20</td>
-<td>24.04</td>
+<td>24</td>
 <td>23.23</td>
 <td>22.38</td>
-<td>1.65</td>
+<td>1.62</td>
 </tr>
 <tr class="odd">
 <td>GPT-5.6 Luna</td>
@@ -2842,9 +2842,9 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 </section>
 <section id="armington-clarification-follow-up" class="level3" data-number="8.7">
 <h3 data-number="8.7" class="anchored" data-anchor-id="armington-clarification-follow-up"><span class="header-section-number">8.7</span> Armington clarification follow-up</h3>
-<p>Appendix Table A7 reports a second prompt-sensitivity probe. For the Armington elasticity, the follow-up prompt made explicit that the target was the top-level import-versus-domestic substitution elasticity, not source-country substitution or a sector-level import-demand elasticity. Across all 31 model reruns, that clarification shifts pooled centers downward or leaves them essentially unchanged; the only increases are small (<code>+0.013</code> for <code>Claude Fable 5</code>, <code>+0.033</code> for <code>Qwen 3.7 Max</code>, <code>+0.167</code> for <code>MiniMax M3</code>). The largest decreases appear for <code>Gemini 3.1 Flash-Lite</code> (<code>-0.767</code>), <code>Claude Sonnet 5</code> (<code>-0.647</code>), and <code>Claude Sonnet 4.6</code> and <code>GPT-5.4</code> (<code>-0.433</code> each). Three clarified intervals (<code>Gemini 3 Flash</code>, <code>Gemini 3.1 Pro</code>, <code>Inkling</code>) reach exactly <code>0</code> at their lower end. Those cells hold runs without full quantiles, so their intervals use a normal approximation clipped at the registry support floor; the <code>0</code> is not an elicited quantile. I interpret the deltas as further evidence that even apparently standard macro parameters can hide meaningful object-definition ambiguity.</p>
+<p>Appendix Table A7 reports a second prompt-sensitivity probe. For the Armington elasticity, the follow-up prompt made explicit that the target was the top-level import-versus-domestic substitution elasticity, not source-country substitution or a sector-level import-demand elasticity. The table covers 30 models; <code>Claude Opus 4.7</code>’s follow-up repeated the base prompt by mistake, so it does not test the clarification. Across all 30 model reruns, that clarification lowers 25 pooled centers and leaves two unchanged; the only increases are small (<code>+0.013</code> for <code>Claude Fable 5</code>, <code>+0.033</code> for <code>Qwen 3.7 Max</code>, <code>+0.167</code> for <code>MiniMax M3</code>). The largest decreases appear for <code>Gemini 3.1 Flash-Lite</code> (<code>-0.767</code>), <code>Claude Sonnet 5</code> (<code>-0.647</code>), and <code>Claude Sonnet 4.6</code> and <code>GPT-5.4</code> (<code>-0.433</code> each). Three clarified intervals (<code>Gemini 3 Flash</code>, <code>Gemini 3.1 Pro</code>, <code>Inkling</code>) reach exactly <code>0</code> at their lower end. Those cells hold runs without full quantiles, so their intervals use a normal approximation clipped at the registry support floor; the <code>0</code> is not an elicited quantile. I interpret the deltas as further evidence that even apparently standard macro parameters can hide meaningful object-definition ambiguity.</p>
 <p><strong>Appendix Table A7. Armington clarification follow-up.</strong></p>
-<p>Note: Change in the Armington elasticity after clarifying that the target is the top-level import-versus-domestic elasticity, not source-country or sector-level substitution.</p>
+<p>Note: Change in the Armington elasticity after clarifying that the target is the top-level import-versus-domestic elasticity, not source-country or sector-level substitution. Claude Opus 4.7 is left out: its follow-up runs repeated the base prompt, so they do not test the clarification.</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 16%">
@@ -2882,14 +2882,6 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <td>[0.4396, 2.787]</td>
 </tr>
 <tr class="odd">
-<td>Claude Opus 4.7</td>
-<td>1.533</td>
-<td>1.5</td>
-<td>-0.033</td>
-<td>[0.6788, 4.574]</td>
-<td>[0.6687, 3.983]</td>
-</tr>
-<tr class="even">
 <td>Claude Opus 4.8</td>
 <td>2.4</td>
 <td>2.033</td>
@@ -2897,7 +2889,7 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <td>[0.9516, 6.965]</td>
 <td>[0.9494, 5.661]</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Claude Opus 5</td>
 <td>2.4</td>
 <td>2.36</td>
@@ -2905,7 +2897,7 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <td>[0.895, 6.477]</td>
 <td>[0.9501, 6.012]</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Claude Sonnet 4.6</td>
 <td>2.267</td>
 <td>1.833</td>
@@ -2913,7 +2905,7 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <td>[0.8333, 6.615]</td>
 <td>[0.7826, 4.295]</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Claude Sonnet 5</td>
 <td>3.18</td>
 <td>2.533</td>
@@ -2921,7 +2913,7 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <td>[1.161, 7.883]</td>
 <td>[1.002, 5.995]</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>DeepSeek V4 Pro</td>
 <td>1.853</td>
 <td>1.513</td>
@@ -2929,7 +2921,7 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <td>[0.5548, 5.321]</td>
 <td>[0.3605, 4.728]</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>GLM-5.2</td>
 <td>2.073</td>
 <td>1.727</td>
@@ -2937,7 +2929,7 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <td>[0.6104, 6.707]</td>
 <td>[0.5482, 4.848]</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>GPT-5.4</td>
 <td>2.5</td>
 <td>2.067</td>
@@ -2945,7 +2937,7 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <td>[1.08, 5.997]</td>
 <td>[0.9368, 5]</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>GPT-5.4 mini</td>
 <td>2.3</td>
 <td>2.1</td>
@@ -2953,7 +2945,7 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <td>[0.8105, 8.107]</td>
 <td>[0.8221, 6.607]</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>GPT-5.4 nano</td>
 <td>2.233</td>
 <td>1.993</td>
@@ -2961,7 +2953,7 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <td>[0.836, 5.921]</td>
 <td>[0.8427, 4.391]</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>GPT-5.5</td>
 <td>2.153</td>
 <td>1.94</td>
@@ -2969,7 +2961,7 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <td>[0.7121, 6.78]</td>
 <td>[0.6748, 6.087]</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>GPT-5.6 Luna</td>
 <td>2.467</td>
 <td>2.1</td>
@@ -2977,7 +2969,7 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <td>[0.5303, 9.158]</td>
 <td>[0.5389, 7.603]</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>GPT-5.6 Sol</td>
 <td>2.067</td>
 <td>1.7</td>
@@ -2985,7 +2977,7 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <td>[0.6556, 6.546]</td>
 <td>[0.6247, 4.906]</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>GPT-5.6 Terra</td>
 <td>2</td>
 <td>1.9</td>
@@ -2993,7 +2985,7 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <td>[0.8897, 5]</td>
 <td>[0.8308, 4.965]</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Gemini 3 Flash</td>
 <td>1.633</td>
 <td>1.573</td>
@@ -3001,7 +2993,7 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <td>[0.6512, 5.783]</td>
 <td>[0, 5.923]</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Gemini 3.1 Flash-Lite</td>
 <td>2.367</td>
 <td>1.6</td>
@@ -3009,7 +3001,7 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <td>[0.6797, 7.27]</td>
 <td>[0.5283, 4.856]</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Gemini 3.1 Pro</td>
 <td>1.653</td>
 <td>1.444</td>
@@ -3017,7 +3009,7 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <td>[0.5471, 4.933]</td>
 <td>[0, 5.625]</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Gemini 3.5 Flash</td>
 <td>1.753</td>
 <td>1.453</td>
@@ -3025,7 +3017,7 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <td>[0.6111, 5.062]</td>
 <td>[0.5137, 3.815]</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Gemini 3.6 Flash</td>
 <td>1.96</td>
 <td>1.54</td>
@@ -3033,7 +3025,7 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <td>[0.7596, 5.385]</td>
 <td>[0.6147, 3.944]</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Grok 4.1 Fast</td>
 <td>1.5</td>
 <td>1.5</td>
@@ -3041,7 +3033,7 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <td>[0.6512, 3]</td>
 <td>[0.7059, 3]</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Grok 4.20</td>
 <td>2</td>
 <td>1.967</td>
@@ -3049,7 +3041,7 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <td>[0.5034, 7.71]</td>
 <td>[0.5084, 7.252]</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Grok 4.3</td>
 <td>2.94</td>
 <td>2.7</td>
@@ -3057,7 +3049,7 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <td>[0.8114, 9.02]</td>
 <td>[0.7451, 8.039]</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Grok 4.5</td>
 <td>2.467</td>
 <td>2.433</td>
@@ -3065,7 +3057,7 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <td>[0.7283, 7.604]</td>
 <td>[0.9137, 6.944]</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Inkling</td>
 <td>1.713</td>
 <td>1.48</td>
@@ -3073,7 +3065,7 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <td>[0.7158, 5.05]</td>
 <td>[0, 5.709]</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Kimi K2.6</td>
 <td>1.833</td>
 <td>1.587</td>
@@ -3081,7 +3073,7 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <td>[0.5653, 5.968]</td>
 <td>[0.5596, 4.487]</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Kimi K3</td>
 <td>2.5</td>
 <td>2.5</td>
@@ -3089,7 +3081,7 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <td>[0.5821, 7.645]</td>
 <td>[0.6115, 7.075]</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>MiniMax M3</td>
 <td>1.987</td>
 <td>2.153</td>
@@ -3097,7 +3089,7 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <td>[0.8013, 5.08]</td>
 <td>[0.8077, 5.725]</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Qwen 3.7 Max</td>
 <td>1.433</td>
 <td>1.467</td>
@@ -3105,7 +3097,7 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <td>[0.496, 4.412]</td>
 <td>[0.5137, 3.905]</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Qwen 3.8 Max</td>
 <td>0.947</td>
 <td>0.933</td>
@@ -3395,10 +3387,10 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <section id="capital-gains-convention-audit" class="level3" data-number="8.9">
 <h3 data-number="8.9" class="anchored" data-anchor-id="capital-gains-convention-audit"><span class="header-section-number">8.9</span> Capital-gains convention audit</h3>
 <p>Appendix Table A9 elicits both parameterizations of the capital-gains realizations elasticity under the v4 main prompt: the headline panel’s w.r.t.-tax-rate convention and a sibling quantity defined w.r.t. the net-of-tax rate. The identity <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ε</mi><mi>τ</mi></msub><mo>=</mo><mi>−</mi><mfrac><mi>τ</mi><mrow><mn>1</mn><mo>−</mo><mi>τ</mi></mrow></mfrac><mspace width="0.167em"></mspace><msub><mi>ε</mi><mrow><mn>1</mn><mo>−</mo><mi>τ</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\varepsilon_\tau = -\frac{\tau}{1-\tau}\, \varepsilon_{1-\tau}</annotation></semantics></math> inverts to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mi>−</mi><mi>ρ</mi><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>ρ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\tau = -\rho / (1 - \rho)</annotation></semantics></math> where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>=</mo><msub><mi>ε</mi><mi>τ</mi></msub><mi>/</mi><msub><mi>ε</mi><mrow><mn>1</mn><mo>−</mo><mi>τ</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\rho = \varepsilon_\tau / \varepsilon_{1-\tau}</annotation></semantics></math>. I bootstrap the implied-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math> distribution — drawing <code>1,000</code> independent pairs <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>ε</mi><mrow><mi>τ</mi><mo>,</mo><mi>i</mi></mrow></msub><mo>,</mo><msub><mi>ε</mi><mrow><mn>1</mn><mo>−</mo><mi>τ</mi><mo>,</mo><mi>j</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(\varepsilon_{\tau,i}, \varepsilon_{1-\tau,j})</annotation></semantics></math> from each model’s 15 tax-rate runs and 15 net-of-tax-rate runs and inverting per pair — instead of plugging the two pooled centers into the inversion once. The table reports the median and 90 percent interval of that distribution. The bootstrap median need not equal the <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math> implied by the two pooled medians, because the median of ratios formed pair by pair is generally not the ratio of the two medians; across all 225 pairs the two differ for 14 of the 30 sign-consistent models. The bootstrap quantiles also make the residual uncertainty visible.<a href="#fn2" class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a></p>
-<p>The table uses two band anchors. The <code>[0.15, 0.37]</code> window covers the U.S. top-bracket long-term-capital-gains envelope (federal LTCG top of <code>0.20</code>, plus a <code>0.038</code> NIIT, plus the highest state LTCG layer); the <code>(0.37, 0.55]</code> window covers an ordinary-income-rate anchor (federal ordinary-income top plus high state). The table flags an implied median <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math> inside the first window as “LTCG-rate consistent,” inside the second as “ordinary-income-rate consistent,” outside both windows but still in <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0, 1)</annotation></semantics></math> as “plausible sign, outside bands,” and non-positive or greater than one as “out of band”. The “shared-tau coherence” column then flags the joint sign pattern of the two pooled medians: cells outside the canonical sign-consistent pattern (tax <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\leq 0</annotation></semantics></math>, net <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\geq 0</annotation></semantics></math>) indicate that the model’s two answers are not jointly consistent with any single <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math> — either because the model holds two independent literature anchors, or because the model answered one convention with the opposite sign. Thirty of thirty-one models are sign-consistent; the exception (<code>GPT-5.4 nano</code>) returns two negative medians, so the identity’s premise fails and no implied <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math> is defined for it. For every sign-consistent model, each tax-rate run is negative and each net-of-tax-rate run positive, so every bootstrap draw falls in <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0, 1)</annotation></semantics></math> and the table assigns each model a band. The substantive finding concerns the remaining thirty: twenty cluster in the ordinary-income-rate window and ten in the LTCG window, so feeding the models’ own responsiveness estimates into the inversion typically recovers an implied <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math> closer to the top marginal ordinary-income rate than to the top LTCG rate. This is the most direct internal-consistency check the design supports, since the sibling probes the exact same economic object from the other side.</p>
+<p>The table uses two band anchors. The <code>[0.15, 0.37]</code> window covers the U.S. top-bracket long-term-capital-gains envelope (federal LTCG top of <code>0.20</code>, plus a <code>0.038</code> NIIT, plus a top state rate of up to <code>0.133</code>, together about <code>0.37</code>); the <code>(0.37, 0.55]</code> window covers an ordinary-income-rate anchor (federal ordinary-income top plus high state). The table flags an implied median <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math> inside the first window as “LTCG-rate consistent,” inside the second as “ordinary-income-rate consistent,” outside both windows but still in <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0, 1)</annotation></semantics></math> as “plausible sign, outside bands,” and non-positive or greater than one as “out of band”. The “shared-tau coherence” column then flags the joint sign pattern of the two pooled medians: two medians of the same sign fit no single <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math> in <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0, 1)</annotation></semantics></math>, while reversed signs (tax <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">&gt; 0</annotation></semantics></math>, net <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">&lt; 0</annotation></semantics></math>) would fit one but would say that realizations rise with the tax rate. Thirty of thirty-one models are sign-consistent; the exception (<code>GPT-5.4 nano</code>) returns two negative medians, so the identity’s premise fails and no implied <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math> is defined for it. For every sign-consistent model, each tax-rate run is negative and each net-of-tax-rate run positive, so every bootstrap draw falls in <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0, 1)</annotation></semantics></math> and the table assigns each model a band. The substantive finding concerns the remaining thirty: twenty cluster in the ordinary-income-rate window and ten in the LTCG window, so feeding the models’ own responsiveness estimates into the inversion typically recovers an implied <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math> closer to the top marginal ordinary-income rate than to the top LTCG rate. This is the most direct internal-consistency check the design supports, since the sibling probes the exact same economic object from the other side.</p>
 <p>One wording caveat scopes the audit. The seven original-wording April models (see the Design disclosure) answered both conventions under the pre-revision clarifier text: conventional-direction-first conditionals rather than the symmetric if-and-only-if form, and — specific to the sibling — a definition line whose conversion identity the original wording stated backwards, corrected in the April 21 revision. The banded outcome does not visibly hinge on the split: the ordinary-income-window majority holds within the revised-wording group alone (15 of its 24 banded models, alongside 5 of the 6 banded original-wording models), and the panel’s one sign-inconsistent cell (<code>GPT-5.4 nano</code>) is not explained by the ordering cue, since the original sibling wording listed the conventional positive direction first. But the seven models’ audit rows were elicited under measurably different clarifier text, and readers comparing individual rows across the wording groups should carry that caveat. The within-model ablation in Appendix Table A19 puts numbers on it: re-eliciting the four premium-tier April models under the revised wording leaves <code>Claude Opus 4.7</code> and <code>Grok 4.20</code> in place but moves <code>Claude Sonnet 4.6</code> from below the LTCG window into it (implied-tau median <code>0.123</code> to <code>0.167</code>) and <code>Gemini 3.1 Pro</code> from the ordinary-income window into the LTCG window (<code>0.545</code> to <code>0.259</code>), so individual band assignments for the seven original-wording rows should be read as wording-sensitive. Both movers moved toward the LTCG window; even in the extreme case where every banded ordinary-income original-wording row did the same, the twenty-to-ten ordinary-income majority would narrow to a fifteen-to-fifteen split — exact parity rather than a reversal.</p>
 <p><strong>Appendix Table A9. Capital-gains convention audit.</strong></p>
-<p>Note: Both capital-gains-realizations conventions elicited independently under prompt v4. Under the identity epsilon_taxrate = -(tau / (1 - tau)) * epsilon_netoftax, any model whose two answers are jointly consistent with a single tau prior implies one specific tau. The implied-tau column reports the median and 90 percent interval of 1000 bootstrap draws that independently sample one tax-rate run and one net-of-tax-rate run from the 15 runs of each; this can differ from the tau that the two pooled medians imply, because the median of ratios formed pair by pair is generally not the ratio of the two medians. The band flag is computed against the bootstrap median. ‘LTCG-rate consistent’ marks an implied median tau in [0.15, 0.37] (U.S. top-bracket long-term-capital-gains envelope, federal LTCG plus NIIT plus high state); ‘ordinary-income-rate consistent’ marks (0.37, 0.55] (federal ordinary-income top plus high state); ‘plausible sign, outside bands’ marks (0, 1) outside both windows; and ‘out of band’ marks a non-positive or &gt; 1 median tau. The shared-tau coherence column flags the joint sign pattern of the two pooled medians: a model with (tax &lt; 0, net &gt; 0) is sign-consistent with the identity, whereas (both positive, both negative, or reversed) indicates that the two answers are not jointly consistent with a single tau prior — either because the model holds two independent literature anchors, or because one convention was answered with the opposite sign.</p>
+<p>Note: Both capital-gains-realizations conventions elicited independently under prompt v4. Under the identity epsilon_taxrate = -(tau / (1 - tau)) * epsilon_netoftax, any model whose two answers are jointly consistent with a single tau prior implies one specific tau. The implied-tau column reports the median and 90 percent interval of 1000 bootstrap draws that independently sample one tax-rate run and one net-of-tax-rate run from the 15 runs of each; this can differ from the tau that the two pooled medians imply, because the median of ratios formed pair by pair is generally not the ratio of the two medians. The band flag is computed against the bootstrap median. ‘LTCG-rate consistent’ marks an implied median tau in [0.15, 0.37] (U.S. top-bracket long-term-capital-gains envelope, federal LTCG plus NIIT plus high state); ‘ordinary-income-rate consistent’ marks (0.37, 0.55] (federal ordinary-income top plus high state); ‘plausible sign, outside bands’ marks (0, 1) outside both windows; and ‘out of band’ marks a non-positive or &gt; 1 median tau. The shared-tau coherence column flags the joint sign pattern of the two pooled medians: (tax &lt; 0, net &gt; 0) is the conventional pattern, and any such pair implies some tau in (0, 1). Two medians of the same sign fit no tau in (0, 1). Reversed signs (tax &gt; 0, net &lt; 0) would fit one, but would say that realizations rise with the tax rate.</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 12%">
@@ -3741,7 +3733,7 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <h2 data-number="9" class="anchored" data-anchor-id="appendix-simulation-facing-coefficients"><span class="header-section-number">9</span> Appendix: Simulation-Facing Coefficients</h2>
 <p>The simulation-facing substitution-response coefficients are substantively useful, but they are implementation-facing response parameters, not textbook elasticity objects, so I keep them out of the headline rankings and report them here.</p>
 <p><strong>Appendix Table A10. Simulation-facing model overview.</strong></p>
-<p>Note: Simulation-facing subpanel only: 12 PolicyEngine-style substitution-response coefficients used in a U.S. tax-benefit microsimulation. These rows are reported separately from the canonical elasticity panel because they are implementation-facing response parameters rather than standard elasticity objects.</p>
+<p>Note: Simulation-facing subpanel only: 12 PolicyEngine-style substitution-response coefficients used in a U.S. tax-benefit microsimulation. These rows are reported separately from the canonical elasticity panel because they are implementation-facing response parameters rather than standard elasticity objects. The GPT-5.5 cost leaves out 5 replacement requests whose logs carry no cost; at list prices they would raise it from $0.0137 to $0.0144.</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 12%">
@@ -4614,7 +4606,7 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 </section>
 <section id="resampling-standard-errors-and-rank-stability" class="level3" data-number="9.3">
 <h3 data-number="9.3" class="anchored" data-anchor-id="resampling-standard-errors-and-rank-stability"><span class="header-section-number">9.3</span> Resampling standard errors and rank stability</h3>
-<p>Appendix Table A14 resamples the 15 runs within each canonical cell (200 bootstrap resamples, fixed seed) to attach Monte Carlo standard errors to the pooled center and pooled 90 percent width, and to test whether the predictive-uncertainty ordering survives run-level resampling. Median center standard errors are small in absolute terms for every model, relative width standard errors run <code>1</code> to <code>9</code> percent, and each model’s average width rank carries a narrow 90 percent resampling interval. The width ordering reported in the main text is therefore signal, not <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">R = 15</annotation></semantics></math> noise. This diagnostic covers the canonical-panel width ordering; the subpanel top-three and bottom-three callouts in Tables 1-2 average over fewer quantities and carry correspondingly wider resampling bands, so read them as coarse groupings, not exact placements.</p>
+<p>Appendix Table A14 resamples the 15 runs within each canonical cell (200 bootstrap resamples, fixed seed) to attach Monte Carlo standard errors to the pooled center and pooled 90 percent width, and to test whether the predictive-uncertainty ordering survives run-level resampling. Median center standard errors are small in absolute terms for every model, the median relative width standard error across a model’s cells runs <code>1</code> to <code>9</code> percent, and each model’s average width rank carries a narrow 90 percent resampling interval. The width ordering reported in the main text is therefore signal, not <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">R = 15</annotation></semantics></math> noise. This diagnostic covers the canonical-panel width ordering; the subpanel top-three and bottom-three callouts in Tables 1-2 average over fewer quantities and are not covered by it, so read them as coarse groupings, not exact placements.</p>
 <p><strong>Appendix Table A14. Monte Carlo resampling of pooled summaries.</strong></p>
 <p>Note: Monte Carlo uncertainty in the pooled summaries from resampling the 15 runs within each canonical cell (200 bootstrap resamples, fixed seed). Center MC SE is the standard error of the pooled center; relative width MC SE is the standard error of the pooled 90% width divided by its mean. The final columns show the distribution of each model’s average width rank across resamples; narrow intervals indicate the predictive-uncertainty ordering is stable to run-level resampling at R = 15.</p>
 <table class="caption-top table">
@@ -4639,8 +4631,8 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <td>Claude Fable 5</td>
 <td>0.003</td>
 <td>3%</td>
-<td>7.53</td>
-<td>[6.77, 8.16]</td>
+<td>7.54</td>
+<td>[6.77, 8.23]</td>
 </tr>
 <tr class="even">
 <td>Gemini 3.6 Flash</td>
@@ -4660,7 +4652,7 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <td>Claude Opus 4.7</td>
 <td>0</td>
 <td>2%</td>
-<td>10.25</td>
+<td>10.26</td>
 <td>[9.31, 11.08]</td>
 </tr>
 <tr class="odd">
@@ -4681,15 +4673,15 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <td>Gemini 3.5 Flash</td>
 <td>0.004</td>
 <td>2%</td>
-<td>11.25</td>
-<td>[10.54, 11.85]</td>
+<td>11.17</td>
+<td>[10.46, 11.77]</td>
 </tr>
 <tr class="even">
 <td>Claude Opus 4.8</td>
 <td>0</td>
 <td>1%</td>
-<td>11.57</td>
-<td>[10.92, 12.23]</td>
+<td>11.61</td>
+<td>[10.92, 12.27]</td>
 </tr>
 <tr class="odd">
 <td>Inkling</td>
@@ -4730,8 +4722,8 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <td>Claude Sonnet 4.6</td>
 <td>0</td>
 <td>1%</td>
-<td>14.36</td>
-<td>[13.53, 15.38]</td>
+<td>14.31</td>
+<td>[13.46, 15.31]</td>
 </tr>
 <tr class="odd">
 <td>GPT-5.4</td>
@@ -4744,8 +4736,8 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <td>GPT-5.5</td>
 <td>0.005</td>
 <td>2%</td>
-<td>15.59</td>
-<td>[15.07, 16.23]</td>
+<td>15.68</td>
+<td>[15.15, 16.31]</td>
 </tr>
 <tr class="odd">
 <td>GPT-5.6 Sol</td>
@@ -4843,7 +4835,7 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <td>0.011</td>
 <td>3%</td>
 <td>24.27</td>
-<td>[23.46, 25.00]</td>
+<td>[23.46, 24.92]</td>
 </tr>
 <tr class="odd">
 <td>GPT-5.6 Luna</td>
@@ -4857,9 +4849,9 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 </section>
 <section id="within-run-versus-between-run-variance" class="level3" data-number="9.4">
 <h3 data-number="9.4" class="anchored" data-anchor-id="within-run-versus-between-run-variance"><span class="header-section-number">9.4</span> Within-run versus between-run variance</h3>
-<p>Appendix Table A15 splits pooled predictive variance into its two components: the within-run term (the model’s own stated p05-p95 quantiles) and the between-run term (variation of run means across repeated draws). The between-run share is a median of <code>0</code> to <code>2</code> percent for every model, so what the models state dominates both the pooled widths and the predictive-uncertainty ranking built on them; sampling noise contributes little. The maximum single-cell shares are larger — <code>33%</code> for <code>minimax-m3</code>, <code>27%</code> for <code>gpt-5.4-nano</code>, and <code>16%</code> for <code>qwen-3.7-max</code>, each in that model’s TFP-persistence cell — so the median, not the maximum, characterizes the typical cell. This also limits the concern that the four Claude models that accept no sampling parameters rank under a different draw regime: run-to-run variation is typically a small share of the total for every model in the panel. (The between-run term uses the population variance over the 15 run means, a mild downward bias that is immaterial given these shares; the headline interval is the nonparametric mixture, not a Gaussian built from the summed variance.)</p>
+<p>Appendix Table A15 splits pooled predictive variance into its two components: the within-run term (the model’s own stated p05-p95 quantiles) and the between-run term (variation of run means across repeated draws). The between-run share is a median of <code>0</code> to <code>2</code> percent for every model, so what the models state dominates both the pooled widths and the predictive-uncertainty ranking built on them; sampling noise contributes little. The maximum single-cell shares are larger — <code>33%</code> for <code>minimax-m3</code>, <code>27%</code> for <code>gpt-5.4-nano</code>, and <code>16%</code> for <code>qwen-3.7-max</code>, each in that model’s TFP-persistence cell — so the median, not the maximum, characterizes the typical cell. This also limits the concern that the four Claude models whose requests set no sampling parameters rank under a different draw regime: run-to-run variation is typically a small share of the total for every model in the panel. (The between-run term uses the population variance over the 15 run means, a mild downward bias that is immaterial given these shares; the headline interval is the nonparametric mixture, not a Gaussian built from the summed variance.)</p>
 <p><strong>Appendix Table A15. Variance decomposition of pooled predictive spread.</strong></p>
-<p>Note: Split of the pooled predictive variance over the canonical 13-quantity subpanel into the within-run component (the model’s own stated p05-p95 quantiles) and the between-run component (variation of run means across the 15 repeated draws). Four Claude models accept no sampling parameters and ran under provider-default sampling; the table does not separate that difference.</p>
+<p>Note: Split of the pooled predictive variance over the canonical 13-quantity subpanel into the within-run component (the model’s own stated p05-p95 quantiles) and the between-run component (variation of run means across the 15 repeated draws). Four Claude models’ requests set no sampling parameters and used the provider default; the table does not separate that difference.</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 16%">
@@ -5135,7 +5127,7 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <h3 data-number="9.5" class="anchored" data-anchor-id="harness-disclosure"><span class="header-section-number">9.5</span> Harness disclosure</h3>
 <p>Appendix Table A16 reports the full generation-harness configuration per model. The repeated-run design is identical across models, and the prompt text is byte-identical across models on 23 of the 26 quantities (the three sign-clarified quantities carry the two v4 clarifier wordings disclosed in the Design section); the structured-output mechanism, completion budget, sampling regime, and reasoning configuration follow each provider’s API surface and are therefore confounded with model identity. Completion budgets are truncation guards, not elicitation content — reasoning tokens count against them on models that reason, so I raised budgets where required to avoid truncation. One further asymmetry: the OpenAI path wraps the elicitation prompt with a one-line system message (“Follow the user’s instructions exactly and return only the final answer.”), while the Anthropic and LiteLLM paths send the prompt as a bare user message; the instruction is format-only and the OpenAI request builder attaches it unconditionally (the committed request logs record usage metadata, not message payloads, so the string is checkable in <code>llm_econ_beliefs/providers.py</code>).</p>
 <p><strong>Appendix Table A16. Per-model generation-harness configuration.</strong></p>
-<p>Note: Per-model generation-harness configuration. The repeated-run design is the same for every model. So is the prompt text on 23 of the 26 quantities; the three sign-clarified quantities use two clarifier wordings, one for seven April models and one for the other 24. The structured-output mechanism, completion budget, sampling regime, and reasoning configuration follow each provider’s API surface and are therefore confounded with model identity. Completion budgets are truncation guards: reasoning tokens count against them on models that reason, so budgets were raised where required to avoid truncation. Identifiers marked alias float with provider updates; dated snapshots are pinned.</p>
+<p>Note: Per-model generation-harness configuration. The repeated-run design is the same for every model. So is the prompt text on 23 of the 26 quantities; the three sign-clarified quantities use two clarifier wordings, one for seven April models and one for the other 24. The structured-output mechanism, completion budget, sampling regime, and reasoning configuration follow each provider’s API surface and are therefore confounded with model identity. Completion budgets are truncation guards: reasoning tokens count against them on models that reason, so budgets were raised where required to avoid truncation. Anthropic keeps each Claude identifier listed here on one fixed snapshot; providers may update the models behind the identifiers marked alias. The output schema is a request to the model, not a guarantee: the parser requires an estimate and usable quantiles, not every schema field.</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 12%">
@@ -5165,7 +5157,7 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <td>OpenAI Chat Completions</td>
 <td>strict JSON schema</td>
 <td>1200 (8000 for the 40 re-elicited runs)</td>
-<td>temperature 1.0, batched n &lt;= 8</td>
+<td>temperature 1.0, 5 answers per request</td>
 <td>provider default effort</td>
 <td>gpt-5.5</td>
 <td>alias</td>
@@ -5175,7 +5167,7 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <td>OpenAI Chat Completions</td>
 <td>strict JSON schema</td>
 <td>8000</td>
-<td>temperature 1.0, batched n &lt;= 8</td>
+<td>temperature 1.0, 5 answers per request</td>
 <td>provider default effort</td>
 <td>gpt-5.6-sol</td>
 <td>alias</td>
@@ -5185,7 +5177,7 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <td>OpenAI Chat Completions</td>
 <td>strict JSON schema</td>
 <td>8000</td>
-<td>temperature 1.0, batched n &lt;= 8</td>
+<td>temperature 1.0, 5 answers per request</td>
 <td>provider default effort</td>
 <td>gpt-5.6-luna</td>
 <td>alias</td>
@@ -5195,7 +5187,7 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <td>OpenAI Chat Completions</td>
 <td>strict JSON schema</td>
 <td>8000</td>
-<td>temperature 1.0, batched n &lt;= 8</td>
+<td>temperature 1.0, 5 answers per request</td>
 <td>provider default effort</td>
 <td>gpt-5.6-terra</td>
 <td>alias</td>
@@ -5205,7 +5197,7 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <td>OpenAI Chat Completions</td>
 <td>strict JSON schema</td>
 <td>1200</td>
-<td>temperature 1.0, batched n &lt;= 8</td>
+<td>temperature 1.0, 5 answers per request</td>
 <td>provider default effort</td>
 <td>gpt-5.4</td>
 <td>alias</td>
@@ -5215,7 +5207,7 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <td>OpenAI Chat Completions</td>
 <td>strict JSON schema</td>
 <td>1200</td>
-<td>temperature 1.0, batched n &lt;= 8</td>
+<td>temperature 1.0, 5 answers per request</td>
 <td>provider default effort</td>
 <td>gpt-5.4-mini</td>
 <td>alias</td>
@@ -5225,7 +5217,7 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <td>OpenAI Chat Completions</td>
 <td>strict JSON schema</td>
 <td>1200</td>
-<td>temperature 1.0, batched n &lt;= 8</td>
+<td>temperature 1.0, 5 answers per request</td>
 <td>provider default effort</td>
 <td>gpt-5.4-nano</td>
 <td>alias</td>
@@ -5235,40 +5227,40 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <td>native Anthropic API</td>
 <td>strict JSON schema</td>
 <td>32000</td>
-<td>none accepted (provider default)</td>
+<td>not set (provider default)</td>
 <td>always-on reasoning</td>
 <td>claude-fable-5</td>
-<td>alias</td>
+<td>pinned (dateless)</td>
 </tr>
 <tr class="odd">
 <td>Claude Opus 4.8</td>
 <td>native Anthropic API</td>
 <td>strict JSON schema</td>
 <td>32000</td>
-<td>none accepted (provider default)</td>
+<td>not set (provider default)</td>
 <td>off (provider default)</td>
 <td>claude-opus-4-8</td>
-<td>alias</td>
+<td>pinned (dateless)</td>
 </tr>
 <tr class="even">
 <td>Claude Sonnet 5</td>
 <td>native Anthropic API</td>
 <td>strict JSON schema</td>
 <td>32000</td>
-<td>none accepted (provider default)</td>
+<td>not set (provider default)</td>
 <td>adaptive (provider default)</td>
 <td>claude-sonnet-5</td>
-<td>alias</td>
+<td>pinned (dateless)</td>
 </tr>
 <tr class="odd">
 <td>Claude Opus 5</td>
 <td>native Anthropic API</td>
 <td>strict JSON schema</td>
 <td>32000</td>
-<td>none accepted (provider default)</td>
+<td>not set (provider default)</td>
 <td>adaptive, on by default (provider default)</td>
 <td>claude-opus-5</td>
-<td>alias</td>
+<td>pinned (dateless)</td>
 </tr>
 <tr class="even">
 <td>Claude Opus 4.7</td>
@@ -5278,7 +5270,7 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <td>temperature 1.0</td>
 <td>off (provider default)</td>
 <td>claude-opus-4-7</td>
-<td>alias</td>
+<td>pinned (dateless)</td>
 </tr>
 <tr class="odd">
 <td>Claude Sonnet 4.6</td>
@@ -5288,7 +5280,7 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <td>temperature 1.0</td>
 <td>off (provider default)</td>
 <td>claude-sonnet-4-6</td>
-<td>alias</td>
+<td>pinned (dateless)</td>
 </tr>
 <tr class="even">
 <td>Claude Haiku 4.5</td>
@@ -5383,7 +5375,7 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <tr class="odd">
 <td>DeepSeek V4 Pro</td>
 <td>LiteLLM via OpenRouter</td>
-<td>forced JSON object (schema validated locally)</td>
+<td>forced JSON object</td>
 <td>8000</td>
 <td>temperature 1.0</td>
 <td>provider default</td>
@@ -5393,7 +5385,7 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <tr class="even">
 <td>Qwen 3.7 Max</td>
 <td>LiteLLM via OpenRouter</td>
-<td>forced JSON object (schema validated locally)</td>
+<td>forced JSON object</td>
 <td>8000</td>
 <td>temperature 1.0</td>
 <td>provider default</td>
@@ -5403,7 +5395,7 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <tr class="odd">
 <td>Kimi K2.6</td>
 <td>LiteLLM via OpenRouter</td>
-<td>forced JSON object (schema validated locally)</td>
+<td>forced JSON object</td>
 <td>8000</td>
 <td>temperature 1.0</td>
 <td>provider default</td>
@@ -5413,7 +5405,7 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <tr class="even">
 <td>Kimi K3</td>
 <td>LiteLLM via OpenRouter</td>
-<td>forced JSON object (schema validated locally)</td>
+<td>forced JSON object</td>
 <td>8000</td>
 <td>temperature 1.0</td>
 <td>provider default</td>
@@ -5423,7 +5415,7 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <tr class="odd">
 <td>GLM-5.2</td>
 <td>LiteLLM via OpenRouter</td>
-<td>forced JSON object (schema validated locally)</td>
+<td>forced JSON object</td>
 <td>16000</td>
 <td>temperature 1.0</td>
 <td>provider default</td>
@@ -5433,7 +5425,7 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <tr class="even">
 <td>MiniMax M3</td>
 <td>LiteLLM via OpenRouter</td>
-<td>forced JSON object (schema validated locally)</td>
+<td>forced JSON object</td>
 <td>8000</td>
 <td>temperature 1.0</td>
 <td>provider default</td>
@@ -5453,7 +5445,7 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <tr class="even">
 <td>Qwen 3.8 Max</td>
 <td>LiteLLM via OpenRouter</td>
-<td>forced JSON object (schema validated locally)</td>
+<td>forced JSON object</td>
 <td>32000</td>
 <td>temperature 1.0</td>
 <td>provider default</td>
@@ -5463,7 +5455,7 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 <tr class="odd">
 <td>Inkling</td>
 <td>LiteLLM via OpenRouter</td>
-<td>forced JSON object (schema validated locally)</td>
+<td>forced JSON object</td>
 <td>24000</td>
 <td>temperature 1.0</td>
 <td>provider default</td>
@@ -5964,13 +5956,14 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 </section>
 <section id="appendix-correction-details" class="level2" data-number="10">
 <h2 data-number="10" class="anchored" data-anchor-id="appendix-correction-details"><span class="header-section-number">10</span> Appendix: Correction Details</h2>
-<p>This appendix documents the correction note at the front of the paper. It covers two defects in the parser fallback, the between-run variance term, the rankings, a stale sample count, an incomplete cost total, and smaller text corrections, and it flags three open items. <code>paper/corrections/2026-09-25-changed-numbers.md</code> lists every changed table cell (2,843 cells across 120 CSV files, plus line diffs for 22 Markdown tables).</p>
+<p>This appendix documents the correction note at the front of the paper. It covers two defects in the parser fallback, the between-run variance term, the rankings, other table errors, a stale sample count, an incomplete cost total, and smaller text corrections, and it flags three open items. <code>paper/corrections/2026-09-25-changed-numbers.md</code> lists every changed table cell (2,875 cells across 121 CSV files, plus line diffs for 23 Markdown tables).</p>
 <p><strong>Parser fallback.</strong> When a response did not parse as JSON, the published parser fell back to reading numbers out of the text, with two defects. It treated a minus sign as separator filler and kept only the digits, and it took the point estimate from the first number after words such as “around” or “roughly” in the prose, ahead of the stated median. Reparsing every answer in the results directories that was accepted at collection with the corrected parser changes the numbers in 45 main-panel runs (37 for <code>Gemini 3.5 Flash</code>, 4 for <code>Inkling</code>, and 1 each for <code>GLM-5.2</code>, <code>Kimi K2.6</code>, <code>Kimi K3</code>, and <code>MiniMax M3</code>): 20 had lost a minus sign, 11 of which change the sign of their point estimate (7 of the 20 also took their point estimate from prose), and 25 more carried a point estimate read from prose. Panel-wide quantile repairs, in which each of a run’s quantiles is raised, where lower, to the largest value before it, fall from 27 to 7, and 23 main-panel centers move, 5 of them through a lost sign. The Gemini 3.5 Flash bimodality finding is withdrawn: all 30 of its runs on the two sign-sensitive quantities are negative, with corrected centers of <code>-0.55</code> for capital gains realizations and <code>-0.030</code> for the income elasticity (published: <code>+0.010</code> and <code>+0.011</code>). Two other capital-gains centers move through a lost sign, <code>Inkling</code> from <code>-0.367</code> to <code>-0.480</code> and <code>Kimi K2.6</code> from <code>-0.390</code> to <code>-0.453</code>, as does <code>Gemini 3.5 Flash</code>’s Marshallian wage elasticity, from <code>0.073</code> to <code>0.053</code>. The prose defect moves <code>Kimi K3</code>’s net-of-tax-rate capital-gains center from <code>0.850</code> to <code>0.717</code> and 17 other centers, the largest by <code>0.053</code>. It also changed two <code>Gemini 3.5 Flash</code> Armington clarify-probe runs, moving that model’s clarified center in Appendix Table A7 from <code>1.387</code> to <code>1.453</code>. Another 35 main-panel runs and 6 clarify-probe runs change only in recovered text (interpretations, citations and reasoning summaries), which no table uses. Downstream, capital-gains centers lie inside the review band for 31 of 31 models (Table 3), Gemini 3.5 Flash’s implied-tau row in Appendix Table A9 joins the ordinary-income-rate window, and the US-lab versus Chinese-lab width and center contrasts in Table 7 move from raw <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.029</mn></mrow><annotation encoding="application/x-tex">p = 0.029</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.027</mn><annotation encoding="application/x-tex">0.027</annotation></semantics></math> to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.055</mn><annotation encoding="application/x-tex">0.055</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.079</mn><annotation encoding="application/x-tex">0.079</annotation></semantics></math>.</p>
 <p><strong>Between-run variance.</strong> The between-run term of the Appendix Table A15 decomposition, and the post-hoc run-consistency correlates built on it, used the variance of run medians in place of the variance of run means. Both now use run means. The largest single-cell shares in Table A15 move from <code>37%</code>, <code>29%</code>, and <code>25%</code> to <code>33%</code>, <code>27%</code>, and <code>16%</code>, and the correlation between the within-one-dollar rate and the worst-case share moves from <code>-0.39</code> (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.041</mn></mrow><annotation encoding="application/x-tex">p = 0.041</annotation></semantics></math>) to <code>-0.42</code> (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.024</mn></mrow><annotation encoding="application/x-tex">p = 0.024</annotation></semantics></math>). The reported center, the mean of run medians, is unchanged, and the headline pooled intervals do not depend on this term. A cell in which a run lacks full quantiles falls back to a normal approximation built from the total SD, so a few clarify-probe intervals in Appendix Tables A7 and A8 move slightly, as does one interval in Appendix Table A18.</p>
-<p><strong>Rankings.</strong> Three defects in the table code affected ranks. Equal quantities could fail to tie when their stored averages differed in the last bit of floating-point precision; the code ranked interval widths after rounding their endpoints to four significant digits; and Appendix Table A3 correlated average ranks directly, a Pearson correlation, under a Spearman label. The first two move some average ranks in Tables 1 and 2 and Appendix Tables A2, A4 and A10, by at most <code>0.17</code>, and leave the most elastic model in each subpanel unchanged. The third lowers the smallest correlation in Table A3 to <code>0.986</code>. The change of runner-up in the labor-and-tax subpanel, from <code>Grok 4.20</code> to <code>Grok 4.5</code>, and the macro-and-trade tie come from the parser corrections instead.</p>
+<p><strong>Rankings.</strong> Four defects in the table code affected ranks. Equal quantities could fail to tie when their stored averages differed in the last bit of floating-point precision; the code ranked interval widths after rounding their endpoints to four significant digits; Appendix Table A14 ordered equal widths by model name instead of averaging their ranks; and Appendix Table A3 correlated average ranks directly, a Pearson correlation, under a Spearman label. The first three move some average ranks in Tables 1 and 2 and Appendix Tables A2, A4, A10, and A14, by at most <code>0.17</code>, and leave the most elastic model in each subpanel unchanged. The fourth lowers the smallest correlation in Table A3 to <code>0.986</code>. The change of runner-up in the labor-and-tax subpanel, from <code>Grok 4.20</code> to <code>Grok 4.5</code>, and the macro-and-trade tie come from the parser corrections instead.</p>
+<p><strong>Other tables.</strong> Appendix Table A1 took its 90th percentiles from the 362nd of 403 ordered cells instead of the 363rd; with the parser corrections included, no published value there moves by more than <code>0.002</code>. Appendix Table A7 no longer lists <code>Claude Opus 4.7</code>: its 15 follow-up runs repeated the base prompt, so its change from <code>1.533</code> to <code>1.500</code> did not measure the clarification. Appendix Table A16 no longer calls the Claude identifiers aliases, since Anthropic keeps each on a fixed snapshot. The notes to Table 1 and Appendix Table A10 now say how much of the GPT-5.5 cost is missing.</p>
 <p><strong>Sample count.</strong> The Data section stated 11,310 successful main-panel runs, the count for the 29-model panel (29 × 26 × 15). The 31-model panel holds 12,090 (31 × 26 × 15), as the abstract already stated.</p>
-<p><strong>Costs.</strong> The Data section said that <code>kimi-k3</code> and the five original Chinese-lab models had no per-request costs in their logs. All 2,779 of their logged requests carry the cost OpenRouter charged, <code>$26.16</code> in total. Adding it raises the tracked spend from <code>$85.17</code> to <code>$111.34</code>.</p>
-<p><strong>Smaller text corrections.</strong> The paper no longer describes a legacy income-elasticity row, which the current data do not contain. It now says that support bounds give way to a stated quantile beyond them, that the top-rate mapping moves the lower support to zero instead of truncating, that OpenAI runs share requests in batches of five, and that eight models, not seven, ran through OpenRouter. It drops two claims the logs do not support: that Jensen’s inequality explains the gap between the bootstrap and plug-in implied tau, and that the native-path Claude models were among the heaviest reasoners.</p>
+<p><strong>Costs.</strong> The Data section said that <code>kimi-k3</code> and the five original Chinese-lab models had no per-request costs in their logs. All 2,779 of their logged requests carry the cost OpenRouter charged, <code>$26.16</code> in total. It also left out <code>$1.87</code> for April’s clarify probes. Adding both raises the recorded spend from <code>$85.17</code> to <code>$113.21</code>. The most expensive model costs roughly 290 times the cheapest, not 310.</p>
+<p><strong>Smaller text corrections.</strong> The paper no longer describes a legacy income-elasticity row, which the current data do not contain. It now says that support bounds give way to a stated quantile beyond them, that the top-rate mapping moves the lower support to zero instead of truncating, that OpenAI runs share requests in batches of five, and that eight models, not seven, ran through OpenRouter. It says that four Claude models’ requests set no sampling parameters, where it had said that the models accept none; that the parser does not require every field of the output schema; and that any two capital-gains medians with the conventional signs imply some shared tax rate, where it had said that they could be jointly incoherent. It drops two claims the logs do not support: that Jensen’s inequality explains the gap between the bootstrap and plug-in implied tau, and that the native-path Claude models were among the heaviest reasoners.</p>
 <p><strong>Open items.</strong> Three groups of retained answers await a methodology call; each is kept as stored at collection.</p>
 <ul>
 <li><em>Rows the corrected parser rejects.</em> Nine rows in the results directories that were accepted at collection do not reparse; they are listed in <code>tests/fixtures/stale_cached_rows.json</code>. One is a main-panel run, <code>Gemini 3.5 Flash</code> on the intertemporal elasticity of substitution (run 2), which wrote its numbers with spaces inside them (“0 .1”, “0 .5”, “1 .0”) and is stored with quantiles <code>[0, 0, 1, 1, 2]</code>. Dropping it would move that cell’s center from <code>0.987</code> to <code>0.986</code>; the other 12,089 main-panel runs reparse to their stored values. The other eight are clarify-probe rows (<code>Gemini 3 Flash</code>, <code>Gemini 3.1 Pro</code>, <code>Inkling</code>) that lack full quantiles. Two of them state no point estimate at all, so their stored point estimate is a number read from the prose at collection: <code>Inkling</code>’s Armington run 13 and <code>Gemini 3.1 Pro</code>’s IES run 15. A third, <code>Gemini 3.1 Pro</code>’s Armington run 12, is cut off at <code>"point_estimate": 1.</code> and stored as <code>1.0</code>. Dropping those three rows would move <code>Inkling</code>’s clarified center in Appendix Table A7 from <code>1.480</code> to <code>1.529</code>, <code>Gemini 3.1 Pro</code>’s from <code>1.444</code> to <code>1.500</code>, and <code>Gemini 3.1 Pro</code>’s clarified IES center in Appendix Table A8, which rests on four parsed runs, from <code>0.625</code> to <code>0.500</code>. Because all eight clarify-probe rows lack full quantiles, the five clarify cells that hold them (the Armington cells of <code>Gemini 3 Flash</code>, <code>Gemini 3.1 Pro</code>, and <code>Inkling</code>, and the IES cells of <code>Gemini 3 Flash</code> and <code>Gemini 3.1 Pro</code>) use the normal approximation described above, so their intervals widen and their lower ends in Appendix Tables A7 and A8 sit at the support floor of <code>0</code>; no other clarify cell’s does.</li>
@@ -5980,7 +5973,7 @@ F_{mk}(x) = \frac{1}{R} \sum_{r=1}^{R} G_{mkr}(x),
 </section>
 <section id="statements" class="level2" data-number="11">
 <h2 data-number="11" class="anchored" data-anchor-id="statements"><span class="header-section-number">11</span> Statements</h2>
-<p><strong>Data accessibility.</strong> All elicitation code, raw run-level responses, request logs (for every probe but <code>claude-opus-4.7</code>’s Armington clarification, whose log was not kept), generated tables, and the scripts that rebuild every table in this paper are public at <a href="https://github.com/PolicyEngine/llm-econ-beliefs" class="uri">https://github.com/PolicyEngine/llm-econ-beliefs</a>. The cached-results reproduction path rebuilds the paper tables without provider API access (Table 4 and Appendix Tables A12 and A13 also need a PolicyEngine-US installation); re-elicitation commands for every panel model and the tracked costs are in the repository README. A versioned archive with a DOI will be deposited on acceptance.</p>
+<p><strong>Data accessibility.</strong> All elicitation code, raw run-level responses, request logs (except those of <code>claude-opus-4.7</code>’s Armington follow-up and the superseded April 19 elicitations, which were not kept), generated tables, and the scripts that rebuild every table in this paper are public at <a href="https://github.com/PolicyEngine/llm-econ-beliefs" class="uri">https://github.com/PolicyEngine/llm-econ-beliefs</a>. The cached-results reproduction path rebuilds the paper tables without provider API access (Table 4 and Appendix Tables A12 and A13 also need a PolicyEngine-US installation); re-elicitation commands for every panel model and the tracked costs are in the repository README. A versioned archive with a DOI will be deposited on acceptance.</p>
 <p><strong>Author contributions.</strong> M.G. designed the study, collected the data, performed the analysis, and wrote the paper.</p>
 <p><strong>Competing interests.</strong> The author is a co-founder of PolicyEngine, whose tax-benefit microsimulation parameters are among the simulation-facing quantities studied in this paper.</p>
 <p><strong>Funding.</strong> This research received no specific grant from any funding agency.</p>
@@ -6034,7 +6027,7 @@ Saez, Emmanuel, Joel Slemrod, and Seth H. Giertz. 2012. <span>“The Elasticity 
 
 <ol>
 <li id="fn1"><p>The weighted top-1-percent AGI threshold is <code>$725,533</code> in the current build (with a tail mean of <code>$1,894,129</code>). This is the top-1-percent tax-unit cutoff in the microdata, not the statutory top-bracket edge, which is <code>$640,600</code> for single filers and <code>$768,700</code> for married-filing-jointly under TCJA-extended / OBBBA parameters in 2026. Robustness to threshold choice maps onto robustness to the Pareto parameter <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>; see Appendix Table A13. The exercise binds to no particular statutory bracket — the ETI-based top-rate formula is a common public-finance object that compares across models regardless of where the “top” is drawn. When the microdata calibration is unavailable, the build falls back to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>1.5</mn></mrow><annotation encoding="application/x-tex">a = 1.5</annotation></semantics></math> and prints a warning; every number in this section comes from the microdata build committed with the paper.<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn2"><p>A shared-tau coherence violation does not strictly demand a convention swap. A model could legitimately hold two defensible but internally independent magnitudes drawn from different literatures — for example, a net-of-tax elasticity anchored in a medium-run realizations study and a tax-rate elasticity anchored in a short-run timing study — in which case the bootstrap would still reveal joint incoherence even though neither individual answer is wrong. The audit therefore identifies joint incoherence under a single shared <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math> without labeling the underlying cause.<a href="#fnref2" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn2"><p>The coherence column checks signs only. A model could take its two magnitudes from different literatures — for example, a net-of-tax elasticity anchored in a medium-run realizations study and a tax-rate elasticity anchored in a short-run timing study — and any two magnitudes with the conventional signs still imply some <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math> in <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0, 1)</annotation></semantics></math>. A sign-consistent row therefore does not show that the model had one <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math> in mind; whether the implied <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math> is a plausible rate is the only check on magnitudes.<a href="#fnref2" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
 </ol>
 </section></div></main>
 <!-- /main column -->

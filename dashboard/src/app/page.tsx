@@ -118,7 +118,7 @@ export default function Home() {
             When you ask a frontier language model for the elasticity of
             taxable income, it answers with a number and an uncertainty band.
             This project elicits those answers systematically —{" "}
-            {data.stats.modelCount} models, 26 quantities, 15 independent runs
+            {data.stats.modelCount} models, 26 quantities, 15 runs
             each — and maps where the models agree, where they diverge, and
             what their answers imply for policy.
           </>

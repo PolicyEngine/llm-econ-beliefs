@@ -79,6 +79,7 @@ export interface RunDetail {
   upperBound: number | null;
   confidenceLevel: number | null;
   quantiles: Record<string, number>;
+  quantilesRepaired: boolean;
   interpretation: string | null;
   citations: string[];
   reasoningSummary: string | null;

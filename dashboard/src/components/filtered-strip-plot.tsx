@@ -15,7 +15,7 @@ type Scope = "all" | "frontier";
 
 const SCOPES: Array<{ key: Scope; label: string }> = [
   { key: "all", label: "All models" },
-  { key: "frontier", label: "Frontier (latest per lab)" },
+  { key: "frontier", label: "Frontier (one per lab)" },
 ];
 
 function matchesScope(meta: StripModelMeta, scope: Scope): boolean {

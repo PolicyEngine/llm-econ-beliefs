@@ -53,7 +53,7 @@ Each model run is one elicited posterior over a named quantity. The current defa
 - `citations`
 - `reasoning_summary`
 
-The current default prompt version is `v2`. Older runs in the repo used earlier prompt variants and remain useful for comparison, but they should not be pooled with `v2` runs without an explicit robustness check.
+The committed panel uses prompt version `v4`, which is also the default of `create_belief_prompt`. The command-line runner still defaults to `v2`; pass `--prompt-version v4` to match the panel. Runs under different prompt versions should not be pooled without an explicit robustness check.
 
 Repeated runs are then pooled using the law of total variance:
 
@@ -132,8 +132,8 @@ For OpenAI Chat Completions, `--samples-per-request` maps to the API's `n` param
 
 The `anthropic` provider serves Claude Fable 5, Claude Opus 5, Claude Opus
 4.8, and Claude Sonnet 5 through the official Anthropic SDK with structured
-outputs (`output_config.format`). These models reject sampling parameters, so
-requests carry no temperature; each model keeps its default thinking behavior
+outputs (`output_config.format`). Requests to these models set no sampling
+parameters; each model keeps its default thinking behavior
 (always-on for Fable 5, adaptive for Opus 5 and Sonnet 5, off for Opus 4.8), and
 `--max-workers` parallelizes repeated draws. Older Claude models
 (Opus 4.7 and earlier) continue to run through the LiteLLM path used for the
@@ -142,9 +142,8 @@ April 2026 panel.
 ```bash
 python3 -m llm_econ_beliefs.compare \
   --quantity labor_supply.frisch_elasticity.prime_age \
-  --result-dir results/gpt-5.4-frisch-batch5-v1 \
-  --result-dir results/gpt-5.4-mini-frisch-batch5-v4 \
-  --result-dir results/gpt-5.4-nano-frisch-batch5-v1 \
+  --result-dir results/gpt-5.4-mini-frisch-batch5 \
+  --result-dir results/claude-fable-5-frisch-batch5 \
   --output results/frisch-model-comparison.csv
 ```
 
@@ -155,7 +154,7 @@ When provider metadata is available, the experiment runner also writes request-l
 
 and appends aggregated usage columns to `summary.csv`, including prompt tokens, completion tokens, total tokens, and average total tokens per successful run.
 
-For supported OpenAI models, the runner also estimates USD cost from logged token usage and writes request-level and summary-level cost columns. The current local pricing table is sourced from [OpenAI API Pricing](https://openai.com/api/pricing/) as of April 5, 2026.
+For supported OpenAI models, the runner also estimates USD cost from logged token usage and writes request-level and summary-level cost columns. The current local pricing table is sourced from [OpenAI API Pricing](https://openai.com/api/pricing/) as of July 7, 2026 (`llm_econ_beliefs/pricing.py`).
 
 ```python
 from llm_econ_beliefs import (
@@ -216,10 +215,12 @@ values.
 
 ### (b) Re-elicit from scratch
 
-Run the April v4 panel from scratch. This calls out to every provider
-and takes roughly 1–2 hours of wall time. The full committed panel is
+Run the April v4 panel from scratch. This calls out to every April
+provider and takes roughly 1–2 hours of wall time. It writes into the
+committed result directories, so work in a copy of the repository. The full committed panel is
 31 models × 26 quantities × 15 runs (12,090 main-panel runs) elicited
-in six waves: the 11-model April wave via this driver (~$23), the
+in six waves: the 11-model April wave via this driver (~$25 including clarify
+probes), the
 6-model July frontier wave (~$38 including clarify probes), the
 5-model Chinese-lab wave through OpenRouter (~$29 at the account
 level, including recovered failures; ~$16 of it in the request logs),
@@ -239,8 +240,16 @@ authoritative completeness check, and
 grid under a single-instance lock.
 
 ```bash
-python3 scripts/run_v4_full_panel.py
+for model in gpt-5.4 gpt-5.4-mini gpt-5.4-nano claude-haiku-4.5 \
+  claude-sonnet-4.6 claude-opus-4.7 gemini-3.1-pro-preview \
+  gemini-3-flash-preview gemini-3.1-flash-lite-preview \
+  grok-4.1-fast grok-4.20; do
+  python3 scripts/run_v4_full_panel.py --only-model "$model"
+done
 ```
+
+Without `--only-model` the driver runs 17 models: these 11 and the six
+July frontier additions. The other 14 panel models run through path (c).
 
 Four premium models (`claude-sonnet-4.6`, `claude-opus-4.7`,
 `gemini-3.1-pro-preview`, and `grok-4.20`) may need the per-quantity
@@ -255,13 +264,13 @@ python3 scripts/run_v4_per_quantity.py --model grok-4.20
 ```
 
 See `results/README.md` for the result-directory naming convention and
-a note on how the per-quantity fallback affects `summary.csv` cost
-aggregation.
+a note on the per-quantity fallback.
 
 ### (c) July and August 2026 model additions
 
 Twenty models released after the April rerun extend the panel under
-the same v4 prompts: the frontier updates (`gpt-5.5`,
+the same v4 prompts, with the clarifier wording revised for three
+quantities after seven April models had run: the frontier updates (`gpt-5.5`,
 `claude-fable-5`, `claude-opus-4.8`, `claude-sonnet-5`,
 `gemini-3.5-flash`, `grok-4.3`), the Chinese-lab wave
 (`deepseek-v4-pro`, `qwen-3.7-max`, `kimi-k2.6`, `glm-5.2`,
@@ -277,10 +286,11 @@ panel model. Re-elicit any subset with:
 
 The driver uses the per-quantity fallback path for every cell (results
 persist incrementally; completed cells are skipped on rerun) and
-validates model ids against the registry
-(`llm_econ_beliefs/model_registry.py`). The July Claude models run
+validates model ids against its provider table
+(`PROVIDER_FOR_MODEL` in `scripts/run_v4_per_quantity.py`). The July Claude models run
 through the native Anthropic SDK provider; the Chinese-lab models run
-through OpenRouter in JSON mode with local schema validation.
+through OpenRouter in JSON mode, and the parser checks that each answer
+holds an estimate and usable quantiles.
 
 ## Initial Quantity Set
 
@@ -294,7 +304,7 @@ Official OG-USA and OG-Core documentation that informed the initial quantity lis
 
 ## Dashboard
 
-A small Next.js + Tailwind inspection app now lives in [dashboard/README.md](/Users/maxghenis/llm-econ-beliefs/dashboard/README.md).
+A small Next.js + Tailwind inspection app now lives in [dashboard/README.md](dashboard/README.md).
 
 It reads the existing `results/` artifacts and lets you:
 

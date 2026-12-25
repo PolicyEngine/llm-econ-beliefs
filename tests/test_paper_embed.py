@@ -57,6 +57,11 @@ def test_synced_render_needs_no_script_for_math() -> None:
     html = (WEB / "index.html").read_text()
     assert html.count("<math") >= 100
     assert "mathjax" not in html.lower()
+    # Pandoc leaves a formula it cannot convert as raw TeX in a math span.
+    leftovers = re.findall(r'<(?:span|div) class="math[^"]*">(?!\s*<math)[^<]{0,80}', html)
+    assert leftovers == []
+    outside = re.sub(r"<math.*?</math>|<code.*?</code>|<pre.*?</pre>|<(?:style|script).*?</(?:style|script)>", "", html, flags=re.S)
+    assert re.findall(r"\\(?:tau|sigma|varepsilon|frac|leq|geq|mathrm|cdot|in)\b.{0,40}", outside) == []
     # A stray dollar sign in the manuscript turns the prose after it into math.
     for formula in re.findall(r"<math.*?</math>", html, flags=re.S):
         assert len(re.findall(r"<mi[^>]*>[A-Za-z]</mi>", formula)) < 25, formula[:200]

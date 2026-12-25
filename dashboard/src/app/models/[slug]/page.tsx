@@ -67,7 +67,7 @@ export default async function ModelPage({ params }: PageProps) {
             across the canonical panel ·{" "}
             {profile.totalCostUsd !== null
               ? `$${profile.totalCostUsd.toFixed(2)} total elicitation cost`
-              : "— (cost untracked)"}
+              : "no list-price cost estimate"}
             .
           </>
         }

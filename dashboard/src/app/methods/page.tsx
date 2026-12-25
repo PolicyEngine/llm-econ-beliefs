@@ -42,20 +42,21 @@ export default function MethodsPage() {
             page, alongside costs and the full generation pipeline.
           </MethodBlock>
           <MethodBlock title="How the nine headline elasticities were chosen">
-            Three criteria, fixed in the registry before the panel ran: each
-            quantity is a standard named object with a published review anchor
+            Three criteria: each quantity is a standard named object with a published review anchor
             or an established calibration home; each has a direct policy
             consumer (six labor-and-tax parameters feed CBO-style and
             PolicyEngine-style tax-benefit microsimulation, three
             macro-and-trade parameters are core calibration inputs); and the
             two subpanels pair a domain where lower elasticities read as more
             room for redistribution with one where no such monotone mapping
-            exists. Selection determines coverage, not model comparisons —
-            every model answers the identical panel. Each quantity&apos;s page
-            opens with the exact definition the models received.
+            exists. Every model answers the same panel, but the average
+            ranks depend on which quantities are in it. Each quantity&apos;s
+            page opens with its definition and shows the prompt; for the three
+            sign-clarified quantities, seven April models saw an earlier
+            wording.
           </MethodBlock>
           <MethodBlock title="Repeated runs and pooling">
-            Each model-quantity cell runs 15 independent times. Each
+            Each model-quantity cell runs 15 separate times. Each
             run&apos;s quantiles become a piecewise-uniform distribution;
             the pooled predictive distribution is the equal-weight mixture of
             the 15. The headline interval is the pooled 90 percent mixture
@@ -76,7 +77,7 @@ export default function MethodsPage() {
             two subpanels, 4 calibration parameters, a capital-gains
             convention sibling, and 12 simulation-facing coefficients.
             12,090 successful runs, every one accepted as parsed at collection, with every
-            cell verified against the exact 15-run grid; failed slots re-ran as fresh independent draws,
+            cell verified against the exact 15-run grid; failed slots re-ran as fresh draws,
             each traced in the{" "}
             <a
               className="underline underline-offset-2"
@@ -129,9 +130,9 @@ export default function MethodsPage() {
               The structured-output mechanism, completion budget, sampling
               regime, and reasoning configuration follow each provider&apos;s
               API surface and are therefore confounded with model identity —
-              disclosed in full here and bounded empirically by the
-              paper&apos;s cross-mechanism ablation (max center movement
-              0.03).
+              listed in full here. The paper re-ran one model, Claude
+              Opus 4.7, through a second mechanism, and its centers moved by at
+              most 0.03.
             </p>
             <div
               className="mt-3 overflow-x-auto rounded-lg border"

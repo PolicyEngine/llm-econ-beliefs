@@ -479,7 +479,11 @@ def rank_map(values: dict[str, float], *, reverse: bool = False) -> dict[str, fl
 
 
 def spearman(xs: list[float], ys: list[float]) -> float:
-    if not correlation_inputs_are_valid(xs, ys):
+    # Compare at rank precision: values that differ only by floating-point noise
+    # tie, and a vector of ties has no Spearman correlation.
+    if not correlation_inputs_are_valid(
+        [rank_key(value) for value in xs], [rank_key(value) for value in ys]
+    ):
         return float("nan")
 
     def to_ranks(raw: list[float]) -> list[float]:
@@ -523,7 +527,7 @@ def correlation_inputs_are_valid(xs: list[float], ys: list[float]) -> bool:
 
 def permutation_p(xs: list[float], ys: list[float], *, seed: int = 20260708) -> float:
     """Two-sided permutation p for Spearman rho; exact when feasible."""
-    if not correlation_inputs_are_valid(xs, ys):
+    if not math.isfinite(spearman(xs, ys)):
         return float("nan")
 
     observed = abs(spearman(xs, ys))

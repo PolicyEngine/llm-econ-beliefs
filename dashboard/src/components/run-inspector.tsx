@@ -37,9 +37,9 @@ export function RunInspector({ models }: RunInspectorProps) {
         className="mt-1 max-w-2xl text-sm"
         style={{ color: "var(--muted-foreground)" }}
       >
-        Each model answered 15 independent times. Pick a model to read every
-        run: its elicited 90 percent interval, point estimate, and stated
-        reasoning.
+        Each model answered 15 separate times. Pick a model to read every
+        run: its elicited 90 percent interval, point estimate, and, where it
+        gave one, its reasoning.
       </p>
 
       <div className="mt-3 flex flex-wrap gap-1.5">
@@ -152,6 +152,16 @@ function RunList({ entry }: { entry: ModelRuns }) {
                   : ""}
               </span>
             </div>
+            {run.quantilesRepaired ? (
+              <p
+                className="mt-1.5 pl-[3.75rem] text-xs leading-relaxed"
+                style={{ color: "var(--muted-foreground)" }}
+              >
+                This answer listed its quantiles out of order. The values
+                shown are the repaired ones the paper uses, not the ones the
+                model wrote.
+              </p>
+            ) : null}
             {run.reasoningSummary ? (
               <p
                 className="mt-1.5 pl-[3.75rem] text-sm leading-relaxed"

@@ -1,10 +1,9 @@
-Note: Change in the Armington elasticity after clarifying that the target is the top-level import-versus-domestic elasticity, not source-country or sector-level substitution.
+Note: Change in the Armington elasticity after clarifying that the target is the top-level import-versus-domestic elasticity, not source-country or sector-level substitution. Claude Opus 4.7 is left out: its follow-up runs repeated the base prompt, so they do not test the clarification.
 
 | Model | Old center | Clarified center | Change | Old pooled 90% interval | Clarified pooled 90% interval |
 | --- | --- | --- | --- | --- | --- |
 | Claude Fable 5 | 1.987 | 2 | 0.013 | [0.9024, 4.738] | [0.9508, 3.995] |
 | Claude Haiku 4.5 | 1.5 | 1.387 | -0.113 | [0.6154, 2.979] | [0.4396, 2.787] |
-| Claude Opus 4.7 | 1.533 | 1.5 | -0.033 | [0.6788, 4.574] | [0.6687, 3.983] |
 | Claude Opus 4.8 | 2.4 | 2.033 | -0.367 | [0.9516, 6.965] | [0.9494, 5.661] |
 | Claude Opus 5 | 2.4 | 2.36 | -0.04 | [0.895, 6.477] | [0.9501, 6.012] |
 | Claude Sonnet 4.6 | 2.267 | 1.833 | -0.433 | [0.8333, 6.615] | [0.7826, 4.295] |

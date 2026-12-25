@@ -121,8 +121,8 @@ export default function ProcessPage() {
             </Link>
             {prompt
               ? prompt.otherWordingCount === 0
-                ? `, read from the archived request logs — every one of the ${prompt.totalModels} models received this identical text`
-                : `, read from the archived request logs — ${prompt.modelCount} of ${prompt.totalModels} models received exactly this text`
+                ? `, read from the archived run records — every one of the ${prompt.totalModels} models received this identical text`
+                : `, read from the archived run records — ${prompt.modelCount} of ${prompt.totalModels} models received exactly this text`
               : ""}
             . Each quantity page shows its own text under &quot;What the
             models were asked.&quot;
@@ -209,7 +209,7 @@ export default function ProcessPage() {
               >
                 run_v4_new_models.py
               </a>{" "}
-              runs 15 independent draws per model-quantity cell through each
+              runs 15 separate draws per model-quantity cell through each
               provider&apos;s structured-output path, one quantity per
               subprocess so request-log cost aggregation survives provider
               quirks. Completion budgets are truncation guards — reasoning
@@ -226,8 +226,8 @@ export default function ProcessPage() {
               </a>{" "}
               verifies every cell against the exact 15-run parsed grid before
               anything downstream runs. Failed slots re-run as fresh
-              independent draws and every failure is archived, as Methods
-              discloses.
+              draws. The first 58 July failures survive only as entries in a
+              manifest; later failures are archived whole.
             </li>
             <li>
               <span style={cellStyle}>
@@ -280,19 +280,21 @@ export default function ProcessPage() {
             style={mutedStyle}
           >
             The paper&apos;s Data section carries the full accounting:{" "}
-            <span style={cellStyle}>$111.34</span> of request-log-tracked
-            spend — $23.15 for the April main-panel rerun, $37.74 for the
+            <span style={cellStyle}>$113.21</span> of spend recorded in the
+            request logs — $23.15 for the April main-panel rerun, $1.87 for
+            its clarify probes, $37.74 for the
             July frontier additions across their main panel and clarify
             probes, $2.71 for the late Grok 4.5 addition, $2.99 for the
             late Gemini 3.6 Flash addition, $26.16 for the six July models
             served through OpenRouter, and $10.61 and $7.97 for the August
-            Qwen 3.8 Max and Inkling additions. The logs for Claude Opus 5
-            and the GPT-5.6 family record no cost. The table below uses
+            Qwen 3.8 Max and Inkling additions. The logs for Claude Opus 5,
+            the GPT-5.6 family, and 40 replacement requests for GPT-5.5 record
+            no cost. The table below uses
             list-price estimates only, so it shows an em dash, not a zero,
             for those models and for the OpenRouter ones. Dispersion among
             the models with estimates is large — the most
             expensive, Claude Fable 5, whose always-on reasoning is billed
-            as output tokens, costs roughly 310 times the cheapest, Grok 4.1
+            as output tokens, costs roughly 290 times the cheapest, Grok 4.1
             Fast.
           </p>
           <div
@@ -358,17 +360,20 @@ export default function ProcessPage() {
             Tracked cells above sum to {formatUsd(trackedTotal)} across the
             main elicitation batches this site serves ({trackedRows.length} of{" "}
             {costRows.length}{" "}
-            models); the paper&apos;s $111.34 also includes the July and
-            August clarify probes and the costs OpenRouter returned with its
-            requests. Costs here are estimated from logged token usage at provider list prices;
-            sources and as-of dates are recorded in{" "}
+            models); the paper&apos;s $113.21 also includes the clarify probes and
+            the costs OpenRouter returned with its requests. GPT-5.5&apos;s cost
+            leaves out its 40 replacement requests, which would add about
+            $1.39. Costs for OpenAI and for the four Claude models on
+            Anthropic&apos;s own API are logged tokens at list prices, with
+            sources and dates in{" "}
             <a
               className="underline underline-offset-2"
               href={`${REPO}/blob/main/llm_econ_beliefs/pricing.py`}
             >
               pricing.py
             </a>
-            .
+            ; the others are the estimates LiteLLM or the provider returned with
+            each request.
           </p>
 
           <h3 className="mt-6 text-sm font-semibold" style={cellStyle}>
@@ -460,18 +465,16 @@ export default function ProcessPage() {
           >
             <li>
               <span style={cellStyle}>New models join as labs ship.</span>{" "}
-              The registry-first recipe — add the model to the registry and
-              harness config, elicit the identical panel, pass the grid gate
-              — is how the panel grew from 11 models to{" "}
-              {data.stats.modelCount}, and it is how the next model joins.
-              The{" "}
+              Add the model to the registry and harness config, elicit the
+              identical panel, and pass the grid gate. The panel started with 11
+              models and now has {data.stats.modelCount}. The{" "}
               <a
                 className="underline underline-offset-2"
                 href={`${REPO}#reproducing-the-v4-panel`}
               >
                 README
               </a>{" "}
-              documents the path end to end.
+              documents how to elicit registered models.
             </li>
             <li>
               <span style={cellStyle}>

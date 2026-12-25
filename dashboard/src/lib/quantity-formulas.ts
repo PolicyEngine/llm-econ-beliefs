@@ -7,7 +7,7 @@
  *  markup only. */
 
 const POLICY_RESPONSE_FORMULA =
-  "Δ ln <em>h</em> = <em>ε</em> · Δ ln <em>w</em><sub>net</sub><sup>marginal</sup> (bounded relative change)";
+  "Δ<em>h</em> / <em>h</em> = <em>ε</em> · Δ<em>w</em><sub>net</sub><sup>marginal</sup> / <em>w</em><sub>net</sub><sup>marginal</sup> (bounded relative change)";
 
 export const QUANTITY_FORMULAS: Record<string, string> = {
   "labor_supply.income_elasticity.prime_age":

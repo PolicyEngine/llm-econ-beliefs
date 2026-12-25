@@ -21,6 +21,7 @@ const SUBPANEL_ORDER: Subpanel[] = [
   "labor-tax",
   "macro-trade",
   "calibration",
+  "convention-audit",
   "simulation",
 ];
 
@@ -38,7 +39,7 @@ export default function QuantitiesIndex() {
     <div>
       <PageBand
         title="Quantities"
-        lede="Every elicited quantity, grouped the way the paper analyzes them. Labor-and-tax and macro-and-trade form the headline subpanels; calibration parameters enter the stability checks; simulation-facing coefficients feed PolicyEngine-style microsimulation."
+        lede="Every elicited quantity, grouped the way the paper analyzes them. Labor-and-tax and macro-and-trade form the headline subpanels; calibration parameters enter the stability checks; one capital-gains sibling tests the sign convention; simulation-facing coefficients feed PolicyEngine-style microsimulation."
       />
       <div className="mx-auto max-w-[1100px] px-5 py-8">
         {SUBPANEL_ORDER.map((subpanel) => {

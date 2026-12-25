@@ -79,10 +79,20 @@ def diff_csv(old: Path, new: Path) -> tuple[list[str], list[tuple[str, str, str,
         ]
     if len(old_rows) != len(new_rows):
         notes.append(f"row count changed: {len(old_rows)} -> {len(new_rows)}")
-    # Same rows in a new order (tables sorted by a value that moved): match
-    # by row identity, and say the order changed. The first column (model,
-    # quantity, outcome) is the identity when it is unique; otherwise the
-    # leading non-numeric cells are.
+    # Match rows by identity, and say so when the order changed (tables sorted
+    # by a value that moved) or a row was added or removed. The first column
+    # (model, quantity, outcome) is the identity when it is unique; otherwise
+    # the leading non-numeric cells are, provided they name the same rows.
+    lines = list(range(2, len(old_rows) + 2))
+    first_column = [[row[0] if row else "" for row in rows] for rows in (old_rows, new_rows)]
+    if all(len(set(keys)) == len(keys) for keys in first_column) and set(first_column[0]) & set(first_column[1]):
+        old_keys, new_keys = first_column
+        notes += [f"row removed: {key}" for key in old_keys if key not in new_keys]
+        notes += [f"row added: {key}" for key in new_keys if key not in old_keys]
+        kept = [index for index, key in enumerate(old_keys) if key in new_keys]
+        old_rows, lines = [old_rows[index] for index in kept], [lines[index] for index in kept]
+        kept_keys = {old_keys[index] for index in kept}
+        new_rows = [row for row, key in zip(new_rows, new_keys) if key in kept_keys]
     for identity in (
         lambda row: row[0] if row else "",
         lambda row: _row_label(old_header, row),
@@ -95,7 +105,7 @@ def diff_csv(old: Path, new: Path) -> tuple[list[str], list[tuple[str, str, str,
                 by_key = dict(zip(new_keys, new_rows))
                 new_rows = [by_key[key] for key in old_keys]
             break
-    for index, (old_row, new_row) in enumerate(zip(old_rows, new_rows), 2):
+    for index, old_row, new_row in zip(lines, old_rows, new_rows):
         for column, old_value, new_value in zip(old_header, old_row, new_row):
             if old_value == new_value:
                 continue

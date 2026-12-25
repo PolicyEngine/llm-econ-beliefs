@@ -124,7 +124,7 @@ export default async function QuantityPage({ params }: PageProps) {
         lede={
           <>
             {SUBPANEL_LABELS[subpanel]} subpanel · pooled centers and 90
-            percent intervals from 15 independent runs per model
+            percent intervals from 15 runs per model
             {band ? (
               <>
                 {" "}
@@ -211,7 +211,7 @@ export default async function QuantityPage({ params }: PageProps) {
                   className="mt-1.5 text-xs"
                   style={{ color: "var(--muted-foreground)" }}
                 >
-                  Read from the archived request logs;{" "}
+                  Read from the archived run records;{" "}
                   {verbatimPrompt.otherWordingCount === 0
                     ? `all ${verbatimPrompt.totalModels} models received this identical text`
                     : `${verbatimPrompt.modelCount} of ${verbatimPrompt.totalModels} models received exactly this text, and the other ${verbatimPrompt.otherWordingCount} an earlier v4 wording — every model's prompt is archived verbatim, and the two-wording comparison below shows the four models elicited under both`}
@@ -359,8 +359,7 @@ export default async function QuantityPage({ params }: PageProps) {
               className="mt-2 max-w-3xl text-xs leading-relaxed"
               style={{ color: "var(--muted-foreground)" }}
             >
-              Pooled centers under the paper&apos;s piecewise-uniform
-              construction, 15 runs per cell on both sides. The comparison is
+              Pooled centers average the 15 stored point estimates on each side. The comparison is
               not a pure wording experiment — the April 21 re-elicitation also
               moved to the per-quantity harness that added request logging,
               and two days elapsed — so wording is confounded with harness
@@ -413,7 +412,7 @@ export default async function QuantityPage({ params }: PageProps) {
               href="/top-rates"
               style={{ color: "var(--foreground)" }}
             >
-              see the implied top rates for all 28 models
+              see the implied top rates for every model
             </Link>
             .
           </p>

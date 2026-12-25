@@ -23,6 +23,9 @@ export interface StripRow {
   center: number | null;
   lower: number | null;
   upper: number | null;
+  /** Interval width when the source prints one; rounded endpoints cannot
+   *  reproduce it. */
+  width?: number;
   href?: string;
   runs?: SlimRun[];
   /** Extra marker (e.g. panel median) drawn as a thin vertical tick. */
@@ -232,7 +235,8 @@ function RowTooltip({
   if (row.center === null) return null;
   const anchor = Math.min(92, Math.max(8, percentNumber(domain, row.center)));
   const width =
-    row.lower !== null && row.upper !== null ? row.upper - row.lower : null;
+    row.width ??
+    (row.lower !== null && row.upper !== null ? row.upper - row.lower : null);
   const runStats = (() => {
     if (!showRuns || !row.runs || row.runs.length === 0) return null;
     const lows = row.runs

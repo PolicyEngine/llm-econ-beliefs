@@ -245,7 +245,15 @@ export const HEADLINE_QUANTITY_IDS: readonly string[] = [
   ...MACRO_TRADE_QUANTITY_IDS,
 ];
 
-export type Subpanel = "labor-tax" | "macro-trade" | "calibration" | "simulation";
+export type Subpanel =
+  | "labor-tax"
+  | "macro-trade"
+  | "calibration"
+  | "convention-audit"
+  | "simulation";
+
+const CONVENTION_SIBLING_ID =
+  "tax.capital_gains_realizations.elasticity.net_of_tax_rate";
 
 export function subpanelForQuantity(quantityId: string): Subpanel {
   if ((LABOR_TAX_QUANTITY_IDS as readonly string[]).includes(quantityId)) {
@@ -257,6 +265,9 @@ export function subpanelForQuantity(quantityId: string): Subpanel {
   if ((CALIBRATION_QUANTITY_IDS as readonly string[]).includes(quantityId)) {
     return "calibration";
   }
+  if (quantityId === CONVENTION_SIBLING_ID) {
+    return "convention-audit";
+  }
   return "simulation";
 }
 
@@ -264,6 +275,7 @@ export const SUBPANEL_LABELS: Record<Subpanel, string> = {
   "labor-tax": "Labor and tax",
   "macro-trade": "Macro and trade",
   calibration: "Calibration parameters",
+  "convention-audit": "Capital-gains convention audit",
   simulation: "Simulation-facing coefficients",
 };
 
@@ -397,6 +409,9 @@ export interface SlimRun {
   p50: number | null;
   p75: number | null;
   p95: number | null;
+  /** The answer listed its quantiles out of order; the stored values are
+   *  the repaired ones, not the ones the model wrote. */
+  quantilesRepaired: boolean;
   reasoningSummary: string | null;
 }
 
@@ -446,6 +461,7 @@ export function loadSlimRuns(
       p50: run.quantiles["p50"] ?? null,
       p75: run.quantiles["p75"] ?? null,
       p95: run.quantiles["p95"] ?? null,
+      quantilesRepaired: run.quantilesRepaired,
       reasoningSummary: run.reasoningSummary,
     }));
 }
@@ -472,12 +488,20 @@ export function panelMedianCenter(quantity: QuantitySummary): number | null {
     : (centers[mid - 1] + centers[mid]) / 2;
 }
 
-/** Exact tie-averaged ranks (1 is smallest unless `reverse` is true). */
+/** Drop floating-point noise so that equal quantities tie, exactly as
+ *  build_tables.rank_key does: twelve significant digits. */
+function rankKey(value: number): number {
+  return Number(value.toPrecision(12));
+}
+
+/** Tie-averaged ranks (1 is smallest unless `reverse` is true). */
 export function tieAveragedRanks(
   values: ReadonlyMap<string, number>,
   reverse = false,
 ): Map<string, number> {
-  const ordered = [...values.entries()].sort(([leftKey, left], [rightKey, right]) => {
+  const ordered = [...values.entries()]
+    .map(([key, value]) => [key, rankKey(value)] as const)
+    .sort(([leftKey, left], [rightKey, right]) => {
     const valueOrder = reverse ? right - left : left - right;
     return valueOrder || leftKey.localeCompare(rightKey);
   });
@@ -836,9 +860,19 @@ export interface ArchivedBatchRow {
 export function loadArchivedBatchRows(): ArchivedBatchRow[] {
   const resultsDir = resolveResultsDir();
   const rows: ArchivedBatchRow[] = [];
-  for (const entry of fs.readdirSync(resultsDir, { withFileTypes: true })) {
-    if (!entry.isDirectory() || entry.name.includes("elasticities")) continue;
-    const summaryPath = path.join(resultsDir, entry.name, "summary.csv");
+  // Pilot archives keep their batches one level down.
+  const batchNames = fs
+    .readdirSync(resultsDir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && !entry.name.includes("elasticities"))
+    .flatMap((entry) => [
+      entry.name,
+      ...fs
+        .readdirSync(path.join(resultsDir, entry.name), { withFileTypes: true })
+        .filter((child) => child.isDirectory())
+        .map((child) => path.join(entry.name, child.name)),
+    ]);
+  for (const batchName of batchNames) {
+    const summaryPath = path.join(resultsDir, batchName, "summary.csv");
     if (!fs.existsSync(summaryPath)) continue;
     const parsed = parseCsv(fs.readFileSync(summaryPath, "utf-8"), {
       columns: true,
@@ -865,7 +899,7 @@ export function loadArchivedBatchRows(): ArchivedBatchRow[] {
       }
     }
     rows.push({
-      dirName: entry.name,
+      dirName: batchName,
       runs,
       totalTokens,
       trackedCostUsd,

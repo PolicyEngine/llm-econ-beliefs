@@ -23,7 +23,9 @@ import sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-PAPER = (REPO_ROOT / "paper" / "paper.qmd").read_text()
+PAPER_SOURCE = (REPO_ROOT / "paper" / "paper.qmd").read_text()
+# Readers never see HTML comments, so no check may match text inside one.
+PAPER = re.sub(r"<!--.*?(?:-->|\Z)", "", PAPER_SOURCE, flags=re.DOTALL)
 TABLES = REPO_ROOT / "paper" / "tables"
 
 FAILURES: list[str] = []
@@ -362,7 +364,10 @@ def verify_resampling_range() -> None:
         for r in rows
     ]
     low, high = min(ses), max(ses)
-    claim = f"run `{low:.0f}` to `{high:.0f}` percent"
+    claim = (
+        "the median relative width standard error across a model's cells runs "
+        f"`{low:.0f}` to `{high:.0f}` percent"
+    )
     count = PAPER.count(claim)
     check(
         "A14 width-SE range in both prose mentions",
@@ -661,8 +666,89 @@ def verify_quantile_rule() -> None:
     )
 
 
+def verify_no_hidden_text() -> None:
+    """Text a reader cannot see could satisfy the checks below in place of text they can."""
+    hidden = [
+        marker
+        for marker in ("<!--", "content-hidden", "content-visible", "display:none", "display: none", "<div hidden", "{=")
+        if marker in PAPER_SOURCE
+    ]
+    headings = re.findall(r"^#+ .*Correction.*$", PAPER_SOURCE, flags=re.MULTILINE)
+    check(
+        "manuscript hides no text",
+        not hidden
+        and headings
+        == ["## Correction (2026-12-25) {.unnumbered}", "## Appendix: Correction Details"],
+        f"found {hidden}, headings {headings}",
+    )
+
+
+def verify_sibling_surfaces() -> None:
+    """Claims corrected in the manuscript that table notes and tables repeat."""
+    notes = {path.stem: path.read_text().split("\n|", 1)[0] for path in TABLES.glob("*.md")}
+    top_rate = notes["toy-top-rate-labor-tax"]
+    check(
+        "Table 4 note describes the lower-support move",
+        "truncated below" not in " ".join(notes.values())
+        and "lower support of each run's ETI distribution is moved to zero" in top_rate
+        and "the distribution is not truncated" in top_rate,
+    )
+    pooled = {r["Model"]: r["Avg pooled rank"] for r in read_rows("pooling-robustness-appendix")}
+    piecewise = {r["Model"]: r["Avg piecewise-uniform rank"] for r in read_rows("quantile-rule-appendix")}
+    check(
+        "A2 and A4 report the same pooled width rank",
+        len(pooled) == 31 and {k: float(v) for k, v in pooled.items()} == {k: float(v) for k, v in piecewise.items()},
+        f"differ for {[k for k in pooled if float(pooled[k]) != float(piecewise.get(k, 'nan'))]}",
+    )
+    harness = read_rows("harness-disclosure")
+    pinned = [r["Model"] for r in harness if r["Identifier type"] in ("dated snapshot", "pinned (dateless)")]
+    check(
+        "A16 pinned identifiers",
+        sorted(pinned) == sorted(r["Model"] for r in harness if r["Model"].startswith("Claude"))
+        and len(pinned) == 7
+        and f"The seven Claude identifiers name fixed snapshots; the other {len(harness) - len(pinned)} are aliases" in PAPER,
+        f"got {pinned}",
+    )
+
+
+def verify_other_table_corrections() -> None:
+    note = _correction_note()
+    old = {r["Runs used"]: r for r in _rows_at("paper/tables/stability-appendix.csv")}
+    new = {r["Runs used"]: r for r in read_rows("stability-appendix")}
+    columns = [c for c in new["5"] if c.startswith("90th pct")]
+    largest = max(abs(float(new[n][c]) - float(old[n][c])) for n in new for c in columns)
+    cells = int(new["5"]["Cells compared"])
+    base = _rows_at("paper/tables/armington-clarify-delta.csv")
+    opus = next(r for r in base if r["Model"] == "Claude Opus 4.7")
+    check(
+        "corrections to Tables A1 and A7",
+        f"from the {int(0.9 * cells)}nd of {cells} ordered cells instead of the {int(0.9 * cells) + 1}rd" in note
+        and 0.001 < largest <= 0.002
+        and "no published value there moves by more than `0.002`" in note
+        and f"its change from `{float(opus['Old center']):.3f}` to `{float(opus['Clarified center']):.3f}` did not measure" in note,
+        f"largest move {largest:.4f}, Opus 4.7 {opus['Old center']} to {opus['Clarified center']}",
+    )
+
+
 def verify_armington_delta() -> None:
     rows = read_rows("armington-clarify-delta")
+    prompts = {}
+    for path in (REPO_ROOT / "results").glob("*-armington-clarify-batch15/runs.jsonl"):
+        versions = {json.loads(line)["prompt_version"] for line in path.read_text().splitlines()}
+        prompts[path.parent.name.removesuffix("-armington-clarify-batch15")] = versions
+    base_only = sorted(model for model, versions in prompts.items() if versions != {"armington-clarify"})
+    changes = [float(r["Change"]) for r in rows]
+    check(
+        "A7 covers only clarified prompts",
+        base_only == ["claude-opus-4.7"]
+        and prompts["claude-opus-4.7"] == {"v4"}
+        and len(rows) == len(prompts) - 1
+        and "Claude Opus 4.7" not in {r["Model"] for r in rows}
+        and "`Claude Opus 4.7`'s follow-up repeated the base prompt by mistake" in PAPER
+        and f"lowers {sum(c < 0 for c in changes)} pooled centers and leaves "
+        f"{ {2: 'two'}.get(sum(c == 0 for c in changes)) } unchanged" in PAPER,
+        f"base prompt only: {base_only}",
+    )
     increases = {r["Model"]: float(r["Change"]) for r in rows if float(r["Change"]) > 0}
     sentence = sentence_with("the only increases are small")
     check(
@@ -1921,10 +2007,10 @@ def verify_correction_note() -> None:
     heads = re.findall(r"^\*\*([^*]+)\.\*\*", note, flags=re.MULTILINE)
     check(
         "correction opening sentence and parser mechanism",
-        heads == ["Parser fallback", "Between-run variance", "Rankings", "Sample count", "Costs",
+        heads == ["Parser fallback", "Between-run variance", "Rankings", "Other tables", "Sample count", "Costs",
                   "Smaller text corrections", "Open items"]
         and f"It covers {count_words[defects]} defects in the parser fallback, the between-run variance term, the "
-        "rankings, a stale sample count, an incomplete cost total, and smaller text corrections, and it flags "
+        "rankings, other table errors, a stale sample count, an incomplete cost total, and smaller text corrections, and it flags "
         f"{count_words[len(bullets)]} open items." in note
         and "When a response did not parse as JSON, the published parser fell back to reading numbers "
         f"out of the text, with {count_words[defects]} defects. It treated a minus sign as separator "
@@ -2036,6 +2122,8 @@ def verify_correction_note() -> None:
             continue
         label = MODEL_REGISTRY_BY_ID[directory.split(f"-{kind}-clarify")[0]].display_label
         row = clarify_tables[kind].get(label)
+        if row is None and directory == "claude-opus-4.7-armington-clarify-batch15":
+            continue  # a repeat of the base prompt, which Table A7 leaves out
         if row is None:
             table_ok = False
             table_detail.append(f"{directory} missing")
@@ -2321,17 +2409,18 @@ def verify_corrected_statements() -> None:
     details = _correction_note()
 
     harness = read_rows("harness-disclosure")
-    unsampled = [r["Model"] for r in harness if r["Sampling"].startswith("none accepted")]
+    unsampled = [r["Model"] for r in harness if r["Sampling"].startswith("not set")]
     names = ", ".join(sorted(name.removeprefix("Claude ") for name in unsampled))
     check(
         "no-sampling-parameter Claude models",
         len(unsampled) == 4
         and all(name.startswith("Claude ") for name in unsampled)
         and names == "Fable 5, Opus 4.8, Opus 5, Sonnet 5"
-        and "the four Claude models that accept no sampling parameters (Fable 5, Opus 5, Opus 4.8, Sonnet 5)" in PAPER
-        and "the four Claude models that accept no sampling parameters rank under a different draw regime" in PAPER
-        and "Four Claude models accept no sampling parameters, not three." in note
-        and "Four Claude models accept no sampling parameters" in (TABLES / "variance-decomposition.md").read_text()
+        and "the four Claude models whose requests set no sampling parameters (Fable 5, Opus 5, Opus 4.8, Sonnet 5)" in PAPER
+        and "the four Claude models whose requests set no sampling parameters rank under a different draw regime" in PAPER
+        and "accept no sampling" not in PAPER
+        and "Four Claude models ran without a temperature setting, not three." in note
+        and "Four Claude models' requests set no sampling parameters" in (TABLES / "variance-decomposition.md").read_text()
         and "three no-sampling" not in PAPER,
         f"got {names}",
     )
@@ -2517,7 +2606,7 @@ def verify_front_note() -> None:
     country_new = list(csv.DictReader((results / "correlates-country.csv").read_text().splitlines()))
     below_old, below_new = (sum(float(r["permutation_p"]) < 0.05 for r in rows) for rows in (country_old, country_new))
     words = {2: "two", 3: "three", 4: "four", 6: "six"}
-    unsampled = sum(r["Sampling"].startswith("none accepted") for r in read_rows("harness-disclosure"))
+    unsampled = sum(r["Sampling"].startswith("not set") for r in read_rows("harness-disclosure"))
     low_p05 = sum(
         float(r["ETI median [90%]"].split("[")[1].split(",")[0]) < 0.10 for r in read_rows("toy-top-rate-labor-tax")
     )
@@ -2526,14 +2615,14 @@ def verify_front_note() -> None:
     n_models = len({model for model, _ in now})
     expected = f"""## Correction (2026-12-25) {{.unnumbered}}
 
-The version of this paper posted in August 2026 contained errors in its data processing and its text. This version corrects them.
+The version of this paper posted in August 2026 contained errors in its data processing and its text. This version corrects the ones listed here and in the appendix on correction details.
 
 - **Withdrawn finding.** The paper said that Gemini 3.5 Flash's answers split between positive and negative values on two sign-sensitive quantities. They do not: all {sum(v < 0 for v in answers)} of those answers are negative. The parser dropped minus signs when it read answers that were not clean JSON. The corrected centers are `{now[cg]:.2f}` for capital gains realizations and `{now[income]:.3f}` for the income elasticity (published: `{old[cg]:+.3f}` and `{old[income]:+.3f}`).
 - **Other estimates.** The same parser sometimes took a number from an answer's prose instead of its stated median. The two parser errors together move {moved} of the {len(now)} main-panel centers. Capital-gains centers now lie inside the review band for all {band_new} models (published: {band_old}), and no US-lab versus Chinese-lab contrast in Table 7 reaches raw $p < 0.05$ (published: {words.get(below_old)} did).
-- **Rankings.** The most elastic model in each subpanel is unchanged. The labor-and-tax runner-up is now {" and ".join(labor_new[1])} (published: {" and ".join(labor_old[1])}), and the macro-and-trade runner-up is a tie between {" and ".join(sorted(macro_new[1], reverse=True))} (published: {" and ".join(macro_old[1])} alone). The ranking code also broke some exact ties and ranked rounded interval widths, which moves a few average ranks slightly.
+- **Rankings.** The most elastic model in each subpanel is unchanged. The labor-and-tax runner-up is now {" and ".join(labor_new[1])} (published: {" and ".join(labor_old[1])}), and the macro-and-trade runner-up is a tie between {" and ".join(sorted(macro_new[1], reverse=True))} (published: {" and ".join(macro_old[1])} alone). The ranking code also broke some exact ties and ranked rounded interval widths, which moves some average ranks slightly.
 - **Variance and correlation.** Appendix Table A15 and the run-consistency correlations used the variance of run medians where they should have used the variance of run means. Appendix Table A3 called its correlations Spearman but did not rank the average ranks first; the lowest is now `{rho_new}` (published: `{rho_old}`).
-- **Counts and costs.** The panel holds {len(now) * 15:,} successful main-panel runs; the Data section said 11,310. Its request logs track `${spend:.2f}` of spend; the Data section said `${cost_old.group(1) if cost_old else None}` and left out {words.get(len(openrouter_july))} models whose logs do record costs.
-- **Statements that contradicted the paper's own data.** {words.get(unsampled, "?").capitalize()} Claude models accept no sampling parameters, not three. {words.get(low_p05, "?").capitalize()} models have an elasticity-of-taxable-income p05 below `0.10` in Table 4, where the text said none did. The PolicyBench association and the US-lab versus Chinese-lab gaps in top rates and taxable-income elasticities are smaller now than at earlier panel sizes, but they did not shrink at every step. Lab country is heavily confounded with serving path, not perfectly as the note to Table 7 said. Claude Sonnet 4.6 did use the backwards conversion formula that the April 19 prompt stated; the appendix said it did not.
+- **Counts and costs.** The panel holds {len(now) * 15:,} successful main-panel runs; the Data section said 11,310. Its request logs, clarify probes included, record `${spend:.2f}` of spend; the Data section said `${cost_old.group(1) if cost_old else None}` and left out {words.get(len(openrouter_july))} models and April probes whose logs do record costs.
+- **Statements that contradicted the paper's own data.** {words.get(unsampled, "?").capitalize()} Claude models ran without a temperature setting, not three. {words.get(low_p05, "?").capitalize()} models have an elasticity-of-taxable-income p05 below `0.10` in Table 4, where the text said none did. The PolicyBench association and the US-lab versus Chinese-lab gaps in top rates and taxable-income elasticities are smaller now than at earlier panel sizes, but they did not shrink at every step. Lab country is heavily confounded with serving path, not perfectly as the note to Table 7 said. Claude Sonnet 4.6 did use the backwards conversion formula that the April 19 prompt stated; the appendix said it did not.
 
 Three groups of retained answers still await a methodology call. Each is kept as stored. The appendix on correction details describes them, gives their effects, and lists the smaller text corrections; `paper/corrections/2026-09-25-changed-numbers.md` in the repository lists every changed table cell.
 """
@@ -2554,14 +2643,14 @@ Three groups of retained answers still await a methodology call. Each is kept as
 
 
 def _logged_spend() -> tuple[float, dict[str, float], dict[str, float]]:
-    """Tracked v4 spend: list-price estimates, else the cost OpenRouter returned.
+    """Recorded v4 spend: every cost in the main-panel and clarify-probe logs.
 
-    Returns the total the Data section states, OpenRouter's July cost per model,
-    and the parts of the total. April clarify probes are outside the total.
+    Each request counts its list-price estimate, else the cost OpenRouter
+    returned. Returns the total, OpenRouter's July cost per model, and the parts.
     """
     from llm_econ_beliefs.model_registry import MODEL_REGISTRY_BY_ID, PANEL_MODEL_IDS
 
-    parts = {"april": 0.0, "july": 0.0, "grok-4.5": 0.0, "gemini-3.6-flash": 0.0, "qwen3.8-max": 0.0, "inkling": 0.0}
+    parts = {"april": 0.0, "april-probes": 0.0, "july": 0.0, "grok-4.5": 0.0, "gemini-3.6-flash": 0.0, "qwen3.8-max": 0.0, "inkling": 0.0}
     openrouter_july: dict[str, float] = {}
     for model in PANEL_MODEL_IDS:
         for batch in ("elasticities", "armington-clarify", "ies-clarify"):
@@ -2574,7 +2663,7 @@ def _logged_spend() -> tuple[float, dict[str, float], dict[str, float]]:
             if model in parts:
                 parts[model] += listed + returned
             elif MODEL_REGISTRY_BY_ID[model].wave.lower().startswith("april"):
-                parts["april"] += listed if batch == "elasticities" else 0.0
+                parts["april" if batch == "elasticities" else "april-probes"] += listed
             elif returned:
                 openrouter_july[model] = openrouter_july.get(model, 0.0) + returned
             else:
@@ -2598,7 +2687,8 @@ def verify_data_section_claims() -> None:
     original_five = sum(cost for model, cost in july.items() if model != "kimi-k3")
     check(
         "tracked v4 cost and its parts",
-        f"Total tracked v4 cost: request logs record `${spend:.2f}`. That is `${parts['april']:.2f}` for the April" in PAPER
+        f"the request logs of the main panel and the clarify probes record `${spend:.2f}`. That is `${parts['april']:.2f}` for "
+        f"the April main-panel rerun and `${parts['april-probes']:.2f}` for its clarify probes" in PAPER
         and f"`${parts['july']:.2f}` for the July frontier additions" in PAPER
         and f"`${parts['grok-4.5']:.2f}` for the late `grok-4.5` addition and `${parts['gemini-3.6-flash']:.2f}` for the "
         "late `gemini-3.6-flash` addition" in PAPER
@@ -2607,10 +2697,46 @@ def verify_data_section_claims() -> None:
         and f"`${parts['qwen3.8-max']:.2f}` and `${parts['inkling']:.2f}` for the August" in PAPER
         and f"against `${original_five:.2f}` in their logs" in PAPER
         and len(july) == 6
-        and f"`${parts['openrouter-july']:.2f}` in total. Adding it raises the tracked spend from `$85.17` to `${spend:.2f}`" in details,
+        and f"`${parts['openrouter-july']:.2f}` in total. It also left out `${parts['april-probes']:.2f}` for April's clarify probes. "
+        f"Adding both raises the recorded spend from `$85.17` to `${spend:.2f}`" in details,
         f"got {spend:.4f} {({k: round(v, 4) for k, v in parts.items()})}",
     )
-    page = (REPO_ROOT / "dashboard" / "src" / "app" / "process" / "page.tsx").read_text()
+    from llm_econ_beliefs.pricing import OPENAI_MODEL_PRICING
+
+    price = OPENAI_MODEL_PRICING["gpt-5.5"]
+    requests = [
+        json.loads(line)
+        for line in (results / "gpt-5.5-elasticities-batch15" / "requests.jsonl").read_text().splitlines()
+    ]
+    unpriced = [r for r in requests if r["estimated_total_cost_usd"] is None]
+    imputed = sum(
+        r["prompt_tokens"] * price.input_per_million_usd + r["completion_tokens"] * price.output_per_million_usd
+        for r in unpriced
+    ) / 1e6
+    page = " ".join((REPO_ROOT / "dashboard" / "src" / "app" / "process" / "page.tsx").read_text().split())
+    readme = " ".join((REPO_ROOT / "results" / "README.md").read_text().split())
+    check(
+        "GPT-5.5 replacement requests without a logged cost",
+        f"{len(unpriced)} replacement requests for `gpt-5.5`, whose logged tokens imply `${imputed:.2f}`" in PAPER
+        and f"its {len(unpriced)} replacement requests, which would add about ${imputed:.2f}" in page
+        and f"the {len(unpriced)} replacement requests for `gpt-5.5` logged no cost; at list prices they would add about ${imputed:.2f}"
+        in readme,
+        f"got {len(unpriced)} requests, {imputed:.4f}",
+    )
+    main_cost = {
+        model: sum(
+            json.loads(line)["estimated_total_cost_usd"]
+            for line in (results / f"{model}-elasticities-batch15" / "requests.jsonl").read_text().splitlines()
+        )
+        for model in ("claude-fable-5", "grok-4.1-fast")
+    }
+    ratio = round(main_cost["claude-fable-5"] / main_cost["grok-4.1-fast"], -1)
+    check(
+        "dearest-to-cheapest cost ratio",
+        f"costs roughly {ratio:.0f}x the cheapest (`grok-4.1-fast`)" in PAPER
+        and f"costs roughly {ratio:.0f} times the cheapest" in page,
+        f"expected {ratio:.0f}",
+    )
     check("process page states the tracked cost", page.count(f"${spend:.2f}") == 2, f"expected {spend:.2f} twice")
 
     outside, batches, unlogged = 0, {}, []
@@ -2649,7 +2775,7 @@ def verify_data_section_claims() -> None:
         and all(batches[m][0] == 0 for m in batches if m not in openai)
         and "five completions per request, except the 40 re-elicited `gpt-5.5` runs, which ran one per request" in PAPER
         and unlogged == ["claude-opus-4.7-armington-clarify"]
-        and "for every probe but `claude-opus-4.7`'s Armington clarification" in PAPER,
+        and "except those of `claude-opus-4.7`'s Armington follow-up and the superseded April 19 elicitations, which were not kept" in PAPER,
         f"got {batches} without logs {unlogged}",
     )
 
@@ -2832,6 +2958,9 @@ def main() -> int:
     verify_benchmark_counts()
     verify_eti_outliers()
     verify_quantile_rule()
+    verify_other_table_corrections()
+    verify_no_hidden_text()
+    verify_sibling_surfaces()
     verify_armington_delta()
     verify_variance_median_range()
     verify_resampling_panel_median()

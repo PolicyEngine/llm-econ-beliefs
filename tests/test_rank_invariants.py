@@ -1,14 +1,17 @@
-"""Ranks, ties and rank correlations in the table build.
+"""Ranks, ties, percentiles and prompt selection in the table build.
 
-Three defects once reached published tables: equal averages that differed in
+Defects that once reached published tables: equal averages that differed in
 the last floating-point bit did not tie, interval widths were ranked after
-their endpoints were rounded, and a Pearson correlation of average ranks was
-printed as Spearman's rho.
+their endpoints were rounded, a resampling table broke ties by model order, a
+Pearson correlation of average ranks was printed as Spearman's rho, a 90th
+percentile fell one observation short, and a repeat of the base prompt was
+tabulated as a clarified prompt.
 """
 
 from __future__ import annotations
 
 import csv
+import math
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -80,6 +83,73 @@ def test_a_stale_comparison_interval_is_refused(tmp_path: Path) -> None:
         build_tables.read_comparison_rows(stale)
 
 
+def test_every_interval_construction_is_read_unrounded() -> None:
+    rows = build_tables.read_csv(build_tables.MAIN_COMPARISON_PATH)
+    endpoints = build_tables.UnroundedIntervals(build_tables.MAIN_COMPARISON_PATH)
+    for column in build_tables.INTERVAL_SUMMARY_COLUMNS:
+        bounds = [bound for row in rows for bound in endpoints.interval(row, column)]
+        assert any(bound != float(f"{bound:.4g}") for bound in bounds), column
+
+
+def test_tables_that_rank_pooled_widths_agree() -> None:
+    """A2, A4 and the full-precision comparison rows rank the same widths."""
+    canonical = [
+        row
+        for row in build_tables.read_comparison_rows(build_tables.MAIN_COMPARISON_PATH)
+        if build_tables.quantity_panel(row.quantity_id) == "canonical"
+    ]
+    ranks: dict[str, list[Fraction]] = {}
+    for quantity_id in {row.quantity_id for row in canonical}:
+        cell = [row for row in canonical if row.quantity_id == quantity_id]
+        widths = [Fraction(f"{row.pooled_upper - row.pooled_lower:.12g}") for row in cell]
+        for row, rank in zip(cell, _exact_ranks(widths), strict=True):
+            ranks.setdefault(build_tables.model_label(row.model_name), []).append(rank)
+    expected = {model: float(sum(values) / len(values)) for model, values in ranks.items()}
+
+    def printed(stem: str, column: str) -> dict[str, float]:
+        with (REPO_ROOT / "paper" / "tables" / f"{stem}.csv").open(newline="") as handle:
+            return {row["Model"]: float(row[column]) for row in csv.DictReader(handle)}
+
+    for table in (
+        printed("pooling-robustness-appendix", "Avg pooled rank"),
+        printed("quantile-rule-appendix", "Avg piecewise-uniform rank"),
+    ):
+        assert table == pytest.approx(expected, abs=0.00501)
+
+
+@given(st.lists(st.integers(-50, 50), min_size=1, max_size=60), st.integers(1, 100))
+def test_percentile_is_the_nearest_rank(values: list[int], percent: int) -> None:
+    result = build_tables.percentile([float(value) for value in values], percent / 100)
+    share = lambda bound: Fraction(sum(value <= bound for value in values), len(values))  # noqa: E731
+    assert share(result) >= Fraction(percent, 100)
+    smaller = [value for value in values if value < result]
+    assert not smaller or share(max(smaller)) < Fraction(percent, 100)
+
+
+def test_an_all_tied_vector_has_no_spearman_correlation() -> None:
+    noise = [0.4033333333333333, 0.4033333333333334, 0.4033333333333333]
+    assert build_correlates.spearman([1.0, 2.0, 3.0], noise) != build_correlates.spearman([1.0, 2.0, 3.0], [1.0, 2.0, 3.0])
+    assert math.isnan(build_correlates.spearman([1.0, 2.0, 3.0], noise))
+    assert math.isnan(build_correlates.permutation_p([1.0, 2.0, 3.0], noise))
+    keys = ("a", "b", "c")
+    with pytest.raises(ValueError, match="undefined"):
+        build_tables.spearman_rank_correlation(
+            dict(zip(keys, (1.0, 2.0, 3.0))), dict(zip(keys, noise))
+        )
+
+
+def test_a_repeat_of_the_base_prompt_is_not_a_clarification(tmp_path: Path) -> None:
+    results = build_tables.RESULTS_DIR
+    assert build_tables._ran_clarified_prompt(results / "gpt-5.4-armington-clarify-batch15")
+    assert build_tables._ran_clarified_prompt(results / "claude-opus-4.7-ies-clarify-batch15")
+    assert not build_tables._ran_clarified_prompt(results / "claude-opus-4.7-armington-clarify-batch15")
+    mixed = tmp_path / "x-ies-clarify-batch15"
+    mixed.mkdir()
+    (mixed / "runs.csv").write_text("prompt_version\nies-clarify\nv4\n")
+    with pytest.raises(ValueError, match="mixes"):
+        build_tables._ran_clarified_prompt(mixed)
+
+
 def test_ledger_tables_survive_markdown_rendering(tmp_path: Path) -> None:
     for name, rows in (("old", ["A,1", "Mean |x|,2"]), ("new", ["Mean |x|,3", "A,1"])):
         tables = tmp_path / name / "paper" / "tables"
@@ -92,3 +162,12 @@ def test_ledger_tables_survive_markdown_rendering(tmp_path: Path) -> None:
     header = lines.index("| line | row | column | old | new |")
     assert lines[header - 1] == ""
     assert "Mean \\|x\\|" in lines[header + 2]
+
+
+def test_a_removed_row_does_not_shift_the_rows_below_it(tmp_path: Path) -> None:
+    old, new = tmp_path / "old.csv", tmp_path / "new.csv"
+    old.write_text("Model,Value\nA,1\nB,2\nC,3\n")
+    new.write_text("Model,Value\nC,4\nA,1\n")
+    notes, changes = diff_published_numbers.diff_csv(old, new)
+    assert "row removed: B" in notes
+    assert changes == [("4", "C", "Value", "3", "4")]
