@@ -11,6 +11,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from llm_econ_beliefs.model_registry import PANEL_MODEL_IDS
 from llm_econ_beliefs.models import ProviderBatchResult, RunResult
 from llm_econ_beliefs.provider_tags import provider_tag_for_runner
 from llm_econ_beliefs.runner import build_run_grid
@@ -423,6 +424,32 @@ def test_run_v4_new_models_rejects_exact_but_unparsed_grid(
     )
 
     assert run_v4_new_models.main() == 1
+
+
+def test_driver_skips_every_committed_batch_but_the_one_the_readme_names(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+):
+    monkeypatch.setattr(
+        run_v4_new_models.subprocess,
+        "run",
+        lambda command: pytest.fail("a dry run must not start a provider call"),
+    )
+    models = ",".join(PANEL_MODEL_IDS)
+    monkeypatch.setattr(
+        sys, "argv", ["run_v4_new_models.py", "--models", models, "--dry-run"]
+    )
+    run_v4_new_models.main()
+    lines = [line for line in capsys.readouterr().out.splitlines() if " / " in line]
+    rerun = [line.split("] ")[1].split(" (have")[0] for line in lines if "SKIP" not in line]
+
+    assert len(lines) == len(PANEL_MODEL_IDS) * len(run_v4_new_models.BATCHES)
+    assert rerun == ["claude-opus-4.7 / armington-clarify-batch15"]
+    readme = " ".join((REPO_ROOT / "README.md").read_text().split())
+    assert (
+        "Every committed batch does except "
+        "`results/claude-opus-4.7-armington-clarify-batch15`, whose 15 runs "
+        "repeated the base `v4` prompt"
+    ) in readme
 
 
 def test_provider_runner_tags_are_canonical():

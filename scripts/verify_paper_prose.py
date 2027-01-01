@@ -2952,6 +2952,7 @@ def verify_reviewed_claims() -> None:
         return between**2 / (within**2 + between**2) if within or between else 0.0
 
     worst, worst_cell, worst_quarterly = {}, {}, {}
+    tfp_all, tfp_quarterly = {}, {}
     for model in PANEL_MODEL_IDS:
         summary = {
             row["quantity_id"]: share(float(row["within_run_sd"]), float(row["between_run_sd"]))
@@ -2960,9 +2961,10 @@ def verify_reviewed_claims() -> None:
         }
         worst_cell[model], worst[model] = max(summary.items(), key=lambda item: item[1])
         belief = quarterly[model]
-        worst_quarterly[model] = max(
-            {**summary, tfp: share(belief.within_run_sd or 0.0, belief.between_run_sd or 0.0)}.values()
-        )
+        tfp_all[model] = f"{summary[tfp]:.0%}"
+        only = share(belief.within_run_sd or 0.0, belief.between_run_sd or 0.0)
+        tfp_quarterly[model] = f"{only:.0%}" if only >= 0.01 else "under 1%"
+        worst_quarterly[model] = max({**summary, tfp: only}.values())
     scores = {
         row["model"]: row for row in tables.read_csv(results / "correlates-model-summary.csv")
         if row["policybench_within_dollar"] not in ("", "nan")
@@ -2979,11 +2981,20 @@ def verify_reviewed_claims() -> None:
     check(
         "post-hoc correlation without mixed TFP frequencies",
         all(worst_cell[model] == tfp for model in top_four)
-        and "The top four come from TFP persistence" in PAPER
+        and set(top_four) == {"minimax-m3", "gpt-5.4-nano", "qwen-3.7-max", "qwen3.8-max"}
+        and tfp_quarterly["qwen-3.7-max"] == "under 1%"
+        and f"The top four come from TFP persistence, where answers may be annual or quarterly. Counting only quarterly "
+        f"answers there cuts `Qwen 3.7 Max`'s TFP share from `{tfp_all['qwen-3.7-max']}` to under `1%` and `GPT-5.4 nano`'s from "
+        f"`{tfp_all['gpt-5.4-nano']}` to `{tfp_quarterly['gpt-5.4-nano']}`, leaves `MiniMax M3`'s (`{tfp_all['minimax-m3']}` to "
+        f"`{tfp_quarterly['minimax-m3']}`) and `Qwen 3.8 Max`'s (`{tfp_all['qwen3.8-max']}` to "
+        f"`{tfp_quarterly['qwen3.8-max']}`) about the same" in PAPER
+        and f"lowers the TFP share for `gpt-5.4-nano` to `{tfp_quarterly['gpt-5.4-nano']}` and for `qwen-3.7-max` to under `1%`, "
+        f"but leaves `minimax-m3` at `{tfp_quarterly['minimax-m3']}`" in PAPER
         and f"weakens the two correlations to `{overall:.2f}` and `{tax:.2f}`" in PAPER
         and abs(overall) < abs(rho("policybench_within_dollar", worst))
         and abs(tax) < abs(rho("policybench_tax_within_dollar", worst)),
-        f"got {overall:.4f}, {tax:.4f}; top cells {[worst_cell[m] for m in top_four]}",
+        f"got {overall:.4f}, {tax:.4f}; top cells {[worst_cell[m] for m in top_four]}; "
+        f"shares {[(m, tfp_all[m], tfp_quarterly[m]) for m in top_four]}",
     )
 
     # Leave one quantity out of the labor-and-tax subpanel.
@@ -3260,23 +3271,42 @@ def verify_data_section_claims() -> None:
     )
 
     differs = coherent = 0
+    tax_means = []
     for model in PANEL_MODEL_IDS:
         rows = [json.loads(line) for line in (results / f"{model}-elasticities-batch15" / "runs.jsonl").read_text().splitlines()]
         tax = [r["point_estimate"] for r in rows if r["quantity_id"] == tax_id]
         net = [r["point_estimate"] for r in rows if r["quantity_id"] == net_id]
+        tax_means.append(sum(tax) / len(tax))
         if median(net) <= 0:
             continue
         coherent += 1
-        paired = median(-(a / b) / (1 - a / b) for a in tax for b in net)
+        drawn = _build_tables_module()._bootstrap_implied_tau_quantiles(tax, net)[1]
         ratio = median(tax) / median(net)
-        differs += abs(paired - (-ratio / (1 - ratio))) > 1e-9
+        differs += abs(drawn - (-ratio / (1 - ratio))) > 1e-9
+    audit_table = (REPO_ROOT / "paper/tables/cap-gains-convention-audit.md").read_text()
+    printed = re.findall(r"^\| [^|]+ \| [^|]+ \| (-[0-9.]+) \| ([0-9.]+) \| (0\.[0-9]{3}) \[", audit_table, re.M)
+    printed_differs = sum(f"{float(t) / (float(t) - float(n)):.3f}" != shown for t, n, shown in printed)
+    # The headline tables report the mean of the run point estimates: their extremes must match it.
+    extremes = re.search(
+        r"^\| Capital gains realizations elasticity \| [^|]+ \| (-[0-9.]+) \| [^|]+ \| (-[0-9.]+) \|",
+        (REPO_ROOT / "paper/tables/quantity-disagreement.md").read_text(),
+        re.M,
+    )
+    means_match = extremes is not None and [float(x) for x in extremes.groups()] == [
+        round(min(tax_means), 3),
+        round(max(tax_means), 3),
+    ]
     check(
         "paired implied tau versus the run medians",
-        f"across all 225 pairs the two differ for {differs} of the {coherent} sign-consistent models" in PAPER
+        f"in the table, the two differ for {differs} of the {coherent} sign-consistent models" in PAPER
+        and (len(printed), printed_differs) == (coherent, differs)
         and "implied by the two run medians, because" in PAPER
-        and "two pooled medians" not in PAPER + (REPO_ROOT / "paper/tables/cap-gains-convention-audit.md").read_text()
+        and means_match
+        and "not their mean, which is the center that the headline tables report." in PAPER
+        and "not their mean, which is the center that the headline tables report) imply" in audit_table
+        and not re.search("two pooled medians|not (a|the) pooled mixture median", PAPER + audit_table)
         and "Jensen" not in PAPER[: PAPER.find("## Appendix: Correction Details")],
-        f"got {differs} of {coherent}",
+        f"got {differs} of {coherent}; printed {printed_differs} of {len(printed)}; means match {means_match}",
     )
 
     # Each model cost list states its own coverage: main runs only, or with the clarify probes.

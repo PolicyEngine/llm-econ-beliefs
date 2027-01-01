@@ -284,9 +284,13 @@ quantities after seven April models had run: the frontier updates (`gpt-5.5`,
 (`gpt-5.6-sol`, `gpt-5.6-luna`, `gpt-5.6-terra`), the late July additions
 (`grok-4.5`, `kimi-k3`, `gemini-3.6-flash`, `claude-opus-5`), and the
 August additions (`qwen3.8-max`, `inkling`). The driver accepts any
-panel model. It skips every batch that already holds its full grid, which
-all committed models do. To re-elicit a model, work in a disposable
-checkout and first delete its `results/<model>-elasticities-batch15`,
+panel model. It skips a batch that already holds its full grid under the
+batch's own prompt version. Every committed batch does except
+`results/claude-opus-4.7-armington-clarify-batch15`, whose 15 runs repeated
+the base `v4` prompt, so running the driver on `claude-opus-4.7` calls the
+provider for that batch and, once the 15 new runs are complete, overwrites
+it. To re-elicit a model, work in a disposable checkout and first delete its
+`results/<model>-elasticities-batch15`,
 `results/<model>-armington-clarify-batch15`, and
 `results/<model>-ies-clarify-batch15` directories. Then run:
 
