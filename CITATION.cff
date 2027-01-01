@@ -8,7 +8,7 @@ authors:
 repository-code: "https://github.com/PolicyEngine/llm-econ-beliefs"
 url: "https://policyengine.org/ai-beliefs"
 license: MIT
-date-released: "2026-12-25"
+date-released: "2027-01-01"
 keywords:
   - large language models
   - economic elasticities
@@ -17,7 +17,7 @@ keywords:
   - optimal taxation
 abstract: >-
   Elicitation harness, 12,090-run dataset, and paper studying the
-  prompt-conditioned response distributions that 31 frontier large
+  prompt-conditioned response distributions that 31 large
   language models from ten organizations produce when asked about 26
   economic quantities, most of them elasticities, under a fixed
   structured-output protocol with 15 repeated runs per model-quantity

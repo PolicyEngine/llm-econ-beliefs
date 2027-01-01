@@ -686,7 +686,7 @@ def verify_no_hidden_text() -> None:
         "manuscript hides no text",
         not hidden
         and headings
-        == ["## Correction (2026-12-25) {.unnumbered}", "## Appendix: Correction Details"],
+        == ["## Correction (2027-01-01) {.unnumbered}", "## Appendix: Correction Details"],
         f"found {hidden}, headings {headings}",
     )
 
@@ -719,8 +719,119 @@ def verify_sibling_surfaces() -> None:
     )
 
 
+def verify_surface_consistency() -> None:
+    """Corrected claims that tables, READMEs and the site repeat."""
+    from collections import Counter
+
+    from llm_econ_beliefs.model_registry import (
+        FRONTIER_MODEL_IDS,
+        MODEL_REGISTRY,
+        MODEL_REGISTRY_BY_ID,
+        PANEL_MODEL_IDS,
+    )
+    from llm_econ_beliefs.registry import get_quantity
+
+    # A16: how many answers each OpenAI request asked for.
+    harness = {row["Model"]: row["Sampling"] for row in read_rows("harness-disclosure")}
+    wrong = {}
+    for model in MODEL_REGISTRY:
+        sampling = harness[model.display_label]
+        if "answers per request" not in sampling:
+            continue
+        log = REPO_ROOT / "results" / f"{model.model_id}-elasticities-batch15" / "requests.jsonl"
+        sizes = Counter(json.loads(line)["batch_size"] for line in log.read_text().splitlines())
+        stated = {5: "5 answers per request"} | ({1: f"(1 for the {sizes[1]} re-elicited runs)"} if sizes[1] else {})
+        if set(sizes) != set(stated) or sampling != "temperature 1.0, " + " ".join(stated.values()):
+            wrong[model.model_id] = (sampling, dict(sizes))
+    check("A16 answers per request match the request logs", not wrong, f"{wrong}")
+
+    # A9: the LTCG envelope's parts, and nothing between the sum and the cutoff.
+    tables = _build_tables_module()
+    cutoff = tables.CAP_GAINS_LTCG_TAU_RANGE[1]
+    envelope = round(0.20 + 0.038 + 0.133, 3)
+    medians = [
+        float(row["Implied tau median [90%]"].split()[0])
+        for row in read_rows("cap-gains-convention-audit")
+        if row["Implied tau median [90%]"][0].isdigit()
+    ]
+    a9_note = (TABLES / "cap-gains-convention-audit.md").read_text().split("\n|", 1)[0]
+    check(
+        "A9 LTCG envelope and cutoff",
+        len(medians) == 30
+        and not any(cutoff < value <= envelope for value in medians)
+        and f"together `{envelope}`, which the table rounds to a cutoff of `{cutoff}`; no model's median falls between "
+        "the two" in PAPER
+        and f"federal LTCG plus NIIT plus a top state rate, {envelope}, rounded to {cutoff}" in a9_note,
+        f"envelope {envelope}, cutoff {cutoff}, nearest {min(medians, key=lambda value: abs(value - envelope))}",
+    )
+
+    # Table 3 and the text describe the taxable-income band the same way.
+    eti = next(r for r in read_rows("benchmark-comparison-labor-tax") if r["Quantity"] == "Elasticity of taxable income")
+    source = " ".join(eti.values())
+    check(
+        "Table 3 taxable-income band source",
+        "[0.25, 0.5]" in source
+        and "survey range 0.12-0.40; the lower anchor is near its midpoint" in source
+        and "upper half" not in source
+        and abs(0.25 - (0.12 + 0.40) / 2) <= 0.011
+        and "starts at `0.25`, near the middle of the" in PAPER,
+    )
+
+    # Site metadata: one frontier model per organization, not 31.
+    site = {
+        path.relative_to(REPO_ROOT).as_posix(): " ".join(path.read_text().split())
+        for path in (REPO_ROOT / "dashboard" / "src").rglob("*.ts*")
+    }
+    site["CITATION.cff"] = " ".join((REPO_ROOT / "CITATION.cff").read_text().split())
+    site["README.md"] = " ".join((REPO_ROOT / "README.md").read_text().split())
+    frontier = Counter(MODEL_REGISTRY_BY_ID[model].organization for model in FRONTIER_MODEL_IDS)
+    counted = [p for p, text in site.items() if re.search(r"(modelCount\}|\b31) frontier", text)]
+    check(
+        "frontier describes one model per organization",
+        set(frontier.values()) == {1} and len(frontier) < len(PANEL_MODEL_IDS) and not counted,
+        f"31 called frontier in {counted}",
+    )
+
+    # The sibling page names both definitions the models received.
+    sibling = "tax.capital_gains_realizations.elasticity.net_of_tax_rate"
+    definitions: Counter[str] = Counter()
+    for model in PANEL_MODEL_IDS:
+        path = REPO_ROOT / "results" / f"{model}-elasticities-batch15" / "runs.jsonl"
+        for run in map(json.loads, path.read_text().splitlines()):
+            if run["quantity_id"] == sibling:
+                definitions[next(part for part in run["prompt"].split("\n") if part.startswith("- Definition:"))] += 1
+    (current, _), (earlier, _) = definitions.most_common()
+    page = site["dashboard/src/app/quantities/[slug]/page.tsx"]
+    quoted = re.search(r"&ldquo;(epsilon_netoftax approximately.*?)&rdquo;", page)
+    check(
+        "sibling page discloses the earlier definition",
+        sorted(definitions.values()) == [105, 360]
+        and get_quantity(sibling).description in current
+        and quoted is not None
+        and quoted[1] in earlier
+        and quoted[1] not in current,
+        f"{sorted(definitions.values())}",
+    )
+
+
 def verify_other_table_corrections() -> None:
     note = _correction_note()
+    sizes = {
+        commit: {
+            len(list(csv.DictReader((_git_show(f"paper/tables/{stem}.csv", commit) or "").splitlines())))
+            for stem in ("toy-top-rate-labor-tax", "top-rate-robustness")
+        }
+        for commit in ("e17d305", "f8f4508")
+    }
+    static = "paper/tables/flat-tax-demogrant-appendix.csv"
+    check(
+        "dates of the microdata tables",
+        sizes == {"e17d305": {17}, "f8f4508": {31}}
+        and _git_show(static, "e17d305") == _read_exact(REPO_ROOT / static)
+        and "That run produced Table A12 and the Pareto parameter in Tables 4 and A13, which covered 17 models then, have "
+        "covered all 31 since August 8, and still use it" in note,
+        f"got {sizes}",
+    )
     old = {r["Runs used"]: r for r in _rows_at("paper/tables/stability-appendix.csv")}
     new = {r["Runs used"]: r for r in read_rows("stability-appendix")}
     columns = [c for c in new["5"] if c.startswith("90th pct")]
@@ -1362,9 +1473,10 @@ def verify_wording_comparison_tables() -> None:
     rho = gem_tax_o / gem_net_o
     plug_in = -rho / (1 - rho)
     check(
-        "appendix quotes Gemini's internal rates and the plug-in complement",
-        f"near `{backwards_rate:.2f}`" in PAPER
-        and f"(`{corrected_rate:.2f}`)" in PAPER
+        "appendix quotes Gemini's implied rates and the plug-in complement",
+        f"satisfies the original wording's backwards identity at a tax rate of `{backwards_rate:.2f}`" in PAPER
+        and f"satisfies the corrected identity at `{corrected_rate:.2f}`" in PAPER
+        and "it does not show which rate or formula the model used" in PAPER
         and f"plug-in `{plug_in:.2f}`" in PAPER,
         f"rates {backwards_rate:.3f}, {corrected_rate:.3f}, plug-in {plug_in:.3f}",
     )
@@ -2619,9 +2731,11 @@ def verify_front_note() -> None:
         float(r["ETI median [90%]"].split("[")[1].split(",")[0]) < 0.10 for r in read_rows("toy-top-rate-labor-tax")
     )
     spend, openrouter_july, _ = _logged_spend()
+    pooled_width = next(r for r in country_new if r["outcome"].startswith("Avg interval-width rank"))
+    stated_china, stated_us, stated_p = _stated_width_contrast()
     cost_old = re.search(r"for `\$([0-9.]+)` of request-log-tracked spend", published)
     n_models = len({model for model, _ in now})
-    expected = f"""## Correction (2026-12-25) {{.unnumbered}}
+    expected = f"""## Correction (2027-01-01) {{.unnumbered}}
 
 The version of this paper posted in August 2026 contained errors in its data processing and its text. This version corrects the ones listed here and in the appendix on correction details.
 
@@ -2630,7 +2744,7 @@ The version of this paper posted in August 2026 contained errors in its data pro
 - **Rankings.** The most elastic model in each subpanel is unchanged. The labor-and-tax runner-up is now {" and ".join(labor_new[1])} (published: {" and ".join(labor_old[1])}), and the macro-and-trade runner-up is a tie between {" and ".join(sorted(macro_new[1], reverse=True))} (published: {" and ".join(macro_old[1])} alone). The ranking code also broke some exact ties and ranked rounded interval widths, which moves some average ranks slightly.
 - **Variance and correlation.** Appendix Table A15 and the run-consistency correlations used the variance of the runs' point estimates where they should have used the variance of run means. Appendix Table A3 called its correlations Spearman but did not rank the average ranks first; the lowest is now `{rho_new}` (published: `{rho_old}`).
 - **Counts and costs.** The panel holds {len(now) * 15:,} successful main-panel runs; the Data section said 11,310. Its request logs, clarify probes included, record `${spend:.2f}` of spend; the Data section said `${cost_old.group(1) if cost_old else None}` and left out {words.get(len(openrouter_july))} models and April probes whose logs do record costs.
-- **Statements that contradicted the paper's own data.** {words.get(unsampled, "?").capitalize()} Claude models ran without a temperature setting, not three. {words.get(low_p05, "?").capitalize()} models have an elasticity-of-taxable-income p05 below `0.10` in Table 4, where the text said none did. The PolicyBench association and the US-lab versus Chinese-lab gaps in top rates and taxable-income elasticities are smaller now than at earlier panel sizes, but they did not shrink at every step. Lab country is heavily confounded with serving path, not perfectly as the note to Table 7 said. Claude Sonnet 4.6 did use the backwards conversion formula that the April 19 prompt stated; the appendix said it did not. The Chinese-lab models do not state wider intervals than the US-lab models; their pooled intervals, which also reflect movement between runs, are wider. The microdata behind Table 4 and Appendix Tables A12 and A13 are PolicyEngine's Populace US 2024 file, not the Enhanced CPS.
+- **Statements that contradicted the paper's own data.** {words.get(unsampled, "?").capitalize()} Claude models ran without a temperature setting, not three. {words.get(low_p05, "?").capitalize()} models have an elasticity-of-taxable-income p05 below `0.10` in Table 4, where the text said none did. The PolicyBench association and the US-lab versus Chinese-lab gaps in top rates and taxable-income elasticities are smaller now than at earlier panel sizes, but they did not shrink at every step. Lab country is heavily confounded with serving path, not perfectly as the note to Table 7 said. Claude Sonnet 4.6 did use the backwards conversion formula that the April 19 prompt stated; the appendix said it did not. The text said that Chinese-lab models state wider intervals. Their pooled intervals, which also reflect movement between runs, are wider (median width rank `{float(pooled_width['china_median']):.1f}` against `{float(pooled_width['us_median']):.1f}` for US-lab models); the widths they state within a run differ much less (`{stated_china:.1f}` against `{stated_us:.1f}`, permutation $p = {stated_p:.2f}$). The microdata behind Table 4 and Appendix Tables A12 and A13 are PolicyEngine's Populace US 2024 file, not the Enhanced CPS.
 
 Three groups of retained answers still await a methodology call. Each is kept as stored. The appendix on correction details describes them, gives their effects, and lists the smaller text corrections; `paper/corrections/2026-09-25-changed-numbers.md` in the repository lists every changed table cell.
 """
@@ -2680,11 +2794,69 @@ def _logged_spend() -> tuple[float, dict[str, float], dict[str, float]]:
     return sum(parts.values()), openrouter_july, parts
 
 
+def _median_contrast_p(china: list[float], us: list[float]) -> float:
+    """Exact two-sided group-label permutation p for a difference in medians.
+
+    Walks the pooled values in order and counts assignments by where each
+    group's middle values land, so it covers all C(31, 7) label assignments
+    without listing them.
+    """
+    from collections import Counter
+    from statistics import median
+
+    pooled = sorted([*china, *us])
+    size = len(china)
+    middles = [((n - 1) // 2, n // 2) for n in (size, len(us))]
+    states: Counter[tuple[int, tuple, tuple]] = Counter({(0, (), ()): 1})
+    for position, value in enumerate(pooled):
+        following: Counter[tuple[int, tuple, tuple]] = Counter()
+        for (taken, left, right), ways in states.items():
+            if taken < size:
+                kept = left + (value,) * middles[0].count(taken)
+                following[taken + 1, kept, right] += ways
+            if position - taken < len(us):
+                kept = right + (value,) * middles[1].count(position - taken)
+                following[taken, left, kept] += ways
+        states = following
+    observed = abs(median(china) - median(us))
+    hits = sum(
+        ways for (_, left, right), ways in states.items() if abs(sum(left) / 2 - sum(right) / 2) >= observed - 1e-12
+    )
+    return hits / sum(states.values())
+
+
+def _stated_width_contrast() -> tuple[float, float, float]:
+    """Median average rank of the widths stated within a run: China, US, p."""
+    from collections import defaultdict
+    from statistics import median
+
+    from llm_econ_beliefs.model_registry import MODEL_REGISTRY_BY_ID, ORGANIZATION_COUNTRY, PANEL_MODEL_IDS
+
+    tables = _build_tables_module()
+    widths: dict[str, dict[str, list[float]]] = defaultdict(lambda: defaultdict(list))
+    for model in PANEL_MODEL_IDS:
+        path = REPO_ROOT / "results" / f"{model}-elasticities-batch15" / "runs.jsonl"
+        for run in map(json.loads, path.read_text().splitlines()):
+            quantiles = run["quantiles"] or {}
+            if tables.quantity_panel(run["quantity_id"]) == "canonical" and {"p05", "p95"} <= set(quantiles):
+                widths[run["quantity_id"]][model].append(quantiles["p95"] - quantiles["p05"])
+    ranks: dict[str, list[float]] = defaultdict(list)
+    for cell in widths.values():
+        for model, rank in tables.average_ranks({m: _mean(v) for m, v in cell.items()}, reverse=False).items():
+            ranks[model].append(rank)
+    groups: dict[str, list[float]] = defaultdict(list)
+    for model, values in ranks.items():
+        groups[ORGANIZATION_COUNTRY[MODEL_REGISTRY_BY_ID[model].organization]].append(_mean(values))
+    assert set(groups) == {"us", "china"} and len(widths) == 13, sorted(groups)
+    return median(groups["china"]), median(groups["us"]), _median_contrast_p(groups["china"], groups["us"])
+
+
 def verify_reviewed_claims() -> None:
     """Statements a full review found false, bound to a recomputation."""
     from collections import Counter, defaultdict
     from statistics import median
 
+    from llm_econ_beliefs import parse_belief_response
     from llm_econ_beliefs.aggregate import aggregate_beliefs
     from llm_econ_beliefs.model_registry import PANEL_MODEL_IDS
     from llm_econ_beliefs.registry import get_quantity
@@ -2705,7 +2877,10 @@ def verify_reviewed_claims() -> None:
     tfp = "macro.tfp_persistence.ar1"
 
     def frequency(run: dict) -> str:
-        text = (run["interpretation"] or "").lower()
+        # One answer lost its parsed interpretation; its raw text still has it.
+        # Another gives the annual equivalent of its quarterly coefficient.
+        raw = re.search(r'"interpretation":\s*"([^"]*)"', run["raw_response"])
+        text = (run["interpretation"] or (raw[1] if raw else "")).lower().replace("annual-equivalent", "")
         return ("quarterly" if "quarter" in text else "") + ("annual" if "annual" in text else "")
 
     counts: Counter[str] = Counter()
@@ -2731,8 +2906,9 @@ def verify_reviewed_claims() -> None:
     )
     check(
         "TFP answers mix frequencies",
-        f"`{counts['quarterly']}` of the `{sum(counts.values())}` answers are explicitly quarterly and "
-        f"`{counts['annual']}` annual, and {NUMBER_WORDS[mixed]} models mix the two. Among quarterly answers alone "
+        f"`{counts['quarterly']}` of the `{sum(counts.values())}` answers are explicitly quarterly, "
+        f"`{counts['annual']}` are annual, and `{counts['quarterlyannual']}` name no single frequency; "
+        f"{NUMBER_WORDS[mixed]} models mix quarterly and annual answers. Among quarterly answers alone "
         f"the ratio is `{ratio:.2f}`" in PAPER,
         f"got {dict(counts)}, {mixed} mixed, ratio {ratio:.3f}",
     )
@@ -2794,30 +2970,13 @@ def verify_reviewed_claims() -> None:
     )
 
     # Widths the models state within a run, by lab country.
-    ranks: dict[str, list[float]] = defaultdict(list)
-    for quantity in {row.quantity_id for row in canonical}:
-        stated = {
-            model: _mean(
-                [
-                    run["quantiles"]["p95"] - run["quantiles"]["p05"]
-                    for run in rows
-                    if run["quantity_id"] == quantity and {"p05", "p95"} <= set(run["quantiles"] or {})
-                ]
-            )
-            for model, rows in runs.items()
-        }
-        for model, rank in tables.average_ranks(stated, reverse=False).items():
-            ranks[model].append(rank)
-    average = {model: sum(values) / len(values) for model, values in ranks.items()}
-    chinese = {"deepseek-v4-pro", "qwen-3.7-max", "kimi-k2.6", "glm-5.2", "minimax-m3", "kimi-k3", "qwen3.8-max"}
-    china = median(average[m] for m in chinese)
-    us = median(rank for m, rank in average.items() if m not in chinese)
+    china, us, p_value = _stated_width_contrast()
     check(
         "stated widths by lab country",
-        f"ranked on the widths the models state within a run, the gap nearly vanishes, at `{china:.1f}` versus `{us:.1f}`"
-        in PAPER
-        and "models state wider intervals" not in PAPER.replace("do not state wider intervals", ""),
-        f"got {china:.2f} versus {us:.2f}",
+        f"ranked on the widths the models state within a run, the gap shrinks to `{china:.1f}` versus `{us:.1f}`, "
+        f"$p = {p_value:.2f}$" in PAPER
+        and "not state wider" not in PAPER,
+        f"got {china:.2f} versus {us:.2f}, p {p_value:.4f}",
     )
 
     # Causes of the archived failures.
@@ -2840,16 +2999,28 @@ def verify_reviewed_claims() -> None:
             for line in path.read_text().splitlines()
         )
 
+    # Inkling answers the parser of the day rejected, replayed through today's.
+    readable = []
+    for line in (results / "inkling-elasticities-batch15" / "failed-runs-archive.jsonl").read_text().splitlines():
+        failure = json.loads(line)
+        if cause(str(failure.get("error"))) == "content":
+            try:
+                readable.append(parse_belief_response(failure["raw_response"], quantity_id=failure["quantity_id"]))
+            except ValueError:
+                pass
     july = causes({"deepseek-v4-pro", "qwen-3.7-max", "kimi-k2.6", "glm-5.2", "minimax-m3"})
     august = causes({"qwen3.8-max", "inkling"})
     check(
         "causes of archived failures",
         f"make up `{july['dns']:,}` of the `{sum(july.values()):,}` failure records" in PAPER
         and f"`{august['credit']:,}` of the `{sum(august.values()):,}` were credit errors, `{august['dns']}` DNS failures, "
-        f"`{august['harness']}` other harness or rate-limit errors, and `{august['content']}` `inkling` responses" in PAPER
+        f"`{august['harness']}` other harness or rate-limit errors, and `{august['content']}` `inkling` responses that the "
+        f"parser then in use rejected; {NUMBER_WORDS[len(readable)]} of the `{august['content']}` did hold a full answer, "
+        "in malformed JSON that the corrected parser reads" in PAPER
+        and all(len(answer.quantiles or {}) == 5 for answer in readable)
         and not august["other"]
         and causes({"qwen3.8-max"}) == Counter(credit=220),
-        f"got {july}, {august}",
+        f"got {july}, {august}, {len(readable)} readable",
     )
 
     # Scope, timing and calibration statements.
@@ -2913,7 +3084,9 @@ def verify_data_section_claims() -> None:
         and f"against `${original_five:.2f}` in their logs" in PAPER
         and len(july) == 6
         and f"`${parts['openrouter-july']:.2f}` in total. It also left out `${parts['april-probes']:.2f}` for April's clarify probes. "
-        f"Adding both raises the recorded spend from `$85.17` to `${spend:.2f}`" in details,
+        f"Adding both raises the recorded spend from `${spend - parts['openrouter-july'] - parts['april-probes']:.2f}`, "
+        f"which the paper printed as `$85.17`, to `${spend:.2f}`" in details
+        and "for `$85.17` of request-log-tracked spend" in " ".join((_git_show("paper/paper.qmd") or "").split()),
         f"got {spend:.4f} {({k: round(v, 4) for k, v in parts.items()})}",
     )
     from llm_econ_beliefs.pricing import OPENAI_MODEL_PRICING
@@ -2935,7 +3108,9 @@ def verify_data_section_claims() -> None:
         f"{len(unpriced)} replacement requests for `gpt-5.5`, whose logged tokens imply `${imputed:.2f}`" in PAPER
         and f"its {len(unpriced)} replacement requests, which would add about ${imputed:.2f}" in page
         and f"the {len(unpriced)} replacement requests for `gpt-5.5` logged no cost; at list prices they would add about ${imputed:.2f}"
-        in readme,
+        in readme
+        and f"without {len(unpriced)} replacement requests that would add about ${imputed:.2f} at list prices"
+        in " ".join((REPO_ROOT / "dashboard/src/app/models/[slug]/page.tsx").read_text().split()),
         f"got {len(unpriced)} requests, {imputed:.4f}",
     )
     main_cost = {
@@ -3177,6 +3352,7 @@ def main() -> int:
     verify_other_table_corrections()
     verify_no_hidden_text()
     verify_sibling_surfaces()
+    verify_surface_consistency()
     verify_armington_delta()
     verify_variance_median_range()
     verify_resampling_panel_median()

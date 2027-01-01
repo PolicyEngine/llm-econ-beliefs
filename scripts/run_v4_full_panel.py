@@ -1,4 +1,6 @@
-"""Drive the v4 full-panel rerun across all 11 models.
+"""Drive the v4 main panel for the 17 models served through native APIs or LiteLLM.
+
+The default roster is the 11 April models plus the six July frontier additions.
 
 Each model-batch runs in its own subprocess so a hung LiteLLM call
 can be killed at the OS level without wedging the whole run.

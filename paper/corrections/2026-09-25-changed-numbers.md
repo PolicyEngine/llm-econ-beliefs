@@ -3,7 +3,7 @@
 Old: `22b4cee (origin/main before the correction; results/ and paper/ identical to 959a9d0)`  
 New: `this branch (regenerated)`
 
-2875 cells changed across 121 CSV files; 24 Markdown tables changed (shown as line diffs).
+2876 cells changed across 121 CSV files; 24 Markdown tables changed (shown as line diffs).
 
 ## `paper/tables/armington-clarify-delta.csv` (7 cells)
 
@@ -20,12 +20,13 @@ New: `this branch (regenerated)`
 | 27 | Inkling / [0.7158, 5.05] / [0, 5.681] | Change | -0.18 | -0.233 |
 | 27 | Inkling / [0.7158, 5.05] / [0, 5.681] | Clarified pooled 90% interval | [0, 5.681] | [0, 5.709] |
 
-## `paper/tables/benchmark-comparison-labor-tax.csv` (3 cells)
+## `paper/tables/benchmark-comparison-labor-tax.csv` (4 cells)
 
 | line | row | column | old | new |
 |---|---|---|---|---|
 | 2 | Capital gains realizations elasticity / [-1, -0.2] / 30 / 31 | Models in range | 30 / 31 | 31 / 31 |
 | 2 | Capital gains realizations elasticity / [-1, -0.2] / 30 / 31 | Model max center | 0.01 | -0.327 |
+| 3 | Elasticity of taxable income / [0.25, 0.5] / 28 / 31 | Benchmark sources | Gruber and Saez 2002 (high-income estimates); Saez, Slemrod, and Giertz 2012 (survey range 0.12-0.40, upper half) | Saez, Slemrod, and Giertz 2012 (survey range 0.12-0.40; the lower anchor is near its midpoint); Gruber and Saez 2002 (high-income estimates, which the upper anchor reflects) |
 | 6 | Income elasticity of labor supply / [-0.15, -0.05] / 26 / 31 | Model max center | 0.011 | -0.001 |
 
 ## `paper/tables/cap-gains-convention-audit.csv` (9 cells)
@@ -98,7 +99,7 @@ New: `this branch (regenerated)`
 
 | line | row | column | old | new |
 |---|---|---|---|---|
-| 2 | GPT-5.5 / OpenAI Chat Completions / strict JSON schema | Sampling | temperature 1.0, batched n <= 8 | temperature 1.0, 5 answers per request |
+| 2 | GPT-5.5 / OpenAI Chat Completions / strict JSON schema | Sampling | temperature 1.0, batched n <= 8 | temperature 1.0, 5 answers per request (1 for the 40 re-elicited runs) |
 | 3 | GPT-5.6 Sol / OpenAI Chat Completions / strict JSON schema | Sampling | temperature 1.0, batched n <= 8 | temperature 1.0, 5 answers per request |
 | 4 | GPT-5.6 Luna / OpenAI Chat Completions / strict JSON schema | Sampling | temperature 1.0, batched n <= 8 | temperature 1.0, 5 answers per request |
 | 5 | GPT-5.6 Terra / OpenAI Chat Completions / strict JSON schema | Sampling | temperature 1.0, batched n <= 8 | temperature 1.0, 5 answers per request |
@@ -3524,9 +3525,11 @@ New: `this branch (regenerated)`
 ## `paper/tables/benchmark-comparison-labor-tax.md` (Markdown)
 
 ```diff
-@@ -5 +5 @@
+@@ -5,2 +5,2 @@
 -| Capital gains realizations elasticity | [-1, -0.2] | 30 / 31 | -0.93 | 0.01 | Dowd, McClelland, and Muthitacharoen 2015; Burman and Randolph 1994; CBO/JCT medium-run convention |
+-| Elasticity of taxable income | [0.25, 0.5] | 28 / 31 | 0.335 | 0.554 | Gruber and Saez 2002 (high-income estimates); Saez, Slemrod, and Giertz 2012 (survey range 0.12-0.40, upper half) |
 +| Capital gains realizations elasticity | [-1, -0.2] | 31 / 31 | -0.93 | -0.327 | Dowd, McClelland, and Muthitacharoen 2015; Burman and Randolph 1994; CBO/JCT medium-run convention |
++| Elasticity of taxable income | [0.25, 0.5] | 28 / 31 | 0.335 | 0.554 | Saez, Slemrod, and Giertz 2012 (survey range 0.12-0.40; the lower anchor is near its midpoint); Gruber and Saez 2002 (high-income estimates, which the upper anchor reflects) |
 @@ -9 +9 @@
 -| Income elasticity of labor supply | [-0.15, -0.05] | 26 / 31 | -0.107 | 0.011 | CBO 2012; Blundell and MaCurdy 1999; Imbens, Rubin, and Sacerdote 2001 (marginal propensity to earn, converted to an elasticity) |
 +| Income elasticity of labor supply | [-0.15, -0.05] | 26 / 31 | -0.107 | -0.001 | CBO 2012; Blundell and MaCurdy 1999; Imbens, Rubin, and Sacerdote 2001 (marginal propensity to earn, converted to an elasticity) |
@@ -3537,7 +3540,7 @@ New: `this branch (regenerated)`
 ```diff
 @@ -1 +1 @@
 -Note: Both capital-gains-realizations conventions elicited independently under prompt v4. Under the identity epsilon_taxrate = -(tau / (1 - tau)) * epsilon_netoftax, any model whose two answers are jointly consistent with a single tau prior implies one specific tau. The implied-tau column reports the median and 90 percent interval of 1000 bootstrap draws that independently sample one tax-rate run and one net-of-tax-rate run from the 15 runs of each; this is not the plug-in ratio of medians, which differs from the bootstrap median because tau = -rho / (1 - rho) is nonlinear in rho (Jensen's inequality). The band flag is computed against the bootstrap median. 'LTCG-rate consistent' marks an implied median tau in [0.15, 0.37] (U.S. top-bracket long-term-capital-gains envelope, federal LTCG plus NIIT plus high state); 'ordinary-income-rate consistent' marks (0.37, 0.55] (federal ordinary-income top plus high state); 'plausible sign, outside bands' marks (0, 1) outside both windows; and 'out of band' marks a non-positive or > 1 median tau. The shared-tau coherence column flags the joint sign pattern of the two pooled medians: a model with (tax < 0, net > 0) is sign-consistent with the identity, whereas (both positive, both negative, or reversed) indicates that the two answers are not jointly consistent with a single tau prior — either because the model holds two independent literature anchors, or because one convention was answered with the opposite sign.
-+Note: Both capital-gains-realizations conventions elicited independently under prompt v4. Under the identity epsilon_taxrate = -(tau / (1 - tau)) * epsilon_netoftax, any model whose two answers are jointly consistent with a single tau prior implies one specific tau. The implied-tau column reports the median and 90 percent interval of 1000 bootstrap draws that independently sample one tax-rate run and one net-of-tax-rate run from the 15 runs of each; this can differ from the tau that the two pooled medians imply, because the median of ratios formed pair by pair is generally not the ratio of the two medians. The band flag is computed against the bootstrap median. 'LTCG-rate consistent' marks an implied median tau in [0.15, 0.37] (U.S. top-bracket long-term-capital-gains envelope, federal LTCG plus NIIT plus high state); 'ordinary-income-rate consistent' marks (0.37, 0.55] (federal ordinary-income top plus high state); 'plausible sign, outside bands' marks (0, 1) outside both windows; and 'out of band' marks a non-positive or > 1 median tau. The shared-tau coherence column flags the joint sign pattern of the two pooled medians: (tax < 0, net > 0) is the conventional pattern, and any such pair implies some tau in (0, 1). Two medians of the same sign fit no tau in (0, 1). Reversed signs (tax > 0, net < 0) would fit one, but would say that realizations rise with the tax rate.
++Note: Both capital-gains-realizations conventions elicited independently under prompt v4. Under the identity epsilon_taxrate = -(tau / (1 - tau)) * epsilon_netoftax, any model whose two answers are jointly consistent with a single tau prior implies one specific tau. The implied-tau column reports the median and 90 percent interval of 1000 bootstrap draws that independently sample one tax-rate run and one net-of-tax-rate run from the 15 runs of each; this can differ from the tau that the two pooled medians imply, because the median of ratios formed pair by pair is generally not the ratio of the two medians. The band flag is computed against the bootstrap median. 'LTCG-rate consistent' marks an implied median tau in [0.15, 0.37] (U.S. top-bracket long-term-capital-gains envelope: federal LTCG plus NIIT plus a top state rate, 0.371, rounded to 0.37); 'ordinary-income-rate consistent' marks (0.37, 0.55] (federal ordinary-income top plus high state); 'plausible sign, outside bands' marks (0, 1) outside both windows; and 'out of band' marks a non-positive or > 1 median tau. The shared-tau coherence column flags the joint sign pattern of the two pooled medians: (tax < 0, net > 0) is the conventional pattern, and any such pair implies some tau in (0, 1). Two medians of the same sign fit no tau in (0, 1). Reversed signs (tax > 0, net < 0) would fit one, but would say that realizations rise with the tax rate.
 @@ -3 +3 @@
 -| Model | Organization | epsilon w.r.t. tax rate (median) | epsilon w.r.t. net-of-tax rate (median) | Implied tau median [90%] | Share of draws in (0, 1) | Shared-tau coherence | Band (LTCG [0.15, 0.37], ordinary-income [0.37, 0.55]) |
 +| Model | Organization | epsilon w.r.t. tax rate (median) | epsilon w.r.t. net-of-tax rate (median) | Implied tau median [90%] | Share of draws in (0, 1) | Shared-tau coherence | Band (LTCG [0.15, 0.37], ordinary-income (0.37, 0.55]) |
@@ -3664,7 +3667,7 @@ New: `this branch (regenerated)`
 -| Claude Opus 5 | native Anthropic API | strict JSON schema | 32000 | none accepted (provider default) | adaptive, on by default (provider default) | claude-opus-5 | alias |
 -| Claude Opus 4.7 | LiteLLM | forced function call | 1200 | temperature 1.0 | off (provider default) | claude-opus-4-7 | alias |
 -| Claude Sonnet 4.6 | LiteLLM | forced function call | 1200 | temperature 1.0 | off (provider default) | claude-sonnet-4-6 | alias |
-+| GPT-5.5 | OpenAI Chat Completions | strict JSON schema | 1200 (8000 for the 40 re-elicited runs) | temperature 1.0, 5 answers per request | provider default effort | gpt-5.5 | alias |
++| GPT-5.5 | OpenAI Chat Completions | strict JSON schema | 1200 (8000 for the 40 re-elicited runs) | temperature 1.0, 5 answers per request (1 for the 40 re-elicited runs) | provider default effort | gpt-5.5 | alias |
 +| GPT-5.6 Sol | OpenAI Chat Completions | strict JSON schema | 8000 | temperature 1.0, 5 answers per request | provider default effort | gpt-5.6-sol | alias |
 +| GPT-5.6 Luna | OpenAI Chat Completions | strict JSON schema | 8000 | temperature 1.0, 5 answers per request | provider default effort | gpt-5.6-luna | alias |
 +| GPT-5.6 Terra | OpenAI Chat Completions | strict JSON schema | 8000 | temperature 1.0, 5 answers per request | provider default effort | gpt-5.6-terra | alias |

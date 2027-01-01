@@ -2,7 +2,7 @@ Note: Per-model generation-harness configuration. The repeated-run design is the
 
 | Model | Provider path | Output mechanism | Completion budget | Sampling | Reasoning config | API identifier | Identifier type |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| GPT-5.5 | OpenAI Chat Completions | strict JSON schema | 1200 (8000 for the 40 re-elicited runs) | temperature 1.0, 5 answers per request | provider default effort | gpt-5.5 | alias |
+| GPT-5.5 | OpenAI Chat Completions | strict JSON schema | 1200 (8000 for the 40 re-elicited runs) | temperature 1.0, 5 answers per request (1 for the 40 re-elicited runs) | provider default effort | gpt-5.5 | alias |
 | GPT-5.6 Sol | OpenAI Chat Completions | strict JSON schema | 8000 | temperature 1.0, 5 answers per request | provider default effort | gpt-5.6-sol | alias |
 | GPT-5.6 Luna | OpenAI Chat Completions | strict JSON schema | 8000 | temperature 1.0, 5 answers per request | provider default effort | gpt-5.6-luna | alias |
 | GPT-5.6 Terra | OpenAI Chat Completions | strict JSON schema | 8000 | temperature 1.0, 5 answers per request | provider default effort | gpt-5.6-terra | alias |

@@ -21,7 +21,7 @@ export function generateMetadata() {
   const modelCount = getSummaryData().stats.modelCount;
   return {
     title: "AI beliefs · PolicyEngine",
-    description: `What ${modelCount} frontier language models answer when asked for economic elasticities: interval charts, run-level responses, and the paper.`,
+    description: `What ${modelCount} language models answer when asked for economic elasticities: interval charts, run-level responses, and the paper.`,
   };
 }
 
@@ -115,7 +115,7 @@ export default function Home() {
         title="AI beliefs about economic parameters"
         lede={
           <>
-            When you ask a frontier language model for the elasticity of
+            When you ask a large language model for the elasticity of
             taxable income, it answers with a number and an uncertainty band.
             This project elicits those answers systematically —{" "}
             {data.stats.modelCount} models, 26 quantities, 15 runs

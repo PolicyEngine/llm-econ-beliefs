@@ -43,7 +43,7 @@ export async function generateMetadata({ params }: PageProps) {
   const modelCount = getSummaryData().stats.modelCount;
   return {
     title: `${quantity.quantityName} · AI beliefs · PolicyEngine`,
-    description: `What ${modelCount} frontier language models answer for the ${quantity.quantityName.toLowerCase()}: pooled centers, 90 percent intervals, and all ${15 * modelCount} run-level responses.`,
+    description: `What ${modelCount} language models answer for the ${quantity.quantityName.toLowerCase()}: pooled centers, 90 percent intervals, and all ${15 * modelCount} run-level responses.`,
   };
 }
 
@@ -98,6 +98,12 @@ export default async function QuantityPage({ params }: PageProps) {
 
   const runCount = ordered.reduce(
     (total, summary) => total + summary.nSuccessfulRuns,
+    0,
+  );
+
+  const repairedRunCount = modelRuns.reduce(
+    (total, entry) =>
+      total + entry.runs.filter((run) => run.quantilesRepaired).length,
     0,
   );
 
@@ -165,6 +171,19 @@ export default async function QuantityPage({ params }: PageProps) {
             >
               {definition.description}
             </p>
+            {isConventionSibling && verbatimPrompt ? (
+              <p
+                className="mt-1.5 max-w-3xl text-xs leading-relaxed"
+                style={{ color: "var(--muted-foreground)" }}
+              >
+                This is the definition {verbatimPrompt.modelCount} of the{" "}
+                {verbatimPrompt.totalModels} models received. The other{" "}
+                {verbatimPrompt.otherWordingCount} received an earlier one
+                whose last clause stated the conversion identity backwards:
+                &ldquo;epsilon_netoftax approximately equal to minus
+                epsilon_taxrate times tau / (1 - tau).&rdquo;
+              </p>
+            ) : null}
             <dl
               className="mt-3 grid gap-y-1.5 text-xs"
               style={{ color: "var(--muted-foreground)" }}
@@ -177,7 +196,7 @@ export default async function QuantityPage({ params }: PageProps) {
                     style={{ color: "var(--foreground)" }}
                     dangerouslySetInnerHTML={{ __html: formula }}
                   />
-                  <span> (shorthand for display; the models received only the prose definition above)</span>
+                  <span> (shorthand for display; the models received only a prose definition)</span>
                 </div>
               ) : null}
               <div>
@@ -248,7 +267,11 @@ export default async function QuantityPage({ params }: PageProps) {
           >
             Dot: pooled center (mean of run point estimates). Bar: pooled 90
             percent mixture interval. Faint underlay: each run&apos;s elicited
-            p05–p95. Models sorted by center; color = provider family. Filters
+            p05–p95.
+            {repairedRunCount > 0
+              ? ` In ${repairedRunCount} of the ${runCount} runs the model listed its quantiles out of order; the underlay shows the repaired values the paper uses.`
+              : ""}{" "}
+            Models sorted by center; color = provider family. Filters
             change which models render; the axis stays fixed to the full
             panel.
           </p>

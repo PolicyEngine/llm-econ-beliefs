@@ -12,7 +12,9 @@ from __future__ import annotations
 
 import csv
 import math
+import re
 import sys
+from dataclasses import replace
 from fractions import Fraction
 from pathlib import Path
 
@@ -138,6 +140,56 @@ def test_an_all_tied_vector_has_no_spearman_correlation() -> None:
         )
 
 
+def test_one_pair_has_no_spearman_correlation() -> None:
+    with pytest.raises(ValueError, match="fewer than two"):
+        build_tables.spearman_rank_correlation({"a": 1.0, "b": 2.0}, {"a": 3.0})
+
+
+def test_resampled_width_ranks_average_ties(tmp_path: Path) -> None:
+    """Two models whose runs are all identical tie in every resample (A14)."""
+    row = next(
+        row
+        for row in build_tables.read_comparison_rows(build_tables.MAIN_COMPARISON_PATH)
+        if row.quantity_id == "trade.armington_elasticity.import_domestic"
+    )
+    with (Path(row.source_dir) / "runs.csv").open(newline="") as handle:
+        reader = csv.DictReader(handle)
+        run = next(r for r in reader if r["quantity_id"] == row.quantity_id)
+        fields = reader.fieldnames or []
+    with (tmp_path / "runs.csv").open("w", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fields)
+        writer.writeheader()
+        writer.writerows([run] * 15)
+    tied = [replace(row, model_name=name, source_dir=str(tmp_path)) for name in ("gpt-5.4", "claude-opus-4.7")]
+    table = build_tables.build_resampling_stability_table(tied, n_resamples=5)
+    column = next(column for column in table[0] if "rank" in column.lower())
+    assert len(table) == 2
+    assert all(float(value) == 1.5 for entry in table for value in re.findall(r"[0-9.]+", str(entry[column])))
+
+
+@pytest.mark.parametrize(
+    ("tax", "net", "coherence", "tau"),
+    [(-0.5, 1.0, "sign-consistent", 1 / 3), (0.5, -1.0, "reversed", 1 / 3), (-0.5, -1.0, "both negative", None), (0.5, 1.0, "both positive", None)],
+)
+def test_opposite_signs_imply_a_tax_rate(
+    monkeypatch: pytest.MonkeyPatch, tax: float, net: float, coherence: str, tau: float | None
+) -> None:
+    """Reversed signs fit a tau in (0, 1) as well; only matching signs fit none."""
+    monkeypatch.setattr(build_tables, "_load_cap_gains_run_points", lambda _: ([tax] * 15, [net] * 15))
+    comparison = build_tables.read_comparison_rows(build_tables.MAIN_COMPARISON_PATH)
+    rows = [row for row in comparison if row.model_name == "gpt-5.4"]
+    (entry,) = build_tables.build_cap_gains_convention_audit_table(rows)
+    band = next(value for column, value in entry.items() if column.startswith("Band"))
+    assert str(entry["Shared-tau coherence"]).startswith(coherence)
+    if tau is None:
+        assert entry["Implied tau median [90%]"] == "— (premise fails)"
+        assert band == "not identified"
+    else:
+        assert entry["Implied tau median [90%]"] == f"{tau:.3f} [{tau:.3f}, {tau:.3f}]"
+        assert entry["Share of draws in (0, 1)"] == "100%"
+        assert band == "LTCG-rate consistent"
+
+
 def test_a_repeat_of_the_base_prompt_is_not_a_clarification(tmp_path: Path) -> None:
     results = build_tables.RESULTS_DIR
     assert build_tables._ran_clarified_prompt(results / "gpt-5.4-armington-clarify-batch15")
@@ -148,6 +200,12 @@ def test_a_repeat_of_the_base_prompt_is_not_a_clarification(tmp_path: Path) -> N
     (mixed / "runs.csv").write_text("prompt_version\nies-clarify\nv4\n")
     with pytest.raises(ValueError, match="mixes"):
         build_tables._ran_clarified_prompt(mixed)
+    other = tmp_path / "x-armington-clarify-batch15"
+    other.mkdir()
+    for version in ("ies-clarify", "clarify", ""):
+        (other / "runs.csv").write_text(f'prompt_version\n"{version}"\n')
+        with pytest.raises(ValueError, match="mislabels"):
+            build_tables._ran_clarified_prompt(other)
 
 
 def test_ledger_tables_survive_markdown_rendering(tmp_path: Path) -> None:

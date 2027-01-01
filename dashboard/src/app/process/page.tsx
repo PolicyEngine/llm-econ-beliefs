@@ -291,7 +291,8 @@ export default function ProcessPage() {
             the GPT-5.6 family, and 40 replacement requests for GPT-5.5 record
             no cost. The table below uses
             list-price estimates only, so it shows an em dash, not a zero,
-            for those models and for the OpenRouter ones. Dispersion among
+            for Claude Opus 5, the GPT-5.6 family, and the OpenRouter models;
+            GPT-5.5 shows the cost of its other requests. Dispersion among
             the models with estimates is large — the most
             expensive, Claude Fable 5, whose always-on reasoning is billed
             as output tokens, costs roughly 290 times the cheapest, Grok 4.1

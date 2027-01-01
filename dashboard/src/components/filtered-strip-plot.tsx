@@ -202,6 +202,11 @@ export function FilteredStripPlot({
           valueFormatter={
             percent ? (value) => `${value.toFixed(1)}%` : undefined
           }
+          widthFormatter={
+            percent
+              ? (value) => `${value.toFixed(1)} percentage points`
+              : undefined
+          }
         />
       ) : (
         <p className="py-4 text-sm" style={{ color: "var(--muted-foreground)" }}>

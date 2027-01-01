@@ -124,7 +124,7 @@ ROUGH_LITERATURE_BENCHMARKS = {
     "tax.elasticity_of_taxable_income.top_earners": {
         "lower": 0.25,
         "upper": 0.50,
-        "source": "Gruber and Saez 2002 (high-income estimates); Saez, Slemrod, and Giertz 2012 (survey range 0.12-0.40, upper half)",
+        "source": "Saez, Slemrod, and Giertz 2012 (survey range 0.12-0.40; the lower anchor is near its midpoint); Gruber and Saez 2002 (high-income estimates, which the upper anchor reflects)",
     },
 }
 
@@ -576,8 +576,8 @@ def main() -> int:
                 "medians imply, because the median of ratios formed pair by pair is generally not the ratio "
                 "of the two medians. The band flag is computed against the "
                 "bootstrap median. 'LTCG-rate consistent' marks an implied median tau in [0.15, 0.37] "
-                "(U.S. top-bracket long-term-capital-gains envelope, federal LTCG plus NIIT plus high "
-                "state); 'ordinary-income-rate consistent' marks (0.37, 0.55] (federal ordinary-income "
+                "(U.S. top-bracket long-term-capital-gains envelope: federal LTCG plus NIIT plus a top state rate, "
+                "0.371, rounded to 0.37); 'ordinary-income-rate consistent' marks (0.37, 0.55] (federal ordinary-income "
                 "top plus high state); 'plausible sign, outside bands' marks (0, 1) outside both "
                 "windows; and 'out of band' marks a non-positive or > 1 median tau. The shared-tau "
                 "coherence column flags the joint sign pattern of the two pooled medians: (tax < 0, net > 0) is "
@@ -1215,11 +1215,10 @@ def _ran_clarified_prompt(batch_dir: Path) -> bool:
     instead of testing the clarification.
     """
     versions = {row["prompt_version"] for row in read_csv(batch_dir / "runs.csv")}
-    expected = batch_dir.name.rsplit("-batch15", 1)[0]
-    clarified = {version for version in versions if expected.endswith(version)}
-    if clarified and clarified != versions:
-        raise ValueError(f"{batch_dir} mixes prompt versions {sorted(versions)}")
-    return bool(clarified)
+    family = re.fullmatch(r".+-((?:armington|ies)-clarify)-batch15", batch_dir.name)
+    if family is None or versions not in ({family[1]}, {"v4"}):
+        raise ValueError(f"{batch_dir} mixes or mislabels prompt versions {sorted(versions)}")
+    return versions == {family[1]}
 
 
 def build_armington_delta_table() -> list[dict[str, object]]:
@@ -1465,17 +1464,19 @@ def build_cap_gains_convention_audit_table(
             coherence = "both negative"
         else:
             coherence = "reversed (tax>0, net<0)"
-        sign_consistent = coherence.startswith("sign-consistent")
+        # Opposite signs in either direction invert to a tau in (0, 1); two
+        # medians of the same sign do not.
+        opposite_signs = not coherence.startswith("both")
 
         tau_p05, tau_p50, tau_p95, tau_share_unit = _bootstrap_implied_tau_quantiles(
             tax_rate_points, net_points
         )
 
-        # The identity's premise (opposite signs) fails for non-sign-consistent
-        # rows, so no implied tau is defined for them; and a bootstrap
+        # The identity's premise (opposite signs) fails for same-sign rows, so
+        # no implied tau is defined for them; and a bootstrap
         # distribution with substantial mass outside (0, 1) straddles the
         # rho = 1 pole, so its median is not a stable summary.
-        if not sign_consistent:
+        if not opposite_signs:
             implied_tau_cell = "— (premise fails)"
             share_cell = "—"
             band_flag = "not identified"
@@ -2103,7 +2104,7 @@ def spearman_rank_correlation(
 ) -> float:
     keys = sorted(set(left) & set(right))
     if len(keys) < 2:
-        return 1.0
+        raise ValueError("Spearman correlation is undefined with fewer than two pairs")
 
     left_ranks = average_ranks({key: left[key] for key in keys}, reverse=False)
     right_ranks = average_ranks({key: right[key] for key in keys}, reverse=False)
@@ -2353,7 +2354,7 @@ def format_markdown_cell(header: str, value: object) -> str:
 
 HARNESS_DISCLOSURE_ROWS: list[dict[str, str]] = [
     # Serving-provider path is registry-derived; rows hold the remaining harness fields.
-    {"model": "gpt-5.5", "mechanism": "strict JSON schema", "budget": "1200 (8000 for the 40 re-elicited runs)", "sampling": "temperature 1.0, 5 answers per request", "reasoning": "provider default effort", "identifier": "gpt-5.5", "id_type": "alias"},
+    {"model": "gpt-5.5", "mechanism": "strict JSON schema", "budget": "1200 (8000 for the 40 re-elicited runs)", "sampling": "temperature 1.0, 5 answers per request (1 for the 40 re-elicited runs)", "reasoning": "provider default effort", "identifier": "gpt-5.5", "id_type": "alias"},
     {"model": "gpt-5.6-sol", "mechanism": "strict JSON schema", "budget": "8000", "sampling": "temperature 1.0, 5 answers per request", "reasoning": "provider default effort", "identifier": "gpt-5.6-sol", "id_type": "alias"},
     {"model": "gpt-5.6-luna", "mechanism": "strict JSON schema", "budget": "8000", "sampling": "temperature 1.0, 5 answers per request", "reasoning": "provider default effort", "identifier": "gpt-5.6-luna", "id_type": "alias"},
     {"model": "gpt-5.6-terra", "mechanism": "strict JSON schema", "budget": "8000", "sampling": "temperature 1.0, 5 answers per request", "reasoning": "provider default effort", "identifier": "gpt-5.6-terra", "id_type": "alias"},

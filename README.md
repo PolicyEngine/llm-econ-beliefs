@@ -204,10 +204,12 @@ covers many of the paper's numbers, not all of them.
 Three tables also need PolicyEngine-US microdata: Table 4 and Appendix
 Table A13 calibrate a Pareto tail from it, and Appendix Table A12 runs a
 static reform on it. Point `POLICYENGINE_US_REPO` at a policyengine-us
-checkout with an installed `.venv` (or set `POLICYENGINE_US_PYTHON` to its
-interpreter). The committed versions date from July 7, 2026, and the build
-did not record its PolicyEngine-US version, so expect small differences
-in those three tables; the other tables rebuild exactly. Without
+checkout with an installed `.venv` (and, if its interpreter is elsewhere,
+set `POLICYENGINE_US_PYTHON` too). The committed calibration and Table A12
+date from a July 7, 2026, run that did not record its PolicyEngine-US
+version, so expect small differences in those three tables and in the
+top-rate figures that Tables 5 and 7 take from the same calibration. The
+other tables rebuild exactly. Without
 PolicyEngine-US, `build_tables.py` prints a loud warning, builds Table 4
 and Table A13 with the fallback `a = 1.5`, skips Table A12, and leaves the
 committed `results/top-rate-calibration.json` untouched, so
