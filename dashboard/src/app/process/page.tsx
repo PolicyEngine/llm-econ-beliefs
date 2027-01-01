@@ -226,8 +226,11 @@ export default function ProcessPage() {
               </a>{" "}
               verifies every cell against the exact 15-run parsed grid before
               anything downstream runs. Failed slots re-run as fresh
-              draws. The first 58 July failures survive only as entries in a
-              manifest; later failures are archived whole.
+              draws. The first 58 July failures were replaced in place: a
+              manifest lists them, and the request logs still hold the usage
+              records of the eight GPT-5.5 requests behind 40 of them. Later
+              failures are archived with their prompts and error messages;
+              only nine of those records also keep the model&apos;s answer.
             </li>
             <li>
               <span style={cellStyle}>

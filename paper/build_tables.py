@@ -341,8 +341,8 @@ def main() -> int:
             stem="armington-clarify-delta",
             rows=armington_delta,
             note=(
-                "Change in the Armington elasticity after a longer clarification. The base prompt already names the top-level import-versus-domestic elasticity; the clarification adds that it is not source-country or sector-level substitution. "
-                "Claude Opus 4.7 is left out: its follow-up runs repeated the base prompt, so they do not test the clarification."
+                "Change in the Armington elasticity after a longer clarification. The base prompt already names the top-level import-versus-domestic elasticity; the clarification adds that it is not source-country or sector-level substitution."
+                + _base_prompt_note(ARMINGTON_CLARIFY_STEM)
             ),
         )
     if ies_delta:
@@ -351,6 +351,7 @@ def main() -> int:
             rows=ies_delta,
             note=(
                 "Change in the intertemporal elasticity of substitution after a longer clarification. The base prompt already asks for the annual macro-calibration IES for nondurable consumption, distinct from risk aversion; the clarification adds that it is not a generic inverse-CRRA or asset-pricing object."
+                + _base_prompt_note(IES_CLARIFY_STEM)
             ),
         )
     if tool_use:
@@ -1221,6 +1222,19 @@ def _ran_clarified_prompt(batch_dir: Path) -> bool:
     return versions == {family[1]}
 
 
+def _base_prompt_note(stem: str) -> str:
+    """Name each model left out because its follow-up repeated the base prompt."""
+    return "".join(
+        f" {model_label(model_name)} is left out: its follow-up runs repeated the base prompt, "
+        "so they do not test the clarification."
+        for model_name in dict.fromkeys(
+            row["model_name"] for row in read_csv(MAIN_COMPARISON_PATH)
+        )
+        if (RESULTS_DIR / f"{model_name}-{stem}" / "summary.csv").exists()
+        and not _ran_clarified_prompt(RESULTS_DIR / f"{model_name}-{stem}")
+    )
+
+
 def build_armington_delta_table() -> list[dict[str, object]]:
     rows = read_csv(MAIN_COMPARISON_PATH)
     old_by_model = {
@@ -1708,7 +1722,7 @@ class UnroundedIntervals:
     The comparison CSV prints each interval to four significant digits, which
     can reorder models with nearly equal widths. The endpoints therefore come
     from the ``summary.csv`` of the run directory each row names; the printed
-    interval must still agree with them.
+    interval, center and run count must still agree with it.
     """
 
     def __init__(self, path: Path) -> None:
@@ -1732,6 +1746,12 @@ class UnroundedIntervals:
                 f"{self.path} is stale for {row['model_name']} {row['quantity_id']}: "
                 f"{column} {row[column]} versus {printed} in {source_dir}/summary.csv"
             )
+        for name in ("pooled_point_estimate", "n_successful_runs"):
+            if float(row[name]) != float(summary[name]):
+                raise ValueError(
+                    f"{self.path} is stale for {row['model_name']} {row['quantity_id']}: "
+                    f"{name} {row[name]} versus {summary[name]} in {source_dir}/summary.csv"
+                )
         return lower, upper
 
 

@@ -14,8 +14,10 @@ import {
   loadCostRows,
   loadGatedComparisonModelIds,
   loadModelRegistry,
+  loadSlimRuns,
   loadVerbatimPrompt,
   orderedModelNames,
+  quantilesInAnswer,
   tieAveragedRanks,
 } from "./site-data";
 
@@ -286,6 +288,38 @@ describe("archived-prompt disclosure (real results tree)", () => {
     expect(prompt!.otherWordingCount).toBeGreaterThan(0);
     expect(prompt!.modelCount).toBeGreaterThan(prompt!.otherWordingCount);
     expect(prompt!.text).toContain("if and only if");
+  });
+});
+
+describe("runs the parser misread (real results tree)", () => {
+  test("only Gemini 3.5 Flash's second IES run carries what the model wrote", () => {
+    const written = (quantityId: string, modelName: string) =>
+      loadSlimRuns(quantityId, modelName)
+        .filter((run) => run.quantilesWritten !== null)
+        .map((run) => [run.runIndex, run.quantilesWritten]);
+    const ies = "household.intertemporal_elasticity_of_substitution";
+    expect(loadSlimRuns(ies, "gemini-3.5-flash")).toHaveLength(15);
+    expect(written(ies, "gemini-3.5-flash")).toEqual([
+      [2, [0.1, 0.5, 1, 1.5, 2]],
+    ]);
+    expect(written(ies, "gpt-5.5")).toEqual([]);
+    // A run whose quantiles were put back in order has its own note.
+    const repaired = loadSlimRuns(
+      "tax.capital_gains_realizations.elasticity",
+      "deepseek-v4-pro",
+    );
+    expect(repaired.some((run) => run.quantilesRepaired)).toBe(true);
+    expect(repaired.every((run) => run.quantilesWritten === null)).toBe(true);
+  });
+
+  test("an answer without all five quantiles reads as null", () => {
+    expect(quantilesInAnswer(null)).toBeNull();
+    expect(quantilesInAnswer('{"p05": 0.1, "p25": 0.2}')).toBeNull();
+    expect(
+      quantilesInAnswer(
+        '{"p05": -1 .5, "p25": -1e-3, "p50": 0, "p75": 2, "p95": 3.25}',
+      ),
+    ).toEqual([-1.5, -0.001, 0, 2, 3.25]);
   });
 });
 

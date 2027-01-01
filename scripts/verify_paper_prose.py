@@ -3176,6 +3176,40 @@ def verify_data_section_claims() -> None:
     )
     check("process page states the tracked cost", page.count(f"${spend:.2f}") == 2, f"expected {spend:.2f} twice")
 
+    replaced, first_attempts, covered = 0, 0, 0
+    with (results / "failure-manifest.csv").open(newline="") as handle:
+        for cell in csv.DictReader(handle):
+            replaced += int(cell["n_replaced"])
+            ids = set(re.findall(r"[^\s;|,]+", cell["replacement_request_ids"]))
+            log = results / f"{cell['model']}-{cell['batch']}" / "requests.jsonl"
+            kept = [
+                row
+                for row in map(json.loads, filter(str.strip, log.read_text().split("\n")))
+                if row["quantity_id"] == cell["quantity_id"] and row["request_id"] not in ids
+            ]
+            # Completions asked for beyond the answers that were kept are failed ones.
+            failed = sum(row["batch_size"] for row in kept) - (15 - int(cell["n_replaced"]))
+            covered += failed
+            first_attempts += failed / kept[0]["batch_size"] if kept else 0
+    archived = [
+        json.loads(line)
+        for path in results.rglob("failed-runs-archive.jsonl")
+        for line in path.read_text().split("\n")
+        if line.strip()
+    ]
+    answered = sum(bool(row.get("raw_response")) for row in archived)
+    words = {8: "eight", 9: "nine"}
+    check(
+        "process page on failed runs",
+        f"The first {replaced} July failures were replaced in place: a manifest lists them, and the request logs "
+        f"still hold the usage records of the {words.get(first_attempts)} GPT-5.5 requests behind {covered} of them. "
+        "Later failures are archived with their prompts and error messages; "
+        f"only {words.get(answered)} of those records also keep the model&apos;s answer."
+        in page
+        and all(row["prompt"] and row["error"] for row in archived),
+        f"got {replaced} failures, {first_attempts} requests, {covered} runs, {answered} archived answers",
+    )
+
     outside, batches, unlogged = 0, {}, []
     for model in PANEL_MODEL_IDS:
         for line in (results / f"{model}-elasticities-batch15" / "runs.jsonl").read_text().splitlines():

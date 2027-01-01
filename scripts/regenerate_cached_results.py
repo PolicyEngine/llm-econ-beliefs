@@ -4,9 +4,10 @@ For every ``results/**/runs.jsonl`` this script:
 
 1. re-parses each successful row's retained ``raw_response`` and, where any
    parsed field differs from the stored one, rewrites that row's parsed
-   fields in ``runs.jsonl`` and ``runs.csv`` (all other rows keep their exact
-   bytes);
-2. recomputes each ``summary.csv`` row's scientific fields (counts, pooled
+   fields in ``runs.jsonl`` (all other rows keep their exact bytes);
+2. writes ``runs.csv`` out again from those records, so a stale, missing or
+   misplaced CSV row is repaired even when no record changed;
+3. recomputes each ``summary.csv`` row's scientific fields (counts, pooled
    center and interval, SDs, REML and Bayes columns) with
    ``summarize_run_results``, keeping usage and cost columns and any
    committed value that the recomputation matches to 1e-12.
@@ -133,28 +134,22 @@ def reparse_rows(lines: list[str]) -> tuple[list[str], list[int], list[tuple[int
     return updated, changed, rejected
 
 
-def patch_runs_csv(path: Path, jsonl_lines: list[str], changed: list[int]) -> str:
-    """Rewrite only the runs.csv rows for changed records, in the file's schema."""
-    text = _read(path)
-    rows = list(csv.reader(io.StringIO(text, newline="")))
-    header = rows[0]
-    record_lines = [line for line in jsonl_lines if line.strip()]
-    changed_records = {
-        sum(1 for line in jsonl_lines[: number - 1] if line.strip()) for number in changed
-    }
-    if len(rows) - 1 != len(record_lines):
-        raise RuntimeError(f"{path}: {len(rows) - 1} CSV rows vs {len(record_lines)} records")
+def project_runs_csv(path: Path, jsonl_lines: list[str]) -> str:
+    """Write the JSONL records out as runs.csv, in the committed file's columns."""
+    header = next(csv.reader(io.StringIO(_read(path), newline="")))
     output = io.StringIO(newline="")
     writer = csv.writer(output)
-    for position, row in enumerate(rows):
-        record_index = position - 1
-        if record_index in changed_records:
-            record = json.loads(record_lines[record_index])
-            values = dict(record)
-            values["quantiles"] = json.dumps(record.get("quantiles") or {}, sort_keys=True)
-            values["citations"] = " | ".join(record.get("citations") or [])
-            row = ["" if values.get(name) is None else str(values[name]) for name in header]
-        writer.writerow(row)
+    writer.writerow(header)
+    for line in jsonl_lines:
+        if not line.strip():
+            continue
+        record = json.loads(line)
+        values = dict(record)
+        values["quantiles"] = json.dumps(record.get("quantiles") or {}, sort_keys=True)
+        values["citations"] = " | ".join(record.get("citations") or [])
+        writer.writerow(
+            ["" if values.get(name) is None else str(values[name]) for name in header]
+        )
     return output.getvalue()
 
 
@@ -233,9 +228,8 @@ def main(argv: list[str] | None = None) -> int:
         if changed:
             changed_rows += len(changed)
             outputs[runs_path] = "\n".join(updated)
-            runs_csv = directory / "runs.csv"
-            if runs_csv.exists():
-                outputs[runs_csv] = patch_runs_csv(runs_csv, updated, changed)
+        # Every time, not only after a re-parse: the tables read this file.
+        outputs[directory / "runs.csv"] = project_runs_csv(directory / "runs.csv", updated)
         summary = patch_summary_csv(directory / "summary.csv", updated, directory / "requests.jsonl")
         if summary is not None:
             outputs[directory / "summary.csv"] = summary

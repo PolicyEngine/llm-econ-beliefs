@@ -70,12 +70,16 @@ def test_comparison_rows_carry_unrounded_interval_endpoints() -> None:
     assert any(row.pooled_lower != float(f"{row.pooled_lower:.4g}") for row in rows)
 
 
-def test_a_stale_comparison_interval_is_refused(tmp_path: Path) -> None:
+@pytest.mark.parametrize(
+    ("column", "value"),
+    [("pooled_90_interval", "[-9, 9]"), ("pooled_point_estimate", "9"), ("n_successful_runs", "14")],
+)
+def test_a_stale_comparison_row_is_refused(tmp_path: Path, column: str, value: str) -> None:
     with build_tables.MAIN_COMPARISON_PATH.open(newline="") as handle:
         reader = csv.DictReader(handle)
         first = next(reader)
         fields = reader.fieldnames or []
-    first["pooled_90_interval"] = "[-9, 9]"
+    first[column] = value
     stale = tmp_path / "comparison.csv"
     with stale.open("w", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=fields)
@@ -207,6 +211,22 @@ def test_a_repeat_of_the_base_prompt_is_not_a_clarification(tmp_path: Path) -> N
         (other / "runs.csv").write_text(f'prompt_version\n"{version}"\n')
         with pytest.raises(ValueError, match="mislabels"):
             build_tables._ran_clarified_prompt(other)
+
+
+def test_the_clarifier_note_names_only_models_that_repeated_the_base_prompt(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    assert build_tables._base_prompt_note(build_tables.IES_CLARIFY_STEM) == ""
+    assert build_tables._base_prompt_note(build_tables.ARMINGTON_CLARIFY_STEM) == (
+        " Claude Opus 4.7 is left out: its follow-up runs repeated the base prompt, "
+        "so they do not test the clarification."
+    )
+    batch = tmp_path / f"claude-opus-4.7-{build_tables.ARMINGTON_CLARIFY_STEM}"
+    batch.mkdir()
+    (batch / "summary.csv").write_text("")
+    (batch / "runs.csv").write_text("prompt_version\narmington-clarify\n")
+    monkeypatch.setattr(build_tables, "RESULTS_DIR", tmp_path)
+    assert build_tables._base_prompt_note(build_tables.ARMINGTON_CLARIFY_STEM) == ""
 
 
 def test_ledger_tables_survive_markdown_rendering(tmp_path: Path) -> None:

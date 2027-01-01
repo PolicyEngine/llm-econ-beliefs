@@ -162,6 +162,18 @@ function RunList({ entry }: { entry: ModelRuns }) {
                 model wrote.
               </p>
             ) : null}
+            {run.quantilesWritten ? (
+              <p
+                className="mt-1.5 pl-[3.75rem] text-xs leading-relaxed"
+                style={{ color: "var(--muted-foreground)" }}
+              >
+                This answer wrote its numbers with spaces inside them, and the
+                parser misread them at collection. The model wrote the
+                quantiles {run.quantilesWritten.join(", ")}. The paper still
+                uses the values shown and says so in its appendix on
+                correction details.
+              </p>
+            ) : null}
             {run.reasoningSummary ? (
               <p
                 className="mt-1.5 pl-[3.75rem] text-sm leading-relaxed"

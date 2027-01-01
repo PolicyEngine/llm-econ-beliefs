@@ -13,6 +13,7 @@ import type {
   DashboardSummaryData,
   ModelSummary,
   QuantitySummary,
+  RunDetail,
 } from "@/lib/dashboard-types";
 import { compareModelNames } from "@/lib/model-meta";
 
@@ -412,7 +413,32 @@ export interface SlimRun {
   /** The answer listed its quantiles out of order; the stored values are
    *  the repaired ones, not the ones the model wrote. */
   quantilesRepaired: boolean;
+  /** The five quantiles the model wrote, when the parser misread them at
+   *  collection and the stored values differ; otherwise null. */
+  quantilesWritten: number[] | null;
   reasoningSummary: string | null;
+}
+
+const QUANTILE_KEYS = ["p05", "p25", "p50", "p75", "p95"] as const;
+
+/** Read the quantiles straight from an answer, ignoring whitespace, which
+ *  one answer put inside its numbers ("0 .5"). Null unless all five are there. */
+export function quantilesInAnswer(rawResponse: string | null): number[] | null {
+  const text = (rawResponse ?? "").replace(/\s/g, "");
+  const values = QUANTILE_KEYS.map((key) =>
+    text.match(new RegExp(`"${key}":(-?\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?)`)),
+  );
+  return values.every((match) => match !== null)
+    ? values.map((match) => Number(match[1]))
+    : null;
+}
+
+function misreadQuantiles(run: RunDetail): number[] | null {
+  if (run.quantilesRepaired) return null;
+  const written = quantilesInAnswer(run.rawResponse);
+  return written?.some((value, index) => value !== run.quantiles[QUANTILE_KEYS[index]])
+    ? written
+    : null;
 }
 
 let cachedSummaryData: DashboardSummaryData | null = null;
@@ -462,6 +488,7 @@ export function loadSlimRuns(
       p75: run.quantiles["p75"] ?? null,
       p95: run.quantiles["p95"] ?? null,
       quantilesRepaired: run.quantilesRepaired,
+      quantilesWritten: misreadQuantiles(run),
       reasoningSummary: run.reasoningSummary,
     }));
 }

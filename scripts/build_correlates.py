@@ -603,7 +603,7 @@ def kruskal_wallis(groups: list[list[float]]) -> tuple[float, float]:
         h += size * (mean_rank - (n + 1) / 2) ** 2
     h *= 12 / (n * (n + 1))
     tie_correction = 1 - sum(
-        count**3 - count for count in Counter(all_values).values()
+        count**3 - count for count in Counter(map(rank_key, all_values)).values()
     ) / (n**3 - n)
     if tie_correction == 0:
         return float("nan"), float("nan")
@@ -875,9 +875,9 @@ def organization_block_permutation(
 
     xs = [float(row[PRIMARY_PREDICTOR_KEY]) for row in rows]
     ys = [float(row[PRIMARY_OUTCOME_KEY]) for row in rows]
-    if not correlation_inputs_are_valid(xs, ys):
-        return float("nan"), float("nan"), 0
     observed_rho = spearman(xs, ys)
+    if not math.isfinite(observed_rho):
+        return float("nan"), float("nan"), 0
 
     organizations_by_size: dict[int, list[str]] = defaultdict(list)
     for organization, organization_rows in by_organization.items():
