@@ -101,9 +101,13 @@ export default async function QuantityPage({ params }: PageProps) {
     0,
   );
 
-  const repairedRunCount = modelRuns.reduce(
+  // Repaired quantiles all take one value, and a zero-length line draws nothing.
+  const collapsedRunCount = modelRuns.reduce(
     (total, entry) =>
-      total + entry.runs.filter((run) => run.quantilesRepaired).length,
+      total +
+      entry.runs.filter(
+        (run) => run.quantilesRepaired && run.p05 === run.p95,
+      ).length,
     0,
   );
 
@@ -268,8 +272,8 @@ export default async function QuantityPage({ params }: PageProps) {
             Dot: pooled center (mean of run point estimates). Bar: pooled 90
             percent mixture interval. Faint underlay: each run&apos;s elicited
             p05–p95.
-            {repairedRunCount > 0
-              ? ` In ${repairedRunCount} of the ${runCount} runs the model listed its quantiles out of order; the underlay shows the repaired values the paper uses.`
+            {collapsedRunCount > 0
+              ? ` ${collapsedRunCount} of the ${runCount} runs ${collapsedRunCount === 1 ? "has" : "have"} no visible underlay: the model listed its quantiles out of order, and the paper's repair sets all five to one value.`
               : ""}{" "}
             Models sorted by center; color = provider family. Filters
             change which models render; the axis stays fixed to the full
@@ -383,10 +387,9 @@ export default async function QuantityPage({ params }: PageProps) {
               style={{ color: "var(--muted-foreground)" }}
             >
               Pooled centers average the 15 stored point estimates on each side. The comparison is
-              not a pure wording experiment — the April 21 re-elicitation also
-              moved to the per-quantity harness that added request logging,
-              and two days elapsed — so wording is confounded with harness
-              path and time (paper, Appendix Tables A18–A19).
+              not a pure wording experiment — two days elapsed between the
+              elicitations, so wording is confounded with time (paper,
+              Appendix Tables A18–A19).
               {tauMovers.length > 0 ? (
                 <>
                   {" "}

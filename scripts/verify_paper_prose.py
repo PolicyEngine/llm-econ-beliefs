@@ -734,16 +734,34 @@ def verify_surface_consistency() -> None:
     # A16: how many answers each OpenAI request asked for.
     harness = {row["Model"]: row["Sampling"] for row in read_rows("harness-disclosure")}
     wrong = {}
-    for model in MODEL_REGISTRY:
+    openai = [model for model in MODEL_REGISTRY if model.organization == "openai"]
+    for model in openai:
         sampling = harness[model.display_label]
-        if "answers per request" not in sampling:
-            continue
         log = REPO_ROOT / "results" / f"{model.model_id}-elasticities-batch15" / "requests.jsonl"
         sizes = Counter(json.loads(line)["batch_size"] for line in log.read_text().splitlines())
         stated = {5: "5 answers per request"} | ({1: f"(1 for the {sizes[1]} re-elicited runs)"} if sizes[1] else {})
         if set(sizes) != set(stated) or sampling != "temperature 1.0, " + " ".join(stated.values()):
             wrong[model.model_id] = (sampling, dict(sizes))
-    check("A16 answers per request match the request logs", not wrong, f"{wrong}")
+    check("A16 answers per request match the request logs", len(openai) == 7 and not wrong, f"{len(openai)} models, {wrong}")
+
+    # The quantity charts draw each run's p05-p95; a repaired run has no length.
+    flat = [
+        (run["quantiles_repaired"], len(set(run["quantiles"].values())))
+        for model in PANEL_MODEL_IDS
+        for run in map(
+            json.loads,
+            (REPO_ROOT / "results" / f"{model}-elasticities-batch15" / "runs.jsonl").read_text().splitlines(),
+        )
+        if run["quantiles"] and run["quantiles"].get("p05") == run["quantiles"].get("p95") is not None
+    ]
+    chart_page = (REPO_ROOT / "dashboard/src/app/quantities/[slug]/page.tsx").read_text()
+    check(
+        "quantity charts disclose the runs they cannot draw",
+        flat == [(True, 1)] * 7
+        and "no visible underlay: the model listed its quantiles out of order, and the paper's repair sets all five to "
+        "one value" in chart_page,
+        f"got {flat}",
+    )
 
     # A9: the LTCG envelope's parts, and nothing between the sum and the cutoff.
     tables = _build_tables_module()
@@ -1396,8 +1414,9 @@ def verify_wording_comparison_prose() -> None:
         and "Appendix Tables A18-A19 run it" in PAPER,
     )
     check(
-        "appendix discloses the harness-path confound",
-        "wording is confounded with harness path and time" in PAPER,
+        "appendix discloses the confound with time",
+        "wording is confounded with time. Both ran through the same per-quantity script, which changed in between only "
+        "to keep its request logs" in PAPER,
     )
 
 
@@ -2878,7 +2897,11 @@ def verify_reviewed_claims() -> None:
 
     def frequency(run: dict) -> str:
         # One answer lost its parsed interpretation; its raw text still has it.
-        # Another gives the annual equivalent of its quarterly coefficient.
+        # Another gives the annual equivalent of its quarterly coefficient, and
+        # a third names both but says which one it reports in its reasoning.
+        reported = re.search(r"i am reporting (quarterly|annual) frequency", (run["reasoning_summary"] or "").lower())
+        if reported:
+            return reported[1]
         raw = re.search(r'"interpretation":\s*"([^"]*)"', run["raw_response"])
         text = (run["interpretation"] or (raw[1] if raw else "")).lower().replace("annual-equivalent", "")
         return ("quarterly" if "quarter" in text else "") + ("annual" if "annual" in text else "")
@@ -3000,12 +3023,13 @@ def verify_reviewed_claims() -> None:
         )
 
     # Inkling answers the parser of the day rejected, replayed through today's.
-    readable = []
+    readable, nested = [], []
     for line in (results / "inkling-elasticities-batch15" / "failed-runs-archive.jsonl").read_text().splitlines():
         failure = json.loads(line)
         if cause(str(failure.get("error"))) == "content":
             try:
                 readable.append(parse_belief_response(failure["raw_response"], quantity_id=failure["quantity_id"]))
+                nested.append(failure["raw_response"])
             except ValueError:
                 pass
     july = causes({"deepseek-v4-pro", "qwen-3.7-max", "kimi-k2.6", "glm-5.2", "minimax-m3"})
@@ -3016,7 +3040,8 @@ def verify_reviewed_claims() -> None:
         and f"`{august['credit']:,}` of the `{sum(august.values()):,}` were credit errors, `{august['dns']}` DNS failures, "
         f"`{august['harness']}` other harness or rate-limit errors, and `{august['content']}` `inkling` responses that the "
         f"parser then in use rejected; {NUMBER_WORDS[len(readable)]} of the `{august['content']}` did hold a full answer, "
-        "in malformed JSON that the corrected parser reads" in PAPER
+        "in valid JSON nested under an empty key, which the corrected parser reads" in PAPER
+        and [set(json.loads(raw)) for raw in nested] == [{"", "point_estimate"}]
         and all(len(answer.quantiles or {}) == 5 for answer in readable)
         and not august["other"]
         and causes({"qwen3.8-max"}) == Counter(credit=220),

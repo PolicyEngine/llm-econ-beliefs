@@ -478,10 +478,9 @@ def main() -> int:
             "archives and against the current prompt builder's revised wording. Each cell pools 15 runs. "
             "The headline piecewise-uniform mixture gives every width but one: five of the 15 April 19 answers in "
             "Gemini 3.1 Pro's net-of-tax cell lack full quantiles, so that width uses the clipped normal "
-            "approximation. The comparison is not a pure wording experiment: the "
-            "April 21 re-elicitation also moved to the per-quantity fallback harness that added request "
-            "logging, and two days elapsed between elicitations, so wording is confounded with harness path "
-            "and time."
+            "approximation. The comparison is not a pure wording experiment: two days elapsed between the "
+            "elicitations, so wording is confounded with time. Both ran through the same per-quantity script, "
+            "which changed in between only to keep its request logs."
         ),
     )
     write_table_bundle(
@@ -494,7 +493,7 @@ def main() -> int:
             "in Appendix Table A9: LTCG-rate [0.15, 0.37], ordinary-income-rate (0.37, 0.55]. All eight "
             "model-wording cells are sign-consistent (tax-rate median < 0 < net-of-tax median), so the "
             "identity's premise holds throughout. Each share is taken over the draws that give a finite tau; "
-            "Gemini 3.1 Pro's original wording is the only cell with undefined draws (78 of 1,000). See the Table A18 note for the harness-path confound."
+            "Gemini 3.1 Pro's original wording is the only cell with undefined draws (78 of 1,000). See the Table A18 note for the confound with time."
         ),
     )
     if grok_failures:
@@ -1422,7 +1421,7 @@ def build_cap_gains_convention_audit_table(
     the identity per pair, and reporting the median and 90 percent interval.
     The band flag is computed against the median implied ``tau``: ``[0.15, 0.37]``
     covers the U.S. top-bracket LTCG marginal rate envelope (federal LTCG plus
-    NIIT plus the highest state layer) and ``(0.37, 0.55]`` covers the
+    NIIT plus the highest state layer, 0.371, rounded to 0.37) and ``(0.37, 0.55]`` covers the
     ordinary-income top-rate envelope (federal ordinary top plus state).
     """
     tax_rate_rows = {
@@ -1456,24 +1455,24 @@ def build_cap_gains_convention_audit_table(
         eps_tax_median = median(tax_rate_points)
         eps_net_median = median(net_points)
 
-        if eps_tax_median <= 0 and eps_net_median >= 0:
+        if eps_tax_median == 0 or eps_net_median == 0:
+            coherence = "zero median"
+        elif eps_tax_median < 0 < eps_net_median:
             coherence = "sign-consistent (tax<0, net>0)"
-        elif eps_tax_median >= 0 and eps_net_median >= 0:
-            coherence = "both positive"
-        elif eps_tax_median <= 0 and eps_net_median <= 0:
-            coherence = "both negative"
-        else:
+        elif eps_net_median < 0 < eps_tax_median:
             coherence = "reversed (tax>0, net<0)"
+        else:
+            coherence = "both positive" if eps_tax_median > 0 else "both negative"
         # Opposite signs in either direction invert to a tau in (0, 1); two
-        # medians of the same sign do not.
-        opposite_signs = not coherence.startswith("both")
+        # medians of the same sign, or a zero median, do not.
+        opposite_signs = eps_tax_median * eps_net_median < 0
 
         tau_p05, tau_p50, tau_p95, tau_share_unit = _bootstrap_implied_tau_quantiles(
             tax_rate_points, net_points
         )
 
-        # The identity's premise (opposite signs) fails for same-sign rows, so
-        # no implied tau is defined for them; and a bootstrap
+        # The identity's premise (opposite signs) fails for same-sign and
+        # zero-median rows, so no implied tau is defined for them; and a bootstrap
         # distribution with substantial mass outside (0, 1) straddles the
         # rho = 1 pole, so its median is not a stable summary.
         if not opposite_signs:

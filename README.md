@@ -183,38 +183,41 @@ Two reproduction paths are supported.
 ### (a) From cached results
 
 Use the artifacts already committed under `results/` to rebuild the
-analysis layer and all paper tables, then verify the test suite and
-prose pins. This incurs no provider API cost.
+analysis layer and the paper tables, then verify the test suite and prose
+pins. This incurs no provider API cost.
 
 ```bash
 python3 -m pytest
 python3 scripts/build_correlates.py
-cd paper && PYTHONPATH=$(pwd)/.. python3 build_tables.py
-cd .. && python3 scripts/verify_paper_prose.py
+(cd paper && POLICYENGINE_US_REPO=none PYTHONPATH=.. python3 build_tables.py)
+git checkout -- paper/tables/toy-top-rate-labor-tax.* paper/tables/top-rate-robustness.*
+python3 scripts/verify_paper_prose.py
 ```
 
-The canonical order matters: `build_tables.py` writes the microdata
-calibration to `results/top-rate-calibration.json`, which
-`scripts/build_correlates.py` consumes to regenerate
-`results/correlates-*.csv`, which `build_tables.py` in turn reformats
-into `paper/tables/`. `verify_paper_prose.py` then checks the numbers it
-pins in `paper/paper.qmd` against the regenerated tables and run data. It
+`scripts/build_correlates.py` reads the committed microdata calibration
+in `results/top-rate-calibration.json` and writes
+`results/correlates-*.csv`, which `build_tables.py` reformats into
+`paper/tables/`. `verify_paper_prose.py` then checks the numbers it pins
+in `paper/paper.qmd` against the regenerated tables and run data. It
 covers many of the paper's numbers, not all of them.
 
-Three tables also need PolicyEngine-US microdata: Table 4 and Appendix
-Table A13 calibrate a Pareto tail from it, and Appendix Table A12 runs a
-static reform on it. Point `POLICYENGINE_US_REPO` at a policyengine-us
-checkout with an installed `.venv` (and, if its interpreter is elsewhere,
-set `POLICYENGINE_US_PYTHON` too). The committed calibration and Table A12
-date from a July 7, 2026, run that did not record its PolicyEngine-US
-version, so expect small differences in those three tables and in the
-top-rate figures that Tables 5 and 7 take from the same calibration. The
-other tables rebuild exactly. Without
-PolicyEngine-US, `build_tables.py` prints a loud warning, builds Table 4
-and Table A13 with the fallback `a = 1.5`, skips Table A12, and leaves the
-committed `results/top-rate-calibration.json` untouched, so
-`build_correlates.py` keeps working from the microdata values. Restore the
-committed Table 4 and Table A13 afterwards.
+Three tables need PolicyEngine-US microdata: Table 4 and Appendix Table
+A13 calibrate a Pareto tail from it, and Appendix Table A12 runs a static
+reform on it. The commands above leave PolicyEngine-US out, so
+`build_tables.py` prints a loud warning, builds Table 4 and Table A13 with
+the fallback `a = 1.5` (which is why the fourth command restores both),
+and leaves Table A12 and the committed calibration alone. Every other
+table rebuilds exactly.
+
+To recompute the microdata results as well, point `POLICYENGINE_US_REPO`
+at a policyengine-us checkout with an installed `.venv` (and, if its
+interpreter is elsewhere, set `POLICYENGINE_US_PYTHON` too). Then run
+`build_tables.py`, which overwrites the calibration, then
+`build_correlates.py`, which reads it, then `build_tables.py` again, so
+that Tables 5 and 7 use the new calibration too. The committed calibration
+and Table A12 date from a July 7, 2026, run that did not record its
+PolicyEngine-US version, so expect small differences in Tables 4, 5, 7,
+A12 and A13, and expect `verify_paper_prose.py` to report them.
 
 ### (b) Re-elicit from scratch
 

@@ -169,12 +169,13 @@ def test_resampled_width_ranks_average_ties(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize(
     ("tax", "net", "coherence", "tau"),
-    [(-0.5, 1.0, "sign-consistent", 1 / 3), (0.5, -1.0, "reversed", 1 / 3), (-0.5, -1.0, "both negative", None), (0.5, 1.0, "both positive", None)],
+    [(-0.5, 1.0, "sign-consistent", 1 / 3), (0.5, -1.0, "reversed", 1 / 3), (-0.5, -1.0, "both negative", None), (0.5, 1.0, "both positive", None),
+     (0.0, 1.0, "zero median", None), (1.0, 0.0, "zero median", None), (0.0, 0.0, "zero median", None)],
 )
 def test_opposite_signs_imply_a_tax_rate(
     monkeypatch: pytest.MonkeyPatch, tax: float, net: float, coherence: str, tau: float | None
 ) -> None:
-    """Reversed signs fit a tau in (0, 1) as well; only matching signs fit none."""
+    """Reversed signs fit a tau in (0, 1) as well; matching signs and zeros fit none."""
     monkeypatch.setattr(build_tables, "_load_cap_gains_run_points", lambda _: ([tax] * 15, [net] * 15))
     comparison = build_tables.read_comparison_rows(build_tables.MAIN_COMPARISON_PATH)
     rows = [row for row in comparison if row.model_name == "gpt-5.4"]
