@@ -284,7 +284,11 @@ quantities after seven April models had run: the frontier updates (`gpt-5.5`,
 (`gpt-5.6-sol`, `gpt-5.6-luna`, `gpt-5.6-terra`), the late July additions
 (`grok-4.5`, `kimi-k3`, `gemini-3.6-flash`, `claude-opus-5`), and the
 August additions (`qwen3.8-max`, `inkling`). The driver accepts any
-panel model. Re-elicit any subset with:
+panel model. It skips every batch that already holds its full grid, which
+all committed models do. To re-elicit a model, work in a disposable
+checkout and first delete its `results/<model>-elasticities-batch15`,
+`results/<model>-armington-clarify-batch15`, and
+`results/<model>-ies-clarify-batch15` directories. Then run:
 
 ```bash
 .venv/bin/python scripts/run_v4_new_models.py --models <comma-separated-ids>

@@ -2326,7 +2326,9 @@ def verify_correction_note() -> None:
         and "`-0.1, -0.4, -0.7, -1.0, -1.5` with a stated point estimate of `-0.7`" in note
         and "with a stated point estimate of `-0.7`. Raising each lower quantile to the largest value before it "
         "collapses each run to its first value, so the stored point estimate is the stated p05 rather "
-        "than the stated median. Using the stated medians would move" in note,
+        "than the stated median, and the stored width is zero. Only the comparison of the widths models state by lab "
+        f"country reads these runs as written; the stored zero widths would give it $p = {_stated_width_contrast(False)[2]:.2f}$ "
+        f"rather than ${_stated_width_contrast()[2]:.2f}$. Using the stated medians would move" in note,
         f"got {dict(per_model)}, shapes ok {shapes_ok}, example {example_seen}",
     )
     band_low, band_high = (
@@ -2844,8 +2846,11 @@ def _median_contrast_p(china: list[float], us: list[float]) -> float:
     return hits / sum(states.values())
 
 
-def _stated_width_contrast() -> tuple[float, float, float]:
-    """Median average rank of the widths stated within a run: China, US, p."""
+def _stated_width_contrast(as_written: bool = True) -> tuple[float, float, float]:
+    """Median average rank of the widths stated within a run: China, US, p.
+
+    With ``as_written`` false, the seven repaired runs keep their stored zero widths.
+    """
     from collections import defaultdict
     from statistics import median
 
@@ -2858,7 +2863,13 @@ def _stated_width_contrast() -> tuple[float, float, float]:
         for run in map(json.loads, path.read_text().splitlines()):
             quantiles = run["quantiles"] or {}
             if tables.quantity_panel(run["quantity_id"]) == "canonical" and {"p05", "p95"} <= set(quantiles):
-                widths[run["quantity_id"]][model].append(quantiles["p95"] - quantiles["p05"])
+                low, high = quantiles["p05"], quantiles["p95"]
+                if run.get("quantiles_repaired") and as_written:
+                    # The repair collapses a descending answer to zero width; read what it states.
+                    low, high = (
+                        float(re.search(rf'"{key}"\s*:\s*(-?[\d.]+)', run["raw_response"])[1]) for key in ("p05", "p95")
+                    )
+                widths[run["quantity_id"]][model].append(abs(high - low))
     ranks: dict[str, list[float]] = defaultdict(list)
     for cell in widths.values():
         for model, rank in tables.average_ranks({m: _mean(v) for m, v in cell.items()}, reverse=False).items():
@@ -3260,10 +3271,40 @@ def verify_data_section_claims() -> None:
         ratio = median(tax) / median(net)
         differs += abs(paired - (-ratio / (1 - ratio))) > 1e-9
     check(
-        "paired implied tau versus the pooled medians",
+        "paired implied tau versus the run medians",
         f"across all 225 pairs the two differ for {differs} of the {coherent} sign-consistent models" in PAPER
+        and "implied by the two run medians, because" in PAPER
+        and "two pooled medians" not in PAPER + (REPO_ROOT / "paper/tables/cap-gains-convention-audit.md").read_text()
         and "Jensen" not in PAPER[: PAPER.find("## Appendix: Correction Details")],
         f"got {differs} of {coherent}",
+    )
+
+    # Each model cost list states its own coverage: main runs only, or with the clarify probes.
+    def spend_by_model(models: list[str], batches: tuple[str, ...]) -> dict[str, float]:
+        out = dict.fromkeys(models, 0.0)
+        for model in models:
+            for batch in batches:
+                path = results / f"{model}-{batch}-batch15" / "requests.jsonl"
+                if path.exists():
+                    out[model] += sum(json.loads(l)["estimated_total_cost_usd"] or 0.0 for l in path.read_text().splitlines())
+        return out
+
+    def cost_list(heading: str) -> dict[str, str]:
+        block = PAPER.split(heading, 1)[1].lstrip().split("\n\n", 1)[0] if heading in PAPER else ""
+        return dict(re.findall(r"^- `([^`]+)`: `\$([0-9.]+)`$", block, re.M))
+
+    april = cost_list("for the April panel's main runs, clarify probes excluded, sorted by decreasing spend:")
+    july = cost_list("And for the July 2026 additions, clarify probes included:")
+    april_logged = spend_by_model(list(april), ("elasticities",))
+    july_logged = spend_by_model(list(july), ("elasticities", "armington-clarify", "ies-clarify"))
+    main_runs = spend_by_model([*april, *july], ("elasticities",)) or {"": 1.0}
+    check(
+        "model cost lists match the logs at the coverage they state",
+        (len(april), len(july)) == (11, 8)
+        and all(f"{april_logged[m]:.3f}" == v for m, v in april.items())
+        and all(f"{july_logged[m]:.3f}" == v for m, v in july.items())
+        and f"roughly {round(max(main_runs.values()) / min(main_runs.values()), -1):.0f}x the cheapest (`grok-4.1-fast`) on main-panel runs" in PAPER,
+        f"got {april_logged} {july_logged}",
     )
 
     correlates = list(csv.DictReader((results / "correlates-spearman.csv").read_text().splitlines()))
