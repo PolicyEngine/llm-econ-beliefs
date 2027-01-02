@@ -53,7 +53,7 @@ Each model run is one elicited posterior over a named quantity. The current defa
 - `citations`
 - `reasoning_summary`
 
-The current default prompt version is `v2`. Older runs in the repo used earlier prompt variants and remain useful for comparison, but they should not be pooled with `v2` runs without an explicit robustness check.
+The committed panel uses prompt version `v4`, which is also the default of `create_belief_prompt`. The command-line runner still defaults to `v2`; pass `--prompt-version v4` to match the panel. Runs under different prompt versions should not be pooled without an explicit robustness check.
 
 Repeated runs are then pooled using the law of total variance:
 
@@ -132,8 +132,8 @@ For OpenAI Chat Completions, `--samples-per-request` maps to the API's `n` param
 
 The `anthropic` provider serves Claude Fable 5, Claude Opus 5, Claude Opus
 4.8, and Claude Sonnet 5 through the official Anthropic SDK with structured
-outputs (`output_config.format`). These models reject sampling parameters, so
-requests carry no temperature; each model keeps its default thinking behavior
+outputs (`output_config.format`). Requests to these models set no sampling
+parameters; each model keeps its default thinking behavior
 (always-on for Fable 5, adaptive for Opus 5 and Sonnet 5, off for Opus 4.8), and
 `--max-workers` parallelizes repeated draws. Older Claude models
 (Opus 4.7 and earlier) continue to run through the LiteLLM path used for the
@@ -142,9 +142,8 @@ April 2026 panel.
 ```bash
 python3 -m llm_econ_beliefs.compare \
   --quantity labor_supply.frisch_elasticity.prime_age \
-  --result-dir results/gpt-5.4-frisch-batch5-v1 \
-  --result-dir results/gpt-5.4-mini-frisch-batch5-v4 \
-  --result-dir results/gpt-5.4-nano-frisch-batch5-v1 \
+  --result-dir results/gpt-5.4-mini-frisch-batch5 \
+  --result-dir results/claude-fable-5-frisch-batch5 \
   --output results/frisch-model-comparison.csv
 ```
 
@@ -155,7 +154,7 @@ When provider metadata is available, the experiment runner also writes request-l
 
 and appends aggregated usage columns to `summary.csv`, including prompt tokens, completion tokens, total tokens, and average total tokens per successful run.
 
-For supported OpenAI models, the runner also estimates USD cost from logged token usage and writes request-level and summary-level cost columns. The current local pricing table is sourced from [OpenAI API Pricing](https://openai.com/api/pricing/) as of April 5, 2026.
+For supported OpenAI models, the runner also estimates USD cost from logged token usage and writes request-level and summary-level cost columns. The current local pricing table is sourced from [OpenAI API Pricing](https://openai.com/api/pricing/) as of July 7, 2026 (`llm_econ_beliefs/pricing.py`).
 
 ```python
 from llm_econ_beliefs import (
@@ -184,51 +183,60 @@ Two reproduction paths are supported.
 ### (a) From cached results
 
 Use the artifacts already committed under `results/` to rebuild the
-analysis layer and all paper tables, then verify the test suite and
-prose pins. This incurs no provider API cost.
+analysis layer and the paper tables, then verify the test suite and prose
+pins. This incurs no provider API cost.
 
 ```bash
 python3 -m pytest
 python3 scripts/build_correlates.py
-cd paper && PYTHONPATH=$(pwd)/.. python3 build_tables.py
-cd .. && python3 scripts/verify_paper_prose.py
+(cd paper && POLICYENGINE_US_REPO=none PYTHONPATH=.. python3 build_tables.py)
+git checkout -- paper/tables/toy-top-rate-labor-tax.* paper/tables/top-rate-robustness.*
+python3 scripts/verify_paper_prose.py
 ```
 
-The canonical order matters: `build_tables.py` writes the microdata
-calibration to `results/top-rate-calibration.json`, which
-`scripts/build_correlates.py` consumes to regenerate
-`results/correlates-*.csv`, which `build_tables.py` in turn reformats
-into `paper/tables/`. Starting from the committed artifacts, the
-sequence above is a fixed point — `git status` stays clean — and
-`verify_paper_prose.py` then asserts every pinned number in
-`paper/paper.qmd` against the regenerated tables.
+`scripts/build_correlates.py` reads the committed microdata calibration
+in `results/top-rate-calibration.json` and writes
+`results/correlates-*.csv`, which `build_tables.py` reformats into
+`paper/tables/`. `verify_paper_prose.py` then checks the numbers it pins
+in `paper/paper.qmd` against the regenerated tables and run data. It
+covers many of the paper's numbers, not all of them.
 
-Two tables (Table 4 and Appendix A13) calibrate a Pareto tail from
-PolicyEngine US microdata. Point `POLICYENGINE_US_REPO` at a
-policyengine-us checkout with an installed `.venv` (or set
-`POLICYENGINE_US_PYTHON` to its interpreter) to reproduce the
-committed `a = 1.621` build; without it, `build_tables.py` prints a
-loud warning, uses the fallback `a = 1.5` for those two tables only,
-and leaves the committed `results/top-rate-calibration.json`
-untouched so `build_correlates.py` keeps working from the microdata
-values.
+Three tables need PolicyEngine-US microdata: Table 4 and Appendix Table
+A13 calibrate a Pareto tail from it, and Appendix Table A12 runs a static
+reform on it. The commands above leave PolicyEngine-US out, so
+`build_tables.py` prints a loud warning, builds Table 4 and Table A13 with
+the fallback `a = 1.5` (which is why the fourth command restores both),
+and leaves Table A12 and the committed calibration alone. Every other
+table rebuilds exactly.
+
+To recompute the microdata results as well, point `POLICYENGINE_US_REPO`
+at a policyengine-us checkout with an installed `.venv` (and, if its
+interpreter is elsewhere, set `POLICYENGINE_US_PYTHON` too). Then run
+`build_tables.py`, which overwrites the calibration, then
+`build_correlates.py`, which reads it, then `build_tables.py` again, so
+that Tables 5 and 7 use the new calibration too. The committed calibration
+and Table A12 date from a July 7, 2026, run that did not record its
+PolicyEngine-US version, so expect small differences in Tables 4, 5, 7,
+A12 and A13, and expect `verify_paper_prose.py` to report them.
 
 ### (b) Re-elicit from scratch
 
-Run the April v4 panel from scratch. This calls out to every provider
-and takes roughly 1–2 hours of wall time. The full committed panel is
+Run the April v4 panel from scratch. This calls out to every April
+provider and takes roughly 1–2 hours of wall time. It writes into the
+committed result directories, so work in a copy of the repository. The full committed panel is
 31 models × 26 quantities × 15 runs (12,090 main-panel runs) elicited
-in six waves: the 11-model April wave via this driver (~$23), the
+in six waves: the 11-model April wave via this driver (~$25 including clarify
+probes), the
 6-model July frontier wave (~$38 including clarify probes), the
 5-model Chinese-lab wave through OpenRouter (~$29 at the account
-level, including recovered failures), the 3-model GPT-5.6 wave
+level, including recovered failures; ~$16 of it in the request logs),
+the 3-model GPT-5.6 wave
 (request-level costs untracked), the late Grok 4.5, Kimi K3,
-Gemini 3.6 Flash, and Claude Opus 5 additions ($2.71 and $2.99 tracked
-for Grok 4.5 and Gemini 3.6 Flash; ~$10.69 and ~$11.30 estimated from
-logged tokens for Kimi K3 and Claude Opus 5), and the August Qwen 3.8
-Max and Inkling additions ($10.61 and $7.97 tracked — OpenRouter now
-reports per-request costs, so their logs carry them, including the
-failed attempts their recovery replaced). Set provider API keys in your
+Gemini 3.6 Flash, and Claude Opus 5 additions ($2.71, $10.26 and $2.99
+tracked for the first three; ~$11.30 estimated from logged tokens for
+Claude Opus 5), and the August Qwen 3.8 Max and Inkling additions
+($10.61 and $7.97 tracked). OpenRouter returns a cost with each request,
+and the logs of all eight OpenRouter models carry it. Set provider API keys in your
 environment first (`OPENROUTER_API_KEY` for the Chinese-lab models).
 If any runs fail on infrastructure errors,
 `scripts/rerun_failed_runs.py` re-elicits the failed slots in place
@@ -238,8 +246,16 @@ authoritative completeness check, and
 grid under a single-instance lock.
 
 ```bash
-python3 scripts/run_v4_full_panel.py
+for model in gpt-5.4 gpt-5.4-mini gpt-5.4-nano claude-haiku-4.5 \
+  claude-sonnet-4.6 claude-opus-4.7 gemini-3.1-pro-preview \
+  gemini-3-flash-preview gemini-3.1-flash-lite-preview \
+  grok-4.1-fast grok-4.20; do
+  python3 scripts/run_v4_full_panel.py --only-model "$model"
+done
 ```
+
+Without `--only-model` the driver runs 17 models: these 11 and the six
+July frontier additions. The other 14 panel models run through path (c).
 
 Four premium models (`claude-sonnet-4.6`, `claude-opus-4.7`,
 `gemini-3.1-pro-preview`, and `grok-4.20`) may need the per-quantity
@@ -254,19 +270,32 @@ python3 scripts/run_v4_per_quantity.py --model grok-4.20
 ```
 
 See `results/README.md` for the result-directory naming convention and
-a note on how the per-quantity fallback affects `summary.csv` cost
-aggregation.
+a note on the per-quantity fallback.
 
-### (c) July 2026 model additions
+### (c) July and August 2026 model additions
 
-Fourteen models released after the April rerun extend the panel under
-the same v4 prompts, in three waves: the frontier updates (`gpt-5.5`,
+Twenty models released after the April rerun extend the panel under
+the same v4 prompts, with the clarifier wording revised for three
+quantities after seven April models had run: the frontier updates (`gpt-5.5`,
 `claude-fable-5`, `claude-opus-4.8`, `claude-sonnet-5`,
 `gemini-3.5-flash`, `grok-4.3`), the Chinese-lab wave
 (`deepseek-v4-pro`, `qwen-3.7-max`, `kimi-k2.6`, `glm-5.2`,
-`minimax-m3`, served through OpenRouter), and the GPT-5.6 family
-(`gpt-5.6-sol`, `gpt-5.6-luna`, `gpt-5.6-terra`). Re-elicit any subset
-with:
+`minimax-m3`, served through OpenRouter), the GPT-5.6 family
+(`gpt-5.6-sol`, `gpt-5.6-luna`, `gpt-5.6-terra`), the late July additions
+(`grok-4.5`, `kimi-k3`, `gemini-3.6-flash`, `claude-opus-5`), and the
+August additions (`qwen3.8-max`, `inkling`). The driver accepts any
+panel model. It skips a batch that already holds its full grid under the
+batch's own prompt version. Every committed batch does except
+`results/claude-opus-4.7-armington-clarify-batch15`, whose 15 runs repeated
+the base `v4` prompt, so running the driver on `claude-opus-4.7` calls the
+provider for that batch and, once the 15 new runs are complete, overwrites
+it. Both follow-up batches of `gemini-3-flash-preview` and
+`gemini-3.1-pro-preview` hold failed runs: the driver skips them too, but
+marks them `unresolved` and exits with status 1. To re-elicit a model,
+work in a disposable checkout and first delete its
+`results/<model>-elasticities-batch15`,
+`results/<model>-armington-clarify-batch15`, and
+`results/<model>-ies-clarify-batch15` directories. Then run:
 
 ```bash
 .venv/bin/python scripts/run_v4_new_models.py --models <comma-separated-ids>
@@ -274,10 +303,11 @@ with:
 
 The driver uses the per-quantity fallback path for every cell (results
 persist incrementally; completed cells are skipped on rerun) and
-validates model ids against the registry
-(`llm_econ_beliefs/model_registry.py`). The July Claude models run
+validates model ids against its provider table
+(`PROVIDER_FOR_MODEL` in `scripts/run_v4_per_quantity.py`). The July Claude models run
 through the native Anthropic SDK provider; the Chinese-lab models run
-through OpenRouter in JSON mode with local schema validation.
+through OpenRouter in JSON mode, and the parser checks that each answer
+holds an estimate and usable quantiles.
 
 ## Initial Quantity Set
 
@@ -291,7 +321,7 @@ Official OG-USA and OG-Core documentation that informed the initial quantity lis
 
 ## Dashboard
 
-A small Next.js + Tailwind inspection app now lives in [dashboard/README.md](/Users/maxghenis/llm-econ-beliefs/dashboard/README.md).
+A small Next.js + Tailwind inspection app now lives in [dashboard/README.md](dashboard/README.md).
 
 It reads the existing `results/` artifacts and lets you:
 

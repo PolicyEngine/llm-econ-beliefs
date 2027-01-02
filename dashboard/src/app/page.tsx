@@ -21,7 +21,7 @@ export function generateMetadata() {
   const modelCount = getSummaryData().stats.modelCount;
   return {
     title: "AI beliefs · PolicyEngine",
-    description: `What ${modelCount} frontier language models answer when asked for economic elasticities: interval charts, run-level responses, and a peer-review-hardened paper.`,
+    description: `What ${modelCount} language models answer when asked for economic elasticities: interval charts, run-level responses, and the paper.`,
   };
 }
 
@@ -101,6 +101,9 @@ export default function Home() {
   const geminiNegative = geminiRuns.filter(
     (run) => (run.pointEstimate ?? 0) < 0,
   ).length;
+  const geminiPositive = geminiRuns.filter(
+    (run) => (run.pointEstimate ?? 0) > 0,
+  ).length;
 
   const headline = HEADLINE_QUANTITY_IDS.map((quantityId) =>
     data.quantities.find((q) => q.quantityId === quantityId),
@@ -112,10 +115,10 @@ export default function Home() {
         title="AI beliefs about economic parameters"
         lede={
           <>
-            When you ask a frontier language model for the elasticity of
+            When you ask a large language model for the elasticity of
             taxable income, it answers with a number and an uncertainty band.
             This project elicits those answers systematically —{" "}
-            {data.stats.modelCount} models, 26 quantities, 15 independent runs
+            {data.stats.modelCount} models, 26 quantities, 15 runs
             each — and maps where the models agree, where they diverge, and
             what their answers imply for policy.
           </>
@@ -173,15 +176,23 @@ export default function Home() {
 
           {geminiRuns.length > 0 ? (
             <FindingCard
-              title="A near-zero mean can hide two camps"
+              title={
+                geminiNegative === geminiRuns.length
+                  ? "Correction: Gemini 3.5 Flash has no sign split"
+                  : geminiNegative > 0 && geminiPositive > 0
+                    ? "Gemini 3.5 Flash splits on capital-gains sign"
+                    : "Gemini 3.5 Flash's capital-gains sign"
+              }
               href={
                 capGains
                   ? `/quantities/${slugForQuantity(capGains.quantityId)}`
                   : "/quantities"
               }
-              body={`Gemini 3.5 Flash's capital-gains runs split ${geminiNegative} negative to ${
-                geminiRuns.length - geminiNegative
-              } positive — a bimodal answer that averages to nearly zero without any run saying zero.`}
+              body={
+                geminiNegative === geminiRuns.length
+                  ? `All ${geminiRuns.length} of Gemini 3.5 Flash's capital-gains runs are negative. An earlier version showed a positive cluster that a parser sign error created; the paper's correction note has the details.`
+                  : `${geminiNegative} of Gemini 3.5 Flash's ${geminiRuns.length} capital-gains runs are negative and ${geminiPositive} are positive.`
+              }
             >
               <svg
                 viewBox="0 0 100 16"

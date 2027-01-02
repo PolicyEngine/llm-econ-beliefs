@@ -68,6 +68,7 @@ from llm_econ_beliefs.model_registry import (  # noqa: E402
     organization_display_label,
     serving_provider_display_label,
 )
+from llm_econ_beliefs.pricing import lookup_model_pricing  # noqa: E402
 from llm_econ_beliefs.prompts import create_belief_prompt  # noqa: E402
 from llm_econ_beliefs.registry import get_quantity  # noqa: E402
 
@@ -123,7 +124,7 @@ ROUGH_LITERATURE_BENCHMARKS = {
     "tax.elasticity_of_taxable_income.top_earners": {
         "lower": 0.25,
         "upper": 0.50,
-        "source": "Gruber and Saez 2002 (high-income estimates); Saez, Slemrod, and Giertz 2012 (survey range 0.12-0.40, upper half)",
+        "source": "Saez, Slemrod, and Giertz 2012 (survey range 0.12-0.40; the lower anchor is near its midpoint); Gruber and Saez 2002 (high-income estimates, which the upper anchor reflects)",
     },
 }
 
@@ -206,7 +207,9 @@ def main() -> int:
         stem="quantity-disagreement",
         rows=quantity_disagreement,
         note=(
-            "Canonical elasticity subpanel only, sorted by cross-model spread in pooled point estimates. "
+            f"All {canonical_quantity_count} canonical quantities, "
+            f"{len(LABOR_TAX_QUANTITY_IDS | MACRO_TRADE_QUANTITY_IDS)} of them elasticities, "
+            "sorted by cross-model spread in pooled point estimates. "
             "Simulation-facing PolicyEngine coefficients are broken out in separate appendix-style tables."
         ),
     )
@@ -216,6 +219,8 @@ def main() -> int:
         note=(
             f"Canonical labor-and-tax subpanel only: {len(LABOR_TAX_QUANTITY_IDS)} quantities x {panel_model_count} models x 15 runs. "
             "Average ranks are computed within quantity using the absolute value of the pooled point estimate."
+            " Success rate is accepted runs over planned runs, after failed runs were re-elicited."
+            + unpriced_request_note(labor_tax_rows)
         ),
     )
     write_table_bundle(
@@ -224,6 +229,8 @@ def main() -> int:
         note=(
             f"Canonical macro-and-trade subpanel only: {len(MACRO_TRADE_QUANTITY_IDS)} quantities x {panel_model_count} models x 15 runs. "
             "Average ranks are computed within quantity using the absolute value of the pooled point estimate."
+            " Success rate is accepted runs over planned runs, after failed runs were re-elicited."
+            + unpriced_request_note(macro_trade_rows)
         ),
     )
     write_table_bundle(
@@ -241,14 +248,15 @@ def main() -> int:
             "Toy public-finance mapping from each model's pooled ETI distribution to an optimal top marginal tax rate "
             "under the Saez top-bracket formula tau* = (1 - g_bar) / (1 - g_bar + a e), with a Pareto parameter "
             f"a = {top_rate_calibration['a']:.3f} estimated from the weighted top {100 * (1 - top_rate_calibration['percentile']):.0f}% "
-            f"tax-unit AGI tail in PolicyEngine's certified microdata (threshold ${top_rate_calibration['threshold']:,.0f}, "
+            f"AGI tail among tax units with positive AGI in PolicyEngine's Populace US 2024 microdata (threshold ${top_rate_calibration['threshold']:,.0f}, "
             f"tail mean ${top_rate_calibration['mean_above']:,.0f}). "
             f"The welfare weight g_bar = a / (a + gamma) = {top_rate_calibration['welfare_weight']:.3f} is the average marginal "
             "utility of top-bracket earners under CRRA (gamma = 1) utility and a Pareto(a) income tail, normalized to the marginal "
             "utility of the earner at the top-bracket threshold. It is a threshold-normalized weight, not the population-normalized "
             "utilitarian weight, which would drive g_bar toward zero; the Revenue-max column reports that g_bar -> 0 "
             "(Diamond-Saez revenue-maximizing) benchmark tau* = 1 / (1 + a e) at the ETI median. "
-            "ETI is truncated below at zero for this policy mapping."
+            "For this mapping the lower support of each run's ETI distribution is moved to zero, so probability below the p05 is "
+            "spread between zero and the p05; the distribution is not truncated."
         )
     else:
         top_rate_note = (
@@ -260,7 +268,8 @@ def main() -> int:
             "utility of top-bracket earners under CRRA (gamma = 1) utility and a Pareto(a) income tail, normalized to the marginal "
             "utility of the earner at the top-bracket threshold; the Revenue-max column reports the g_bar -> 0 "
             "(Diamond-Saez revenue-maximizing) benchmark tau* = 1 / (1 + a e) at the ETI median. "
-            "ETI is truncated below at zero for this policy mapping."
+            "For this mapping the lower support of each run's ETI distribution is moved to zero, so probability below the p05 is "
+            "spread between zero and the p05; the distribution is not truncated."
         )
 
     write_table_bundle(
@@ -294,7 +303,7 @@ def main() -> int:
             stem="flat-tax-demogrant-appendix",
             rows=flat_tax_frontier,
             note=(
-                "Static PolicyEngine benchmark on Enhanced CPS 2024 microdata. Each row applies a flat tax to the "
+                "Static PolicyEngine benchmark on Populace US 2024 microdata. Each row applies a flat tax to the "
                 "current positive-AGI base and rebates the revenue as an equal per-person demogrant using tax-unit size. "
                 "This is a distributional frontier, not a behavioral or leisure-adjusted optimal-tax exercise. Mean per-person "
                 "resources are mechanically constant across rows, so the informative objects are the demogrant, the distributional "
@@ -309,6 +318,8 @@ def main() -> int:
             "used in a U.S. tax-benefit microsimulation. These rows are reported separately from the "
             "canonical elasticity panel because they are implementation-facing response parameters rather "
             "than standard elasticity objects."
+            " Success rate is accepted runs over planned runs, after failed runs were re-elicited."
+            + unpriced_request_note(simulation_rows)
         ),
     )
     write_table_bundle(
@@ -332,7 +343,8 @@ def main() -> int:
             stem="armington-clarify-delta",
             rows=armington_delta,
             note=(
-                "Change in the Armington elasticity after clarifying that the target is the top-level import-versus-domestic elasticity, not source-country or sector-level substitution."
+                "Change in the Armington elasticity after a longer clarification. The base prompt already names the top-level import-versus-domestic elasticity; the clarification adds that it is not source-country or sector-level substitution."
+                + _base_prompt_note(ARMINGTON_CLARIFY_STEM)
             ),
         )
     if ies_delta:
@@ -340,7 +352,8 @@ def main() -> int:
             stem="ies-clarify-delta",
             rows=ies_delta,
             note=(
-                "Full-panel follow-up across all 11 models. Change in the intertemporal elasticity of substitution after clarifying that the target is the annual macro-calibration IES for nondurable consumption, not a generic inverse-CRRA or asset-pricing object."
+                "Change in the intertemporal elasticity of substitution after a longer clarification. The base prompt already asks for the annual macro-calibration IES for nondurable consumption, distinct from risk aversion; the clarification adds that it is not a generic inverse-CRRA or asset-pricing object."
+                + _base_prompt_note(IES_CLARIFY_STEM)
             ),
         )
     if tool_use:
@@ -400,12 +413,14 @@ def main() -> int:
         stem="harness-disclosure",
         rows=build_harness_disclosure_table(),
         note=(
-            "Per-model generation-harness configuration. The prompt text and repeated-run design are identical "
-            "across models; the structured-output mechanism, completion budget, sampling regime, and reasoning "
+            "Per-model generation-harness configuration. The repeated-run design is the same for every model. So is "
+            "the prompt text on 23 of the 26 quantities; the three sign-clarified quantities use two clarifier "
+            "wordings, one for seven April models and one for the other 24. The structured-output mechanism, completion budget, sampling regime, and reasoning "
             "configuration follow each provider's API surface and are therefore confounded with model identity. "
             "Completion budgets are truncation guards: reasoning tokens count against them on models that reason, "
-            "so budgets were raised where required to avoid truncation. Identifiers marked alias float with "
-            "provider updates; dated snapshots are pinned."
+            "so budgets were raised where required to avoid truncation. Anthropic keeps each Claude identifier listed here on one "
+            "fixed snapshot; providers may update the models behind the identifiers marked alias. The output schema is a request "
+            "to the model, not a guarantee: the parser requires an estimate and usable quantiles, not every schema field."
         ),
     )
     write_table_bundle(
@@ -414,8 +429,8 @@ def main() -> int:
         note=(
             f"Split of the pooled predictive variance over the canonical {canonical_quantity_count}-quantity subpanel into the "
             "within-run component (the model's own stated p05-p95 quantiles) and the between-run component "
-            "(variation of run means across the 15 repeated draws). The between-run share is the only component "
-            "affected by the sampling regime, which differs for the three no-sampling-parameter Claude models."
+            "(variation of run means across the 15 repeated draws). Four Claude models' requests set no sampling "
+            "parameters and used the provider default; the table does not separate that difference."
         ),
     )
     write_table_bundle(
@@ -425,8 +440,7 @@ def main() -> int:
             f"Monte Carlo uncertainty in the pooled summaries from resampling the 15 runs within each canonical cell "
             "(200 bootstrap resamples, fixed seed). Center MC SE is the standard error of the pooled center; relative "
             "width MC SE is the standard error of the pooled 90% width divided by its mean. The final columns show the "
-            "distribution of each model's average width rank across resamples; narrow intervals indicate the "
-            "predictive-uncertainty ordering is stable to run-level resampling at R = 15."
+            "distribution of each model's average width rank across resamples; narrow intervals indicate that the broad predictive-uncertainty ordering is stable to run-level resampling at R = 15, though closely ranked models can swap places."
         ),
     )
     write_table_bundle(
@@ -434,8 +448,8 @@ def main() -> int:
         rows=build_support_bounds_table(),
         note=(
             "Registry support bounds used for quantile-bin reconstruction, tail extrapolation, and the transforms "
-            "behind the REML and Bayesian estimators. Unbounded sides use a tail-extrapolation rule that extends "
-            "0.25 x the adjacent inter-quantile gap beyond the elicited p05/p95."
+            "behind the REML and Bayesian estimators. Every quantity here has two finite bounds, so the code's rule for unbounded sides never applies. A bound is not a hard limit: when a "
+            "run states a p05 or p95 outside it, the reconstruction keeps the stated value."
         ),
     )
     mechanism_ablation = build_mechanism_ablation_table(canonical_rows)
@@ -464,11 +478,12 @@ def main() -> int:
             "symmetric if-and-only-if clauses, worked magnitude example, corrected identity). April 19 runs "
             f"are read from git history (commit {WORDING_ARCHIVE_COMMIT[:8]}); every cell's prompt text is "
             "byte-verified against the original wording preserved in the seven holdout models' committed "
-            "archives and against the current prompt builder's revised wording. Each cell pools 15 runs with "
-            "the headline piecewise-uniform mixture. The comparison is not a pure wording experiment: the "
-            "April 21 re-elicitation also moved to the per-quantity fallback harness that added request "
-            "logging, and two days elapsed between elicitations, so wording is confounded with harness path "
-            "and time."
+            "archives and against the current prompt builder's revised wording. Each cell pools 15 runs. "
+            "The headline piecewise-uniform mixture gives every width but one: five of the 15 April 19 answers in "
+            "Gemini 3.1 Pro's net-of-tax cell lack full quantiles, so that width uses the clipped normal "
+            "approximation. The comparison is not a pure wording experiment: two days elapsed between the "
+            "elicitations, so wording is confounded with time. Both ran through the same per-quantity script, "
+            "which changed in between only to keep its request logs."
         ),
     )
     write_table_bundle(
@@ -480,7 +495,8 @@ def main() -> int:
             "15 net-of-tax-rate runs for the four models elicited under both v4 clarifier wordings. Bands as "
             "in Appendix Table A9: LTCG-rate [0.15, 0.37], ordinary-income-rate (0.37, 0.55]. All eight "
             "model-wording cells are sign-consistent (tax-rate median < 0 < net-of-tax median), so the "
-            "identity's premise holds throughout. See the Table A18 note for the harness-path confound."
+            "identity's premise holds throughout. Each share is taken over the draws that give a finite tau; "
+            "Gemini 3.1 Pro's original wording is the only cell with undefined draws (78 of 1,000). See the Table A18 note for the confound with time."
         ),
     )
     if grok_failures:
@@ -502,7 +518,7 @@ def main() -> int:
             rows=correlates_summary,
             note=(
                 "Per-model summary joining the elicitation panel to the published PolicyBench "
-                f"leaderboard ({policybench_release}, US, no-tools, household-weighted within-$1 rate — the leaderboard headline). Width rank averages "
+                f"leaderboard ({policybench_release}, US, no-tools, household-weighted within-$1 rate, which requires exact agreement on yes-or-no outcomes — the leaderboard headline). Width rank averages "
                 "tie-averaged 90 percent interval-width ranks across the canonical panel "
                 "(1 = tightest). Implied top rates come from Table 4's threshold-normalized "
                 "log-utility mapping. Dashes mark models outside the PolicyBench panel."
@@ -519,13 +535,15 @@ def main() -> int:
                 "n <= 8) plus Holm and Benjamini-Hochberg adjustments across the eight "
                 "non-derived tests spanning both predictors. The top-rate row is the same "
                 "ETI hypothesis under a monotone transformation, not an additional test. "
-                "Descriptive: models differ across every axis at once, so these are "
+                "Descriptive: models differ in organization, training and serving path together, so these are "
                 "cross-family associations, not causal effects."
             ),
         )
 
     country_rows = build_country_table()
     if country_rows:
+        with (RESULTS_DIR / "correlates-country.csv").open() as handle:
+            first_outcome = next(csv.DictReader(handle))
         write_table_bundle(
             stem="correlates-country",
             rows=country_rows,
@@ -535,13 +553,13 @@ def main() -> int:
                 "and Benjamini-Hochberg adjustment over the four-outcome "
                 "family (* = the top-rate row is a derived transform of the "
                 "ETI row and mirrors its adjusted values rather than "
-                "entering the family). Exploratory: lab country is perfectly "
-                "confounded with the serving path (every Chinese-lab model "
-                "ran through OpenRouter JSON mode) and with elicitation "
-                "wave, and co-varies with completion budget and reasoning "
-                "configuration; prompts are English-language, and the group "
-                "sizes (5 versus 20) put a floor near 0.02-0.05 on "
-                "attainable p-values."
+                "entering the family). Exploratory: lab country is heavily "
+                "confounded with the serving path (every Chinese-lab model, "
+                "and only one US-lab model, ran through OpenRouter JSON "
+                "mode) and with elicitation wave, and co-varies with "
+                "completion budget and reasoning configuration; prompts are English-language, and the groups "
+                f"are small ({first_outcome['china_n']} Chinese-lab versus "
+                f"{first_outcome['us_n']} US-lab models)."
             ),
         )
 
@@ -556,24 +574,74 @@ def main() -> int:
                 "model whose two answers are jointly consistent with a single tau prior implies one "
                 "specific tau. The implied-tau column reports the median and 90 percent interval of "
                 "1000 bootstrap draws that independently sample one tax-rate run and one "
-                "net-of-tax-rate run from the 15 runs of each; this is not the plug-in ratio of "
-                "medians, which differs from the bootstrap median because tau = -rho / (1 - rho) is "
-                "nonlinear in rho (Jensen's inequality). The band flag is computed against the "
+                "net-of-tax-rate run from the 15 runs of each; this can differ from the tau that the two run "
+                "medians shown (each the median of the 15 run point estimates, not their mean, which is the center that "
+                "the headline tables report) imply, because the median of ratios formed pair by pair is generally not the ratio "
+                "of the two medians. The band flag is computed against the "
                 "bootstrap median. 'LTCG-rate consistent' marks an implied median tau in [0.15, 0.37] "
-                "(U.S. top-bracket long-term-capital-gains envelope, federal LTCG plus NIIT plus high "
-                "state); 'ordinary-income-rate consistent' marks (0.37, 0.55] (federal ordinary-income "
+                "(U.S. top-bracket long-term-capital-gains envelope: federal LTCG plus NIIT plus a top state rate, "
+                "0.371, rounded to 0.37); 'ordinary-income-rate consistent' marks (0.37, 0.55] (federal ordinary-income "
                 "top plus high state); 'plausible sign, outside bands' marks (0, 1) outside both "
                 "windows; and 'out of band' marks a non-positive or > 1 median tau. The shared-tau "
-                "coherence column flags the joint sign pattern of the two pooled medians: a model with "
-                "(tax < 0, net > 0) is sign-consistent with the identity, whereas (both positive, both "
-                "negative, or reversed) indicates that the two answers are not jointly consistent with "
-                "a single tau prior — either because the model holds two independent literature "
-                "anchors, or because one convention was answered with the opposite sign."
+                "coherence column flags the joint sign pattern of the two run medians: (tax < 0, net > 0) is "
+                "the conventional pattern, and any such pair implies some tau in (0, 1). Two medians of the same "
+                "sign fit no tau in (0, 1). Reversed signs (tax > 0, net < 0) would fit one, but would say "
+                "that realizations rise with the tax rate."
             ),
         )
 
     print(f"Wrote tables to {TABLES_DIR}")
     return 0
+
+
+def unpriced_request_note(rows: list[ComparisonRow]) -> str:
+    """Say which printed costs leave out requests whose logs carry no cost.
+
+    Only models with a printed cost matter here; the others already show an em
+    dash. The replacement cost prices each request's logged tokens.
+    """
+    by_model: dict[str, list[ComparisonRow]] = {}
+    for row in rows:
+        by_model.setdefault(row.model_name, []).append(row)
+    sentences = []
+    for model_name in sorted(by_model, key=model_label):
+        model_rows = by_model[model_name]
+        if any(row.cost_per_run_usd is None for row in model_rows):
+            continue
+        quantity_ids = {row.quantity_id for row in model_rows}
+        log_path = Path(model_rows[0].source_dir) / "requests.jsonl"
+        requests = [json.loads(line) for line in log_path.read_text().splitlines()]
+        omitted = [
+            request
+            for request in requests
+            if request["quantity_id"] in quantity_ids
+            and request["estimated_total_cost_usd"] is None
+        ]
+        if not omitted:
+            continue
+        # The replacements logged a provider name the pricing table does not
+        # know, which is why they carry no cost; use the priced requests' name.
+        provider = next(
+            request["provider"]
+            for request in requests
+            if request["estimated_total_cost_usd"] is not None
+        )
+        pricing = lookup_model_pricing(provider, model_name)
+        if pricing is None or any(request["cached_prompt_tokens"] for request in omitted):
+            raise ValueError(f"cannot price the unlogged requests of {model_name}")
+        extra = sum(
+            request["prompt_tokens"] * pricing.input_per_million_usd
+            + request["completion_tokens"] * pricing.output_per_million_usd
+            for request in omitted
+        ) / 1_000_000
+        runs = sum(row.n_successful_runs for row in model_rows)
+        logged = sum(row.cost_per_run_usd * row.n_successful_runs for row in model_rows)
+        sentences.append(
+            f" The {model_label(model_name)} cost leaves out {len(omitted)} replacement requests whose logs "
+            f"carry no cost; at list prices they would raise it from ${logged / runs:.4f} to "
+            f"${(logged + extra) / runs:.4f}."
+        )
+    return "".join(sentences)
 
 
 def build_model_overview_table(
@@ -956,6 +1024,7 @@ def build_pooling_robustness_table() -> list[dict[str, object]]:
         "reml": "reml_predictive_90_interval",
         "bayes": "bayes_predictive_90_interval",
     }
+    endpoints = UnroundedIntervals(MAIN_COMPARISON_PATH)
     by_quantity: dict[str, list[dict[str, str]]] = {}
     for row in canonical_rows:
         by_quantity.setdefault(row["quantity_id"], []).append(row)
@@ -967,7 +1036,7 @@ def build_pooling_robustness_table() -> list[dict[str, object]]:
         for method, column in methods.items():
             widths = {}
             for row in rows_for_quantity:
-                lower, upper = parse_interval(row[column])
+                lower, upper = endpoints.interval(row, column)
                 widths[row["model_name"]] = upper - lower
             for model_name, rank in average_ranks(widths, reverse=False).items():
                 ranks_by_method[method].setdefault(model_name, []).append(rank)
@@ -1141,6 +1210,33 @@ def build_stability_table(
     return table_rows
 
 
+def _ran_clarified_prompt(batch_dir: Path) -> bool:
+    """Whether a clarify directory holds answers to the clarified prompt.
+
+    The directory name does not settle it: Claude Opus 4.7's Armington
+    follow-up was launched with the base prompt, so it repeats the main cell
+    instead of testing the clarification.
+    """
+    versions = {row["prompt_version"] for row in read_csv(batch_dir / "runs.csv")}
+    family = re.fullmatch(r".+-((?:armington|ies)-clarify)-batch15", batch_dir.name)
+    if family is None or versions not in ({family[1]}, {"v4"}):
+        raise ValueError(f"{batch_dir} mixes or mislabels prompt versions {sorted(versions)}")
+    return versions == {family[1]}
+
+
+def _base_prompt_note(stem: str) -> str:
+    """Name each model left out because its follow-up repeated the base prompt."""
+    return "".join(
+        f" {model_label(model_name)} is left out: its follow-up runs repeated the base prompt, "
+        "so they do not test the clarification."
+        for model_name in dict.fromkeys(
+            row["model_name"] for row in read_csv(MAIN_COMPARISON_PATH)
+        )
+        if (RESULTS_DIR / f"{model_name}-{stem}" / "summary.csv").exists()
+        and not _ran_clarified_prompt(RESULTS_DIR / f"{model_name}-{stem}")
+    )
+
+
 def build_armington_delta_table() -> list[dict[str, object]]:
     rows = read_csv(MAIN_COMPARISON_PATH)
     old_by_model = {
@@ -1152,6 +1248,8 @@ def build_armington_delta_table() -> list[dict[str, object]]:
     for model_name, old_row in old_by_model.items():
         summary_path = RESULTS_DIR / f"{model_name}-{ARMINGTON_CLARIFY_STEM}" / "summary.csv"
         if not summary_path.exists():
+            continue
+        if not _ran_clarified_prompt(summary_path.parent):
             continue
         new_rows = read_csv(summary_path)
         if not new_rows:
@@ -1186,6 +1284,8 @@ def build_ies_delta_table() -> list[dict[str, object]]:
     for model_name, old_row in old_by_model.items():
         summary_path = RESULTS_DIR / f"{model_name}-{IES_CLARIFY_STEM}" / "summary.csv"
         if not summary_path.exists():
+            continue
+        if not _ran_clarified_prompt(summary_path.parent):
             continue
         new_rows = read_csv(summary_path)
         if not new_rows:
@@ -1338,7 +1438,7 @@ def build_cap_gains_convention_audit_table(
     the identity per pair, and reporting the median and 90 percent interval.
     The band flag is computed against the median implied ``tau``: ``[0.15, 0.37]``
     covers the U.S. top-bracket LTCG marginal rate envelope (federal LTCG plus
-    NIIT plus the highest state layer) and ``[0.37, 0.55]`` covers the
+    NIIT plus the highest state layer, 0.371, rounded to 0.37) and ``(0.37, 0.55]`` covers the
     ordinary-income top-rate envelope (federal ordinary top plus state).
     """
     tax_rate_rows = {
@@ -1360,7 +1460,7 @@ def build_cap_gains_convention_audit_table(
     ord_lo, ord_hi = CAP_GAINS_ORDINARY_INCOME_TAU_RANGE
     band_column = (
         f"Band (LTCG [{ltcg_lo:.2f}, {ltcg_hi:.2f}], "
-        f"ordinary-income [{ord_lo:.2f}, {ord_hi:.2f}])"
+        f"ordinary-income ({ord_lo:.2f}, {ord_hi:.2f}])"
     )
     table_rows: list[dict[str, object]] = []
     for model_name in both:
@@ -1372,25 +1472,27 @@ def build_cap_gains_convention_audit_table(
         eps_tax_median = median(tax_rate_points)
         eps_net_median = median(net_points)
 
-        if eps_tax_median <= 0 and eps_net_median >= 0:
+        if eps_tax_median == 0 or eps_net_median == 0:
+            coherence = "zero median"
+        elif eps_tax_median < 0 < eps_net_median:
             coherence = "sign-consistent (tax<0, net>0)"
-        elif eps_tax_median >= 0 and eps_net_median >= 0:
-            coherence = "both positive"
-        elif eps_tax_median <= 0 and eps_net_median <= 0:
-            coherence = "both negative"
-        else:
+        elif eps_net_median < 0 < eps_tax_median:
             coherence = "reversed (tax>0, net<0)"
-        sign_consistent = coherence.startswith("sign-consistent")
+        else:
+            coherence = "both positive" if eps_tax_median > 0 else "both negative"
+        # Opposite signs in either direction invert to a tau in (0, 1); two
+        # medians of the same sign, or a zero median, do not.
+        opposite_signs = eps_tax_median * eps_net_median < 0
 
         tau_p05, tau_p50, tau_p95, tau_share_unit = _bootstrap_implied_tau_quantiles(
             tax_rate_points, net_points
         )
 
-        # The identity's premise (opposite signs) fails for non-sign-consistent
-        # rows, so no implied tau is defined for them; and a bootstrap
+        # The identity's premise (opposite signs) fails for same-sign and
+        # zero-median rows, so no implied tau is defined for them; and a bootstrap
         # distribution with substantial mass outside (0, 1) straddles the
         # rho = 1 pole, so its median is not a stable summary.
-        if not sign_consistent:
+        if not opposite_signs:
             implied_tau_cell = "— (premise fails)"
             share_cell = "—"
             band_flag = "not identified"
@@ -1609,10 +1711,68 @@ def build_grok_failure_table() -> list[dict[str, object]]:
     return table_rows
 
 
+INTERVAL_SUMMARY_COLUMNS = {
+    "pooled_90_interval": ("pooled_lower_bound", "pooled_upper_bound"),
+    "reml_predictive_90_interval": ("reml_predictive_lower", "reml_predictive_upper"),
+    "bayes_predictive_90_interval": ("bayes_predictive_lower", "bayes_predictive_upper"),
+}
+
+
+class UnroundedIntervals:
+    """Interval endpoints at full precision, for any arithmetic on widths.
+
+    The comparison CSV prints each interval to four significant digits, which
+    can reorder models with nearly equal widths. The endpoints therefore come
+    from the ``summary.csv`` of the run directory each row names; that file
+    must hold one row for the same model and quantity, and the printed
+    interval, center and run count must still agree with it.
+    """
+
+    def __init__(self, path: Path) -> None:
+        self.path = path
+        self._summaries: dict[str, list[dict[str, str]]] = {}
+
+    def interval(self, row: dict[str, str], column: str) -> tuple[float, float]:
+        source_dir = resolve_source_dir(row["source_dir"])
+        if source_dir not in self._summaries:
+            self._summaries[source_dir] = read_csv(Path(source_dir) / "summary.csv")
+        matches = [
+            summary
+            for summary in self._summaries[source_dir]
+            if summary["quantity_id"] == row["quantity_id"]
+            and summary["model_name"] == row["model_name"]
+        ]
+        if len(matches) != 1:
+            raise ValueError(
+                f"{self.path} is stale for {row['model_name']} {row['quantity_id']}: "
+                f"{len(matches)} matching rows in {source_dir}/summary.csv"
+            )
+        summary = matches[0]
+        lower, upper = (
+            float(summary[name]) for name in INTERVAL_SUMMARY_COLUMNS[column]
+        )
+        printed = tuple(float(f"{bound:.4g}") for bound in (lower, upper))
+        if printed != parse_interval(row[column]):
+            raise ValueError(
+                f"{self.path} is stale for {row['model_name']} {row['quantity_id']}: "
+                f"{column} {row[column]} versus {printed} in {source_dir}/summary.csv"
+            )
+        for name in ("pooled_point_estimate", "n_successful_runs"):
+            if float(row[name]) != float(summary[name]):
+                raise ValueError(
+                    f"{self.path} is stale for {row['model_name']} {row['quantity_id']}: "
+                    f"{name} {row[name]} versus {summary[name]} in {source_dir}/summary.csv"
+                )
+        return lower, upper
+
+
 def read_comparison_rows(path: Path) -> list[ComparisonRow]:
+    """Read the comparison CSV, with full-precision interval endpoints."""
     rows = []
+    endpoints = UnroundedIntervals(path)
     for row in read_csv(path):
-        pooled_lower, pooled_upper = parse_interval(row["pooled_90_interval"])
+        source_dir = resolve_source_dir(row["source_dir"])
+        pooled_lower, pooled_upper = endpoints.interval(row, "pooled_90_interval")
         rows.append(
             ComparisonRow(
                 model_name=row["model_name"],
@@ -1625,10 +1785,31 @@ def read_comparison_rows(path: Path) -> list[ComparisonRow]:
                 cost_per_run_usd=float(row["usage_estimated_total_cost_usd_per_successful_run"])
                 if row["usage_estimated_total_cost_usd_per_successful_run"]
                 else None,
-                source_dir=row["source_dir"],
+                source_dir=source_dir,
             )
         )
     return rows
+
+
+def resolve_source_dir(source_dir: str) -> str:
+    """Point a comparison row's run directory at this checkout's ``results/``.
+
+    The comparison CSV records each directory as an absolute path into the
+    checkout that generated it. Read as written, a build from any other
+    checkout (a worktree, CI, a fresh clone) would load that checkout's runs.
+    The run directory is everything from the last path component named
+    ``results`` on, so a checkout whose own path has a ``results`` directory
+    still resolves. An absolute path with no such component cannot be placed
+    in this checkout and raises rather than being read as written.
+    """
+    normalized = source_dir.replace("\\", "/")
+    parts = [part for part in normalized.split("/") if part]
+    if "results" in parts:
+        start = len(parts) - 1 - parts[::-1].index("results")
+        return str(REPO_ROOT.joinpath(*parts[start:]))
+    if normalized.startswith("/") or re.match(r"[A-Za-z]:/", normalized):
+        raise ValueError(f"run directory {source_dir!r} has no results/ component")
+    return str(REPO_ROOT / normalized)
 
 
 def read_csv(path: Path) -> list[dict[str, str]]:
@@ -1941,9 +2122,11 @@ def as_int(value: str | None) -> int:
 def percentile(values: list[float], probability: float) -> float:
     if not values:
         raise ValueError("Cannot take percentile of empty sequence")
+    # Nearest rank: the smallest value with at least this share of the sample at
+    # or below it. The inner rounding keeps 0.9 * 10 from landing above 9.
     ordered = sorted(values)
-    index = max(0, min(len(ordered) - 1, int(probability * len(ordered)) - 1))
-    return ordered[index]
+    rank = math.ceil(round(probability * len(ordered), 9))
+    return ordered[max(0, min(len(ordered) - 1, rank - 1))]
 
 
 def spearman_rank_correlation(
@@ -1952,10 +2135,12 @@ def spearman_rank_correlation(
 ) -> float:
     keys = sorted(set(left) & set(right))
     if len(keys) < 2:
-        return 1.0
+        raise ValueError("Spearman correlation is undefined with fewer than two pairs")
 
-    left_values = [left[key] for key in keys]
-    right_values = [right[key] for key in keys]
+    left_ranks = average_ranks({key: left[key] for key in keys}, reverse=False)
+    right_ranks = average_ranks({key: right[key] for key in keys}, reverse=False)
+    left_values = [left_ranks[key] for key in keys]
+    right_values = [right_ranks[key] for key in keys]
     left_mean = mean(left_values)
     right_mean = mean(right_values)
 
@@ -1970,12 +2155,26 @@ def spearman_rank_correlation(
         sum((right_value - right_mean) ** 2 for right_value in right_values)
     )
     if left_denominator == 0 or right_denominator == 0:
-        return 1.0
+        raise ValueError("Spearman correlation is undefined when every value ties")
     return numerator / (left_denominator * right_denominator)
 
 
+def rank_key(value: float) -> float:
+    """Drop floating-point noise so that equal quantities tie.
+
+    Two models whose 15 answers have the same sum can store means that differ
+    in the last bit. Twelve significant digits is far finer than any elicited
+    answer and far coarser than that noise.
+    """
+    return float(f"{value:.12g}")
+
+
 def average_ranks(values: dict[str, float], *, reverse: bool) -> dict[str, float]:
-    ordered = sorted(values.items(), key=lambda item: item[1], reverse=reverse)
+    ordered = sorted(
+        ((key, rank_key(value)) for key, value in values.items()),
+        key=lambda item: item[1],
+        reverse=reverse,
+    )
     ranks: dict[str, float] = {}
     position = 1
     index = 0
@@ -2151,7 +2350,11 @@ def write_markdown(path: Path, rows: list[dict[str, object]], *, note: str) -> N
     lines.append("| " + " | ".join(headers) + " |")
     lines.append("| " + " | ".join("---" for _ in headers) + " |")
     for row in rows:
-        cells = [format_markdown_cell(header, row[header]) for header in headers]
+        # Escape literal pipes ("Mean |center|") so Pandoc keeps the cell whole.
+        cells = [
+            format_markdown_cell(header, row[header]).replace("|", "\\|")
+            for header in headers
+        ]
         lines.append("| " + " | ".join(cells) + " |")
     path.write_text("\n".join(lines) + "\n")
 
@@ -2182,19 +2385,19 @@ def format_markdown_cell(header: str, value: object) -> str:
 
 HARNESS_DISCLOSURE_ROWS: list[dict[str, str]] = [
     # Serving-provider path is registry-derived; rows hold the remaining harness fields.
-    {"model": "gpt-5.5", "mechanism": "strict JSON schema", "budget": "1200 (8000 for the 40 re-elicited runs)", "sampling": "temperature 1.0, batched n <= 8", "reasoning": "provider default effort", "identifier": "gpt-5.5", "id_type": "alias"},
-    {"model": "gpt-5.6-sol", "mechanism": "strict JSON schema", "budget": "8000", "sampling": "temperature 1.0, batched n <= 8", "reasoning": "provider default effort", "identifier": "gpt-5.6-sol", "id_type": "alias"},
-    {"model": "gpt-5.6-luna", "mechanism": "strict JSON schema", "budget": "8000", "sampling": "temperature 1.0, batched n <= 8", "reasoning": "provider default effort", "identifier": "gpt-5.6-luna", "id_type": "alias"},
-    {"model": "gpt-5.6-terra", "mechanism": "strict JSON schema", "budget": "8000", "sampling": "temperature 1.0, batched n <= 8", "reasoning": "provider default effort", "identifier": "gpt-5.6-terra", "id_type": "alias"},
-    {"model": "gpt-5.4", "mechanism": "strict JSON schema", "budget": "1200", "sampling": "temperature 1.0, batched n <= 8", "reasoning": "provider default effort", "identifier": "gpt-5.4", "id_type": "alias"},
-    {"model": "gpt-5.4-mini", "mechanism": "strict JSON schema", "budget": "1200", "sampling": "temperature 1.0, batched n <= 8", "reasoning": "provider default effort", "identifier": "gpt-5.4-mini", "id_type": "alias"},
-    {"model": "gpt-5.4-nano", "mechanism": "strict JSON schema", "budget": "1200", "sampling": "temperature 1.0, batched n <= 8", "reasoning": "provider default effort", "identifier": "gpt-5.4-nano", "id_type": "alias"},
-    {"model": "claude-fable-5", "mechanism": "strict JSON schema", "budget": "32000", "sampling": "none accepted (provider default)", "reasoning": "always-on reasoning", "identifier": "claude-fable-5", "id_type": "alias"},
-    {"model": "claude-opus-4.8", "mechanism": "strict JSON schema", "budget": "32000", "sampling": "none accepted (provider default)", "reasoning": "off (provider default)", "identifier": "claude-opus-4-8", "id_type": "alias"},
-    {"model": "claude-sonnet-5", "mechanism": "strict JSON schema", "budget": "32000", "sampling": "none accepted (provider default)", "reasoning": "adaptive (provider default)", "identifier": "claude-sonnet-5", "id_type": "alias"},
-    {"model": "claude-opus-5", "mechanism": "strict JSON schema", "budget": "32000", "sampling": "none accepted (provider default)", "reasoning": "adaptive, on by default (provider default)", "identifier": "claude-opus-5", "id_type": "alias"},
-    {"model": "claude-opus-4.7", "mechanism": "forced function call", "budget": "1200", "sampling": "temperature 1.0", "reasoning": "off (provider default)", "identifier": "claude-opus-4-7", "id_type": "alias"},
-    {"model": "claude-sonnet-4.6", "mechanism": "forced function call", "budget": "1200", "sampling": "temperature 1.0", "reasoning": "off (provider default)", "identifier": "claude-sonnet-4-6", "id_type": "alias"},
+    {"model": "gpt-5.5", "mechanism": "strict JSON schema", "budget": "1200 (8000 for the 40 re-elicited runs)", "sampling": "temperature 1.0, 5 answers per request (1 for the 40 re-elicited runs)", "reasoning": "provider default effort", "identifier": "gpt-5.5", "id_type": "alias"},
+    {"model": "gpt-5.6-sol", "mechanism": "strict JSON schema", "budget": "8000", "sampling": "temperature 1.0, 5 answers per request", "reasoning": "provider default effort", "identifier": "gpt-5.6-sol", "id_type": "alias"},
+    {"model": "gpt-5.6-luna", "mechanism": "strict JSON schema", "budget": "8000", "sampling": "temperature 1.0, 5 answers per request", "reasoning": "provider default effort", "identifier": "gpt-5.6-luna", "id_type": "alias"},
+    {"model": "gpt-5.6-terra", "mechanism": "strict JSON schema", "budget": "8000", "sampling": "temperature 1.0, 5 answers per request", "reasoning": "provider default effort", "identifier": "gpt-5.6-terra", "id_type": "alias"},
+    {"model": "gpt-5.4", "mechanism": "strict JSON schema", "budget": "1200", "sampling": "temperature 1.0, 5 answers per request", "reasoning": "provider default effort", "identifier": "gpt-5.4", "id_type": "alias"},
+    {"model": "gpt-5.4-mini", "mechanism": "strict JSON schema", "budget": "1200", "sampling": "temperature 1.0, 5 answers per request", "reasoning": "provider default effort", "identifier": "gpt-5.4-mini", "id_type": "alias"},
+    {"model": "gpt-5.4-nano", "mechanism": "strict JSON schema", "budget": "1200", "sampling": "temperature 1.0, 5 answers per request", "reasoning": "provider default effort", "identifier": "gpt-5.4-nano", "id_type": "alias"},
+    {"model": "claude-fable-5", "mechanism": "strict JSON schema", "budget": "32000", "sampling": "not set (provider default)", "reasoning": "always-on reasoning", "identifier": "claude-fable-5", "id_type": "pinned (dateless)"},
+    {"model": "claude-opus-4.8", "mechanism": "strict JSON schema", "budget": "32000", "sampling": "not set (provider default)", "reasoning": "off (provider default)", "identifier": "claude-opus-4-8", "id_type": "pinned (dateless)"},
+    {"model": "claude-sonnet-5", "mechanism": "strict JSON schema", "budget": "32000", "sampling": "not set (provider default)", "reasoning": "adaptive (provider default)", "identifier": "claude-sonnet-5", "id_type": "pinned (dateless)"},
+    {"model": "claude-opus-5", "mechanism": "strict JSON schema", "budget": "32000", "sampling": "not set (provider default)", "reasoning": "adaptive, on by default (provider default)", "identifier": "claude-opus-5", "id_type": "pinned (dateless)"},
+    {"model": "claude-opus-4.7", "mechanism": "forced function call", "budget": "1200", "sampling": "temperature 1.0", "reasoning": "off (provider default)", "identifier": "claude-opus-4-7", "id_type": "pinned (dateless)"},
+    {"model": "claude-sonnet-4.6", "mechanism": "forced function call", "budget": "1200", "sampling": "temperature 1.0", "reasoning": "off (provider default)", "identifier": "claude-sonnet-4-6", "id_type": "pinned (dateless)"},
     {"model": "claude-haiku-4.5", "mechanism": "forced function call", "budget": "1200", "sampling": "temperature 1.0", "reasoning": "off (provider default)", "identifier": "claude-haiku-4-5-20251001", "id_type": "dated snapshot"},
     {"model": "gemini-3.1-pro-preview", "mechanism": "forced JSON object", "budget": "1200", "sampling": "temperature 1.0", "reasoning": "provider default thinking", "identifier": "gemini-3.1-pro-preview", "id_type": "preview alias"},
     {"model": "gemini-3.5-flash", "mechanism": "forced JSON object", "budget": "4000", "sampling": "temperature 1.0", "reasoning": "provider default thinking", "identifier": "gemini-3.5-flash", "id_type": "alias"},
@@ -2204,15 +2407,15 @@ HARNESS_DISCLOSURE_ROWS: list[dict[str, str]] = [
     {"model": "grok-4.20", "mechanism": "forced function call", "budget": "1200", "sampling": "temperature 1.0", "reasoning": "reasoning variant", "identifier": "xai/grok-4.20-reasoning", "id_type": "alias"},
     {"model": "grok-4.3", "mechanism": "forced function call", "budget": "4000", "sampling": "temperature 1.0", "reasoning": "provider default", "identifier": "xai/grok-4.3", "id_type": "alias"},
     {"model": "grok-4.5", "mechanism": "forced function call", "budget": "8000", "sampling": "temperature 1.0", "reasoning": "provider default", "identifier": "xai/grok-4.5", "id_type": "alias"},
-    {"model": "deepseek-v4-pro", "mechanism": "forced JSON object (schema validated locally)", "budget": "8000", "sampling": "temperature 1.0", "reasoning": "provider default", "identifier": "openrouter/deepseek/deepseek-v4-pro", "id_type": "alias"},
-    {"model": "qwen-3.7-max", "mechanism": "forced JSON object (schema validated locally)", "budget": "8000", "sampling": "temperature 1.0", "reasoning": "provider default", "identifier": "openrouter/qwen/qwen3.7-max", "id_type": "alias"},
-    {"model": "kimi-k2.6", "mechanism": "forced JSON object (schema validated locally)", "budget": "8000", "sampling": "temperature 1.0", "reasoning": "provider default", "identifier": "openrouter/moonshotai/kimi-k2.6", "id_type": "alias"},
-    {"model": "kimi-k3", "mechanism": "forced JSON object (schema validated locally)", "budget": "8000", "sampling": "temperature 1.0", "reasoning": "provider default", "identifier": "openrouter/moonshotai/kimi-k3", "id_type": "alias"},
-    {"model": "glm-5.2", "mechanism": "forced JSON object (schema validated locally)", "budget": "16000", "sampling": "temperature 1.0", "reasoning": "provider default", "identifier": "openrouter/z-ai/glm-5.2", "id_type": "alias"},
-    {"model": "minimax-m3", "mechanism": "forced JSON object (schema validated locally)", "budget": "8000", "sampling": "temperature 1.0", "reasoning": "provider default", "identifier": "openrouter/minimax/minimax-m3", "id_type": "alias"},
+    {"model": "deepseek-v4-pro", "mechanism": "forced JSON object", "budget": "8000", "sampling": "temperature 1.0", "reasoning": "provider default", "identifier": "openrouter/deepseek/deepseek-v4-pro", "id_type": "alias"},
+    {"model": "qwen-3.7-max", "mechanism": "forced JSON object", "budget": "8000", "sampling": "temperature 1.0", "reasoning": "provider default", "identifier": "openrouter/qwen/qwen3.7-max", "id_type": "alias"},
+    {"model": "kimi-k2.6", "mechanism": "forced JSON object", "budget": "8000", "sampling": "temperature 1.0", "reasoning": "provider default", "identifier": "openrouter/moonshotai/kimi-k2.6", "id_type": "alias"},
+    {"model": "kimi-k3", "mechanism": "forced JSON object", "budget": "8000", "sampling": "temperature 1.0", "reasoning": "provider default", "identifier": "openrouter/moonshotai/kimi-k3", "id_type": "alias"},
+    {"model": "glm-5.2", "mechanism": "forced JSON object", "budget": "16000", "sampling": "temperature 1.0", "reasoning": "provider default", "identifier": "openrouter/z-ai/glm-5.2", "id_type": "alias"},
+    {"model": "minimax-m3", "mechanism": "forced JSON object", "budget": "8000", "sampling": "temperature 1.0", "reasoning": "provider default", "identifier": "openrouter/minimax/minimax-m3", "id_type": "alias"},
     {"model": "grok-4.1-fast", "mechanism": "forced function call", "budget": "1200", "sampling": "temperature 1.0", "reasoning": "non-reasoning variant", "identifier": "xai/grok-4-1-fast-non-reasoning", "id_type": "alias"},
-    {"model": "qwen3.8-max", "mechanism": "forced JSON object (schema validated locally)", "budget": "32000", "sampling": "temperature 1.0", "reasoning": "provider default", "identifier": "openrouter/qwen/qwen3.8-max", "id_type": "alias"},
-    {"model": "inkling", "mechanism": "forced JSON object (schema validated locally)", "budget": "24000", "sampling": "temperature 1.0", "reasoning": "provider default", "identifier": "openrouter/thinkingmachines/inkling", "id_type": "alias"},
+    {"model": "qwen3.8-max", "mechanism": "forced JSON object", "budget": "32000", "sampling": "temperature 1.0", "reasoning": "provider default", "identifier": "openrouter/qwen/qwen3.8-max", "id_type": "alias"},
+    {"model": "inkling", "mechanism": "forced JSON object", "budget": "24000", "sampling": "temperature 1.0", "reasoning": "provider default", "identifier": "openrouter/thinkingmachines/inkling", "id_type": "alias"},
 ]
 
 
@@ -2376,14 +2579,13 @@ def build_resampling_stability_table(
     for draw_index in range(n_resamples):
         per_model_ranks: dict[str, list[float]] = {model: [] for model in model_names}
         for quantity_id in quantity_ids:
-            widths_here = [
-                (model, width_draws[(model, quantity_id)][draw_index])
+            widths_here = {
+                model: width_draws[(model, quantity_id)][draw_index]
                 for model in model_names
                 if (model, quantity_id) in width_draws
-            ]
-            widths_here.sort(key=lambda item: item[1])
-            for rank_position, (model, _) in enumerate(widths_here, start=1):
-                per_model_ranks[model].append(float(rank_position))
+            }
+            for model, rank in average_ranks(widths_here, reverse=False).items():
+                per_model_ranks[model].append(rank)
         for model in model_names:
             if per_model_ranks[model]:
                 rank_draws[model].append(

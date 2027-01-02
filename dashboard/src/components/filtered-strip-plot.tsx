@@ -15,7 +15,7 @@ type Scope = "all" | "frontier";
 
 const SCOPES: Array<{ key: Scope; label: string }> = [
   { key: "all", label: "All models" },
-  { key: "frontier", label: "Frontier (latest per lab)" },
+  { key: "frontier", label: "Frontier (one per lab)" },
 ];
 
 function matchesScope(meta: StripModelMeta, scope: Scope): boolean {
@@ -201,6 +201,11 @@ export function FilteredStripPlot({
           domainRows={rows}
           valueFormatter={
             percent ? (value) => `${value.toFixed(1)}%` : undefined
+          }
+          widthFormatter={
+            percent
+              ? (value) => `${value.toFixed(1)} percentage points`
+              : undefined
           }
         />
       ) : (

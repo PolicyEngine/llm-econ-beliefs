@@ -14,7 +14,7 @@ export function generateMetadata() {
   const modelCount = orderedModelNames().length;
   return {
     title: "Models · AI beliefs · PolicyEngine",
-    description: `All ${modelCount} frontier models in the gated panel: organization, elicitation wave, predictive tightness, and cost, with per-model belief profiles.`,
+    description: `All ${modelCount} models in the gated panel: organization, elicitation wave, predictive tightness, and cost, with per-model belief profiles.`,
   };
 }
 
@@ -26,7 +26,7 @@ export default function ModelsIndex() {
     <div>
       <PageBand
         title="Models"
-        lede={`Each organization appears at its frontier tier as of its elicitation date, and superseded models stay in the panel — so generation-to-generation shifts are directly observable. Tightness is the model's average 90 percent interval-width rank across the 13 canonical quantities (1 = narrowest of ${modelCount}).`}
+        lede={`The panel includes one frontier model per organization, plus smaller and superseded models, so shifts between generations are directly observable. Tightness is the model's average 90 percent interval-width rank across the 13 canonical quantities (1 = narrowest of ${modelCount}).`}
       />
       <div className="mx-auto max-w-[1100px] px-5 py-8">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

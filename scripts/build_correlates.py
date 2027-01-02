@@ -450,9 +450,18 @@ def implied_top_rates(eti: float, calibration: dict[str, float]) -> tuple[float,
     )
 
 
+def rank_key(value: float) -> float:
+    """Drop floating-point noise so equal quantities tie, as build_tables does."""
+    return float(f"{value:.12g}")
+
+
 def rank_map(values: dict[str, float], *, reverse: bool = False) -> dict[str, float]:
     """Tie-averaged ranks, matching build_tables.average_ranks."""
-    ordered = sorted(values.items(), key=lambda item: item[1], reverse=reverse)
+    ordered = sorted(
+        ((key, rank_key(value)) for key, value in values.items()),
+        key=lambda item: item[1],
+        reverse=reverse,
+    )
     ranks: dict[str, float] = {}
     index = 0
     while index < len(ordered):
@@ -470,10 +479,15 @@ def rank_map(values: dict[str, float], *, reverse: bool = False) -> dict[str, fl
 
 
 def spearman(xs: list[float], ys: list[float]) -> float:
-    if not correlation_inputs_are_valid(xs, ys):
+    # Compare at rank precision: values that differ only by floating-point noise
+    # tie, and a vector of ties has no Spearman correlation.
+    if not correlation_inputs_are_valid(
+        [rank_key(value) for value in xs], [rank_key(value) for value in ys]
+    ):
         return float("nan")
 
-    def to_ranks(values: list[float]) -> list[float]:
+    def to_ranks(raw: list[float]) -> list[float]:
+        values = [rank_key(value) for value in raw]
         indexed = sorted(range(len(values)), key=lambda i: values[i])
         ranks = [0.0] * len(values)
         i = 0
@@ -513,7 +527,7 @@ def correlation_inputs_are_valid(xs: list[float], ys: list[float]) -> bool:
 
 def permutation_p(xs: list[float], ys: list[float], *, seed: int = 20260708) -> float:
     """Two-sided permutation p for Spearman rho; exact when feasible."""
-    if not correlation_inputs_are_valid(xs, ys):
+    if not math.isfinite(spearman(xs, ys)):
         return float("nan")
 
     observed = abs(spearman(xs, ys))
@@ -589,7 +603,7 @@ def kruskal_wallis(groups: list[list[float]]) -> tuple[float, float]:
         h += size * (mean_rank - (n + 1) / 2) ** 2
     h *= 12 / (n * (n + 1))
     tie_correction = 1 - sum(
-        count**3 - count for count in Counter(all_values).values()
+        count**3 - count for count in Counter(map(rank_key, all_values)).values()
     ) / (n**3 - n)
     if tie_correction == 0:
         return float("nan"), float("nan")
@@ -861,9 +875,9 @@ def organization_block_permutation(
 
     xs = [float(row[PRIMARY_PREDICTOR_KEY]) for row in rows]
     ys = [float(row[PRIMARY_OUTCOME_KEY]) for row in rows]
-    if not correlation_inputs_are_valid(xs, ys):
-        return float("nan"), float("nan"), 0
     observed_rho = spearman(xs, ys)
+    if not math.isfinite(observed_rho):
+        return float("nan"), float("nan"), 0
 
     organizations_by_size: dict[int, list[str]] = defaultdict(list)
     for organization, organization_rows in by_organization.items():
@@ -922,9 +936,9 @@ COUNTRY_OUTCOMES = [
 COUNTRY_PRIMARY_OUTCOME_LABEL = "ETI pooled median"
 
 COUNTRY_DISCLOSURE = (
-    "Exploratory. Lab country is perfectly confounded with serving path "
-    "(every Chinese lab ran via OpenRouter JSON mode) and elicitation "
-    "wave, and co-varies with completion budget and reasoning "
+    "Exploratory. Lab country is heavily confounded with serving path "
+    "(every Chinese-lab model, and only one US-lab model, ran via "
+    "OpenRouter JSON mode) and with elicitation wave, and co-varies with completion budget and reasoning "
     "configuration; prompts are English-language."
 )
 

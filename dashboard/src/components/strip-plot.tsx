@@ -23,6 +23,9 @@ export interface StripRow {
   center: number | null;
   lower: number | null;
   upper: number | null;
+  /** Interval width when the source prints one; rounded endpoints cannot
+   *  reproduce it. */
+  width?: number;
   href?: string;
   runs?: SlimRun[];
   /** Extra marker (e.g. panel median) drawn as a thin vertical tick. */
@@ -37,6 +40,9 @@ interface StripPlotProps {
   /** Show the 15 run-level intervals as faint underlays. */
   showRuns?: boolean;
   valueFormatter?: (value: number) => string;
+  /** Formats interval widths (defaults to `valueFormatter`). A width of
+   *  percentages is in percentage points, not percent. */
+  widthFormatter?: (value: number) => string;
   /** Rows used to compute the shared x-domain (defaults to `rows`).
    *  Filtered views pass the full roster so the scale stays fixed. */
   domainRows?: StripRow[];
@@ -223,16 +229,19 @@ function RowTooltip({
   domain,
   showRuns,
   valueFormatter,
+  widthFormatter,
 }: {
   row: StripRow;
   domain: Domain;
   showRuns: boolean;
   valueFormatter: (value: number) => string;
+  widthFormatter: (value: number) => string;
 }) {
   if (row.center === null) return null;
   const anchor = Math.min(92, Math.max(8, percentNumber(domain, row.center)));
   const width =
-    row.lower !== null && row.upper !== null ? row.upper - row.lower : null;
+    row.width ??
+    (row.lower !== null && row.upper !== null ? row.upper - row.lower : null);
   const runStats = (() => {
     if (!showRuns || !row.runs || row.runs.length === 0) return null;
     const lows = row.runs
@@ -271,7 +280,7 @@ function RowTooltip({
         {row.lower !== null && row.upper !== null
           ? ` · 90% [${valueFormatter(row.lower)}, ${valueFormatter(row.upper)}]`
           : ""}
-        {width !== null ? ` · width ${valueFormatter(width)}` : ""}
+        {width !== null ? ` · width ${widthFormatter(width)}` : ""}
       </p>
       {runStats ? (
         <p className="whitespace-nowrap font-mono">
@@ -338,6 +347,7 @@ export function StripPlot({
   compact = false,
   showRuns = false,
   valueFormatter = formatValue,
+  widthFormatter = valueFormatter,
   domainRows,
 }: StripPlotProps): ReactNode {
   const domain = computeDomain(domainRows ?? rows, band, showRuns);
@@ -394,6 +404,7 @@ export function StripPlot({
                 domain={domain}
                 showRuns={showRuns}
                 valueFormatter={valueFormatter}
+                widthFormatter={widthFormatter}
               />
             </div>
             {row.center !== null ? (

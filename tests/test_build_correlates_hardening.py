@@ -3,7 +3,10 @@ import math
 import pytest
 
 from scripts.build_correlates import (
+    PRIMARY_OUTCOME_KEY,
+    PRIMARY_PREDICTOR_KEY,
     kruskal_wallis,
+    organization_block_permutation,
     parse_estimate_interval_cell,
     parse_interval_cell,
     parse_percentage_cell,
@@ -39,6 +42,34 @@ def test_degenerate_correlations_surface_nan(
 ) -> None:
     assert math.isnan(spearman(xs, ys))
     assert math.isnan(permutation_p(xs, ys))
+
+
+def test_kruskal_wallis_ties_ignore_floating_point_noise() -> None:
+    exact = kruskal_wallis([[0.3, 0.3], [0.3, 0.5]])
+    noisy = kruskal_wallis([[0.3, 0.1 + 0.2], [0.3, 0.5]])
+
+    assert noisy == exact
+
+
+@pytest.mark.parametrize(
+    "outcomes", [(0.3, 0.1 + 0.2, 0.3), (0.3, 0.3, 0.3), (0.3, math.nan, 0.4)]
+)
+def test_block_permutation_has_no_p_for_an_undefined_correlation(
+    outcomes: tuple[float, ...],
+) -> None:
+    rows = [
+        {
+            "organization": f"org-{index}",
+            "model": f"model-{index}",
+            PRIMARY_PREDICTOR_KEY: float(index),
+            PRIMARY_OUTCOME_KEY: outcome,
+        }
+        for index, outcome in enumerate(outcomes)
+    ]
+
+    rho, p, total = organization_block_permutation(rows)
+
+    assert math.isnan(rho) and math.isnan(p) and total == 0
 
 
 def test_valid_permutation_p_is_not_zero() -> None:

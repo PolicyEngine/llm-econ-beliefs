@@ -13,6 +13,9 @@ format:
     toc-depth: 3
     number-sections: true
     df-print: paged
+    # Static math: the /paper page embeds this render in an iframe that runs no
+    # scripts, so MathJax would leave every formula as raw TeX there.
+    html-math-method: mathml
   pdf:
     toc: true
     number-sections: true

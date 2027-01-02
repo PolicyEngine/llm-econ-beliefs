@@ -58,6 +58,7 @@ interface StoredRunRecord {
   upper_bound: number | null;
   confidence_level: number | null;
   quantiles: Record<string, number>;
+  quantiles_repaired?: boolean;
   citations: string[];
   reasoning_summary: string | null;
   error: string | null;
@@ -190,6 +191,7 @@ export function loadRunPayload(
       upperBound: run.upper_bound,
       confidenceLevel: run.confidence_level,
       quantiles: run.quantiles ?? {},
+      quantilesRepaired: run.quantiles_repaired ?? false,
       interpretation: run.interpretation,
       citations: run.citations ?? [],
       reasoningSummary: run.reasoning_summary,
