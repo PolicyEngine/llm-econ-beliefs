@@ -95,3 +95,13 @@ def test_lookups_share_one_registry_parse(monkeypatch):
     for quantity in list_quantities():
         assert get_quantity(quantity.id) == quantity
     assert load.call_count <= 1  # Earlier tests may already have populated the cache.
+
+
+def test_a_caller_cannot_change_the_shared_quantities():
+    quantity = list_quantities()[0]
+    with pytest.raises(AttributeError):
+        quantity.name = "changed"
+    with pytest.raises(TypeError):
+        vars(quantity)["name"] = "changed"
+    list_quantities().clear()
+    assert get_quantity(quantity.id) is quantity and quantity in list_quantities()

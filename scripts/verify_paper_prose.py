@@ -3208,14 +3208,16 @@ def verify_data_section_claims() -> None:
     check("process page states the tracked cost", page.count(f"${spend:.2f}") == 2, f"expected {spend:.2f} twice")
 
     replaced, first_attempts, covered, usage_records = 0, 0, 0, set()
+    distinct_requests = True
     with (results / "failure-manifest.csv").open(newline="") as handle:
         for cell in csv.DictReader(handle):
             replaced += int(cell["n_replaced"])
             ids = set(re.findall(r"[^\s;|,]+", cell["replacement_request_ids"]))
             log = results / f"{cell['model']}-{cell['batch']}" / "requests.jsonl"
+            logged = [json.loads(line) for line in log.read_text().split("\n") if line.strip()]
             kept = [
                 row
-                for row in map(json.loads, filter(str.strip, log.read_text().split("\n")))
+                for row in logged
                 if row["quantity_id"] == cell["quantity_id"] and row["request_id"] not in ids
             ]
             # Completions asked for beyond the answers that were kept are failed ones.
@@ -3225,6 +3227,8 @@ def verify_data_section_claims() -> None:
             # The failed GPT-5.5 batches used every completion token for reasoning.
             # Verify the retained usage itself, independently of the batch counts.
             if cell["model"] == "gpt-5.5":
+                logged_ids = [row["request_id"] for row in logged]
+                distinct_requests &= all(logged_ids) and len(set(logged_ids)) == len(logged_ids)
                 for row in kept:
                     usage = row.get("usage") or {}
                     details = usage.get("completion_tokens_details") or {}
@@ -3249,9 +3253,10 @@ def verify_data_section_claims() -> None:
         "Later failures are archived with their prompts and error messages; "
         f"only {words.get(answered)} of those records also keep the model&apos;s answer."
         in page
+        and distinct_requests
         and len(usage_records) == first_attempts
         and all(row["prompt"] and row["error"] for row in archived),
-        f"got {replaced} failures, {first_attempts} requests, {len(usage_records)} usage records, "
+        f"got {replaced} failures, {first_attempts} requests, {len(usage_records)} usage records, distinct request IDs {distinct_requests}, "
         f"{covered} runs, {answered} archived answers",
     )
 

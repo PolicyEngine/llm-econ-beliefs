@@ -65,7 +65,7 @@ def test_no_moved_top_rates_is_a_failed_check(monkeypatch):
     assert "effect of the rebuilt tail mean got 0" in gate.FAILURES
 
 
-@pytest.mark.parametrize("damage", ["usage gone", "record repeated", "provider ID reused"])
+@pytest.mark.parametrize("damage", ["usage gone", "record repeated", "failed ID reused", "successful ID reused", "ID gone"])
 def test_process_page_requires_usage_for_each_failed_request(monkeypatch, damage):
     path = gate.REPO_ROOT / "results/gpt-5.5-elasticities-batch15/requests.jsonl"
     requests = [json.loads(line) for line in path.read_text().splitlines()]
@@ -75,8 +75,12 @@ def test_process_page_requires_usage_for_each_failed_request(monkeypatch, damage
         first["usage"] = {}
     elif damage == "record repeated":
         second.update(first | {"request_index": 70})
-    else:
+    elif damage == "failed ID reused":
         second["request_id"] = first["request_id"]
+    elif damage == "successful ID reused":
+        first["request_id"] = next(row for row in requests if row["request_index"] == 17)["request_id"]
+    else:
+        first["request_id"] = None
     read_text = Path.read_text
 
     def without_usage(self, *args, **kwargs):
