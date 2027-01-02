@@ -438,8 +438,9 @@ def test_driver_skips_every_committed_batch_but_the_one_the_readme_names(
     monkeypatch.setattr(
         sys, "argv", ["run_v4_new_models.py", "--models", models, "--dry-run"]
     )
-    run_v4_new_models.main()
+    status = run_v4_new_models.main()
     lines = [line for line in capsys.readouterr().out.splitlines() if " / " in line]
+    unresolved = [line.split("] ")[1].split(" SKIP")[0] for line in lines if "unresolved" in line]
     rerun = [line.split("] ")[1].split(" (have")[0] for line in lines if "SKIP" not in line]
 
     assert len(lines) == len(PANEL_MODEL_IDS) * len(run_v4_new_models.BATCHES)
@@ -449,6 +450,17 @@ def test_driver_skips_every_committed_batch_but_the_one_the_readme_names(
         "Every committed batch does except "
         "`results/claude-opus-4.7-armington-clarify-batch15`, whose 15 runs "
         "repeated the base `v4` prompt"
+    ) in readme
+    assert status == 1
+    assert sorted(unresolved) == [
+        f"{model} / {batch}-clarify-batch15"
+        for model in ("gemini-3-flash-preview", "gemini-3.1-pro-preview")
+        for batch in ("armington", "ies")
+    ]
+    assert (
+        "Both follow-up batches of `gemini-3-flash-preview` and `gemini-3.1-pro-preview` "
+        "hold failed runs: the driver skips them too, but marks them `unresolved` and "
+        "exits with status 1."
     ) in readme
 
 

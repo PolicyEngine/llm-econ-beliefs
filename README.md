@@ -289,7 +289,10 @@ batch's own prompt version. Every committed batch does except
 `results/claude-opus-4.7-armington-clarify-batch15`, whose 15 runs repeated
 the base `v4` prompt, so running the driver on `claude-opus-4.7` calls the
 provider for that batch and, once the 15 new runs are complete, overwrites
-it. To re-elicit a model, work in a disposable checkout and first delete its
+it. Both follow-up batches of `gemini-3-flash-preview` and
+`gemini-3.1-pro-preview` hold failed runs: the driver skips them too, but
+marks them `unresolved` and exits with status 1. To re-elicit a model,
+work in a disposable checkout and first delete its
 `results/<model>-elasticities-batch15`,
 `results/<model>-armington-clarify-batch15`, and
 `results/<model>-ies-clarify-batch15` directories. Then run:

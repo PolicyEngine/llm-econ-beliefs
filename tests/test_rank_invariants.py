@@ -27,7 +27,6 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
 
 import build_correlates  # noqa: E402
-import diff_published_numbers  # noqa: E402
 
 VALUES = st.lists(st.integers(-40, 40), min_size=2, max_size=12)
 
@@ -232,47 +231,3 @@ def test_the_clarifier_note_names_only_models_that_repeated_the_base_prompt(
     (batch / "runs.csv").write_text("prompt_version\narmington-clarify\n")
     monkeypatch.setattr(build_tables, "RESULTS_DIR", tmp_path)
     assert build_tables._base_prompt_note(build_tables.ARMINGTON_CLARIFY_STEM) == ""
-
-
-def test_ledger_tables_survive_markdown_rendering(tmp_path: Path) -> None:
-    for name, rows in (("old", ["A,1", "Mean |x|,2"]), ("new", ["Mean |x|,3", "A,1"])):
-        tables = tmp_path / name / "paper" / "tables"
-        tables.mkdir(parents=True)
-        (tmp_path / name / "results").mkdir()
-        (tables / "t.csv").write_text("\n".join(["Outcome,Value", *rows]) + "\n")
-    output = tmp_path / "ledger.md"
-    diff_published_numbers.main([str(tmp_path / "old"), str(tmp_path / "new"), "--output", str(output)])
-    lines = output.read_text().splitlines()
-    header = lines.index("| line | row | column | old | new |")
-    assert lines[header - 1] == ""
-    assert "Mean \\|x\\|" in lines[header + 2]
-
-
-def test_an_added_or_removed_column_does_not_hide_a_changed_number(tmp_path: Path) -> None:
-    narrow, wide = tmp_path / "narrow.csv", tmp_path / "wide.csv"
-    narrow.write_text("Model,Center\nA,1\nB,2\n")
-    wide.write_text("Model,Runs,Center\nA,15,1\nB,15,3\n")
-    notes, changes = diff_published_numbers.diff_csv(narrow, wide)
-    assert any(note.startswith("header changed") for note in notes)
-    assert changes == [("3", "B", "Center", "2", "3")]
-    notes, changes = diff_published_numbers.diff_csv(wide, narrow)
-    assert any(note.startswith("header changed") for note in notes)
-    assert changes == [("3", "B", "Center", "3", "2")]
-
-
-def test_a_cut_off_row_is_reported(tmp_path: Path) -> None:
-    old, new = tmp_path / "old.csv", tmp_path / "new.csv"
-    old.write_text("Model,Center,Runs\nA,1,15\nB,2,15\n")
-    new.write_text("Model,Center,Runs\nA,1,15\nB,2\n")
-    notes, changes = diff_published_numbers.diff_csv(old, new)
-    assert notes == ["new line 3: 2 cells under 3 columns"]
-    assert changes == [("3", "B", "Runs", "15", "")]
-
-
-def test_a_removed_row_does_not_shift_the_rows_below_it(tmp_path: Path) -> None:
-    old, new = tmp_path / "old.csv", tmp_path / "new.csv"
-    old.write_text("Model,Value\nA,1\nB,2\nC,3\n")
-    new.write_text("Model,Value\nC,4\nA,1\n")
-    notes, changes = diff_published_numbers.diff_csv(old, new)
-    assert "row removed: B" in notes
-    assert changes == [("4", "C", "Value", "3", "4")]

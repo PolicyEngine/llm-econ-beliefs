@@ -45,12 +45,15 @@ def check(label: str, condition: bool, detail: str = "") -> None:
 
 @functools.cache
 def _tracked_results() -> frozenset[Path]:
-    listing = subprocess.run(
-        ["git", "-C", str(REPO_ROOT), "ls-files", "-z", "results"],
-        capture_output=True,
-        check=True,
-        text=True,
-    ).stdout
+    """What git tracks under ``results/``; empty in a copy without git."""
+    try:
+        listing = subprocess.run(
+            ["git", "-C", str(REPO_ROOT), "ls-files", "-z", "results"],
+            capture_output=True,
+            text=True,
+        ).stdout
+    except FileNotFoundError:  # git is not installed
+        listing = ""
     files = {REPO_ROOT / name for name in listing.split("\0") if name}
     return frozenset(files | {parent for file in files for parent in file.parents})
 
@@ -59,9 +62,10 @@ def committed_results(pattern: str) -> list[Path]:
     """Sorted matches under ``results/`` that git tracks.
 
     The README's examples write new experiments there, and the paper's counts
-    do not cover them.
+    do not cover them. A downloaded copy without git keeps every match.
     """
-    return sorted(set((REPO_ROOT / "results").glob(pattern)) & _tracked_results())
+    matches = set((REPO_ROOT / "results").glob(pattern))
+    return sorted(matches & _tracked_results() if _tracked_results() else matches)
 
 
 def read_rows(stem: str) -> list[dict[str, str]]:

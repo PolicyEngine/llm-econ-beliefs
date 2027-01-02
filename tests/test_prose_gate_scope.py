@@ -37,3 +37,20 @@ def test_the_gate_ignores_experiments_git_does_not_track(
             "panel-elasticities-batch15/runs.jsonl",
         ],
     }
+
+
+@pytest.mark.parametrize("git_installed", [True, False])
+def test_a_copy_without_git_counts_every_result(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, git_installed: bool
+) -> None:
+    runs = tmp_path / "results" / "panel-elasticities-batch15" / "runs.jsonl"
+    runs.parent.mkdir(parents=True)
+    runs.write_text("{}\n")
+    monkeypatch.setattr(gate, "REPO_ROOT", tmp_path)
+    if not git_installed:
+        monkeypatch.setenv("PATH", "")
+    gate._tracked_results.cache_clear()
+    try:
+        assert gate.committed_results("*/runs.jsonl") == [runs]
+    finally:
+        gate._tracked_results.cache_clear()
