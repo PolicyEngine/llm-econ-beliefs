@@ -17,8 +17,10 @@ Usage:
 from __future__ import annotations
 
 import csv
+import functools
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -39,6 +41,27 @@ def check(label: str, condition: bool, detail: str = "") -> None:
     else:
         FAILURES.append(f"{label} {detail}".strip())
         print(f"FAIL: {label} {detail}".strip())
+
+
+@functools.cache
+def _tracked_results() -> frozenset[Path]:
+    listing = subprocess.run(
+        ["git", "-C", str(REPO_ROOT), "ls-files", "-z", "results"],
+        capture_output=True,
+        check=True,
+        text=True,
+    ).stdout
+    files = {REPO_ROOT / name for name in listing.split("\0") if name}
+    return frozenset(files | {parent for file in files for parent in file.parents})
+
+
+def committed_results(pattern: str) -> list[Path]:
+    """Sorted matches under ``results/`` that git tracks.
+
+    The README's examples write new experiments there, and the paper's counts
+    do not cover them.
+    """
+    return sorted(set((REPO_ROOT / "results").glob(pattern)) & _tracked_results())
 
 
 def read_rows(stem: str) -> list[dict[str, str]]:
@@ -870,7 +893,7 @@ def verify_other_table_corrections() -> None:
 def verify_armington_delta() -> None:
     rows = read_rows("armington-clarify-delta")
     prompts = {}
-    for path in (REPO_ROOT / "results").glob("*-armington-clarify-batch15/runs.jsonl"):
+    for path in committed_results("*-armington-clarify-batch15/runs.jsonl"):
         versions = {json.loads(line)["prompt_version"] for line in path.read_text().splitlines()}
         prompts[path.parent.name.removesuffix("-armington-clarify-batch15")] = versions
     base_only = sorted(model for model, versions in prompts.items() if versions != {"armington-clarify"})
@@ -1106,7 +1129,7 @@ def verify_prompt_identity() -> None:
     from llm_econ_beliefs.prompts import create_belief_prompt  # noqa: E402
     from llm_econ_beliefs.registry import get_quantity  # noqa: E402
 
-    dirs = sorted((REPO_ROOT / "results").glob("*-elasticities-batch15"))
+    dirs = committed_results("*-elasticities-batch15")
     check(
         f"main-panel archive count is {len(MODEL_REGISTRY)}",
         len(dirs) == len(MODEL_REGISTRY),
@@ -1539,8 +1562,6 @@ def _correction_note() -> str:
 
 
 def _git_show(path: str, commit: str | None = None) -> str | None:
-    import subprocess
-
     result = subprocess.run(
         ["git", "-C", str(REPO_ROOT), "show", f"{commit or PRE_CORRECTION_COMMIT}:{path}"],
         capture_output=True,
@@ -1601,7 +1622,7 @@ def verify_correction_note() -> None:
     results = REPO_ROOT / "results"
     kinds: dict[tuple[bool, str], list[tuple[str, str, float | None, float | None]]] = {}
     old_repairs = new_repairs = sign_with_prose_estimate = 0
-    for path in sorted(results.glob("*/runs.jsonl")):
+    for path in committed_results("*/runs.jsonl"):
         relative = path.relative_to(REPO_ROOT).as_posix()
         old_text = _git_show(relative)
         if old_text is None:
@@ -1661,7 +1682,7 @@ def verify_correction_note() -> None:
     text_only = {True: 0, False: 0}
     text_fields = {"interpretation", "citations", "reasoning_summary"}
     only_text = True
-    for path in sorted(results.glob("*/runs.jsonl")):
+    for path in committed_results("*/runs.jsonl"):
         old_text = _git_show(path.relative_to(REPO_ROOT).as_posix()) or ""
         for old_line, new_line in zip(old_text.split("\n"), path.read_text().split("\n")):
             if old_line == new_line:
@@ -1698,7 +1719,7 @@ def verify_correction_note() -> None:
     # Centers: which moved, through which defect, and the ones the note quotes.
     sign_cells = {(m, q) for m, q, *_ in sign}
     moved: list[tuple[str, str, float, float]] = []
-    for path in sorted(results.glob("*-elasticities-batch15/summary.csv")):
+    for path in committed_results("*-elasticities-batch15/summary.csv"):
         old_text = _git_show(path.relative_to(REPO_ROOT).as_posix()) or ""
         old_rows = {
             (r["model_name"], r["quantity_id"]): r
@@ -1801,14 +1822,14 @@ def verify_correction_note() -> None:
 
     sign_sensitive_ids = ("tax.capital_gains_realizations.elasticity", "labor_supply.income_elasticity.prime_age")
     panel_centers = []
-    for path in sorted(results.glob("*-elasticities-batch15/summary.csv")):
+    for path in committed_results("*-elasticities-batch15/summary.csv"):
         with path.open() as handle:
             panel_centers += [
                 float(r["pooled_point_estimate"]) for r in csv.DictReader(handle) if r["quantity_id"] in sign_sensitive_ids
             ]
     check(
         "results section restates the corrected Gemini 3.5 Flash finding",
-        len(panel_centers) == 2 * len(list(results.glob("*-elasticities-batch15/summary.csv")))
+        len(panel_centers) == 2 * len(committed_results("*-elasticities-batch15/summary.csv"))
         and all(value < 0 for value in panel_centers)
         and "Every model's pooled center is negative on both sign-sensitive quantities. "
         "`gemini-3.5-flash` returns fifteen negative runs on each" in PAPER
@@ -1897,7 +1918,7 @@ def verify_correction_note() -> None:
 
     def summary_moves(pattern: str, is_main: bool):
         centers_moved, bounds_moved, between_moved, bound_steps = [], [], [], {}
-        for path in sorted(results.glob(pattern)):
+        for path in committed_results(pattern):
             old_rows = {
                 r["quantity_id"]: r
                 for r in csv.DictReader((_git_show(path.relative_to(REPO_ROOT).as_posix()) or "").splitlines())
@@ -1984,7 +2005,7 @@ def verify_correction_note() -> None:
     # Sample counts, open items and the changed-numbers ledger.
     main_rows = [
         json.loads(line)
-        for path in sorted(results.glob("*-elasticities-batch15/runs.jsonl"))
+        for path in committed_results("*-elasticities-batch15/runs.jsonl")
         for line in path.read_text().splitlines()
         if line.strip()
     ]
@@ -2048,7 +2069,7 @@ def verify_correction_note() -> None:
 
     replay_exact = replay_main = 0
     replay_rejected: list[str] = []
-    for path in sorted(results.rglob("runs.jsonl")):
+    for path in committed_results("**/runs.jsonl"):
         relative = path.relative_to(REPO_ROOT).as_posix()
         for number, line in enumerate(path.read_text().splitlines(), 1):
             if not line.strip():
@@ -2218,7 +2239,7 @@ def verify_correction_note() -> None:
     words = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 7: "Seven", 8: "eight"}
     fallback_dirs = {key.split("/")[1] for key in clarify_stale}
     clarify_lower = {}
-    for path in sorted(results.glob("*-clarify-batch15/summary.csv")):
+    for path in committed_results("*-clarify-batch15/summary.csv"):
         with path.open() as handle:
             for row in csv.DictReader(handle):
                 clarify_lower[path.parent.name] = float(row["pooled_lower_bound"])
@@ -2295,7 +2316,7 @@ def verify_correction_note() -> None:
     stated_number = r"\s*:\s*(-?[\d.]+)"
     repaired: dict[tuple[str, str], list[tuple[float, float]]] = defaultdict(list)
     shapes_ok, example_seen = True, False
-    for path in sorted(results.glob("*-elasticities-batch15/runs.jsonl")):
+    for path in committed_results("*-elasticities-batch15/runs.jsonl"):
         for row in (json.loads(line) for line in path.read_text().splitlines() if line.strip()):
             if not row.get("quantiles_repaired"):
                 continue
@@ -2456,7 +2477,6 @@ def verify_correction_note() -> None:
                     or estimate.quantiles != row["quantiles"]
                 )
             archive[(model, quantity)] = (stored_values, reparsed_values, changed_runs, rejected_runs)
-    import subprocess
 
     archive_day = subprocess.run(
         ["git", "-C", str(REPO_ROOT), "show", "-s", "--format=%ad", "--date=short", build_tables.WORDING_ARCHIVE_COMMIT],
@@ -2722,7 +2742,7 @@ def verify_front_note() -> None:
 
     def centers(old: bool) -> dict[tuple[str, str], float]:
         out = {}
-        for path in sorted(results.glob("*-elasticities-batch15/summary.csv")):
+        for path in committed_results("*-elasticities-batch15/summary.csv"):
             relative = path.relative_to(REPO_ROOT).as_posix()
             rows = _rows_at(relative) if old else list(csv.DictReader(path.read_text().splitlines()))
             out |= {(r["model_name"], r["quantity_id"]): float(r["pooled_point_estimate"]) for r in rows}
@@ -3040,7 +3060,7 @@ def verify_reviewed_claims() -> None:
         return Counter(
             cause(str(json.loads(line).get("error")))
             for model in models
-            for path in results.glob(f"{model}-*-batch15/failed-runs-archive.jsonl")
+            for path in committed_results(f"{model}-*-batch15/failed-runs-archive.jsonl")
             for line in path.read_text().splitlines()
         )
 
@@ -3193,7 +3213,7 @@ def verify_data_section_claims() -> None:
             first_attempts += failed / kept[0]["batch_size"] if kept else 0
     archived = [
         json.loads(line)
-        for path in results.rglob("failed-runs-archive.jsonl")
+        for path in committed_results("**/failed-runs-archive.jsonl")
         for line in path.read_text().split("\n")
         if line.strip()
     ]

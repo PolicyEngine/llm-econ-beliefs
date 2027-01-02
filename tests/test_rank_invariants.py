@@ -72,7 +72,12 @@ def test_comparison_rows_carry_unrounded_interval_endpoints() -> None:
 
 @pytest.mark.parametrize(
     ("column", "value"),
-    [("pooled_90_interval", "[-9, 9]"), ("pooled_point_estimate", "9"), ("n_successful_runs", "14")],
+    [
+        ("pooled_90_interval", "[-9, 9]"),
+        ("pooled_point_estimate", "9"),
+        ("n_successful_runs", "14"),
+        ("model_name", "gpt-5.5"),
+    ],
 )
 def test_a_stale_comparison_row_is_refused(tmp_path: Path, column: str, value: str) -> None:
     with build_tables.MAIN_COMPARISON_PATH.open(newline="") as handle:
@@ -241,6 +246,27 @@ def test_ledger_tables_survive_markdown_rendering(tmp_path: Path) -> None:
     header = lines.index("| line | row | column | old | new |")
     assert lines[header - 1] == ""
     assert "Mean \\|x\\|" in lines[header + 2]
+
+
+def test_an_added_or_removed_column_does_not_hide_a_changed_number(tmp_path: Path) -> None:
+    narrow, wide = tmp_path / "narrow.csv", tmp_path / "wide.csv"
+    narrow.write_text("Model,Center\nA,1\nB,2\n")
+    wide.write_text("Model,Runs,Center\nA,15,1\nB,15,3\n")
+    notes, changes = diff_published_numbers.diff_csv(narrow, wide)
+    assert any(note.startswith("header changed") for note in notes)
+    assert changes == [("3", "B", "Center", "2", "3")]
+    notes, changes = diff_published_numbers.diff_csv(wide, narrow)
+    assert any(note.startswith("header changed") for note in notes)
+    assert changes == [("3", "B", "Center", "3", "2")]
+
+
+def test_a_cut_off_row_is_reported(tmp_path: Path) -> None:
+    old, new = tmp_path / "old.csv", tmp_path / "new.csv"
+    old.write_text("Model,Center,Runs\nA,1,15\nB,2,15\n")
+    new.write_text("Model,Center,Runs\nA,1,15\nB,2\n")
+    notes, changes = diff_published_numbers.diff_csv(old, new)
+    assert notes == ["new line 3: 2 cells under 3 columns"]
+    assert changes == [("3", "B", "Runs", "15", "")]
 
 
 def test_a_removed_row_does_not_shift_the_rows_below_it(tmp_path: Path) -> None:

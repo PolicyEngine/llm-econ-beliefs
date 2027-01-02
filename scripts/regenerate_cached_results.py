@@ -7,10 +7,10 @@ For every ``results/**/runs.jsonl`` this script:
    fields in ``runs.jsonl`` (all other rows keep their exact bytes);
 2. writes ``runs.csv`` out again from those records, so a stale, missing or
    misplaced CSV row is repaired even when no record changed;
-3. recomputes each ``summary.csv`` row's scientific fields (counts, pooled
-   center and interval, SDs, REML and Bayes columns) with
-   ``summarize_run_results``, keeping usage and cost columns and any
-   committed value that the recomputation matches to 1e-12.
+3. writes ``summary.csv`` out again with ``summarize_run_results``: one row
+   for each model and quantity with a successful run, in its order. Cost
+   estimates stay as stored, because prices change, and so does any value
+   that the recomputation matches to 1e-12.
 
 Rows that the current parser now *rejects* are never flipped to failed: that
 would drop a slot from an exact 15-run grid, and whether to exclude,
@@ -54,32 +54,7 @@ PARSED_FIELDS = (
     "citations",
     "reasoning_summary",
 )
-SUMMARY_SCIENTIFIC_FIELDS = (
-    "n_successful_runs",
-    "n_quantile_repaired_runs",
-    "pooled_point_estimate",
-    "pooled_lower_bound",
-    "pooled_upper_bound",
-    "within_run_sd",
-    "between_run_sd",
-    "total_sd",
-    "pool_transform",
-    "reml_latent_location",
-    "reml_latent_lower",
-    "reml_latent_upper",
-    "reml_predictive_lower",
-    "reml_predictive_upper",
-    "reml_tau",
-    "reml_typical_within_sd",
-    "bayes_latent_location",
-    "bayes_latent_lower",
-    "bayes_latent_upper",
-    "bayes_predictive_lower",
-    "bayes_predictive_upper",
-    "bayes_tau_mean",
-    "bayes_interval_scale_mean",
-    "bayes_typical_within_sd",
-)
+COST_PREFIX = "usage_estimated_"
 RUN_FIELDS = {field.name for field in fields(RunResult)}
 REQUEST_FIELDS = {field.name for field in fields(RequestLog)}
 
@@ -163,9 +138,13 @@ def _same_number(committed: str, value: object) -> bool:
     return math.isclose(old, float(value), rel_tol=1e-12, abs_tol=1e-15)
 
 
-def patch_summary_csv(path: Path, jsonl_lines: list[str], requests_path: Path) -> str | None:
-    if not path.exists() or not _read(path).strip():
-        return None
+def project_summary_csv(path: Path, jsonl_lines: list[str], requests_path: Path) -> str:
+    """Write summary.csv out from the records: one row per cell with a successful run.
+
+    A committed value stays as written where the recomputation matches it, and
+    a committed cost estimate always stays. Rows that are missing, repeated,
+    out of order or for a cell with no successful run do not survive.
+    """
     records = [
         RunResult(**{k: v for k, v in json.loads(line).items() if k in RUN_FIELDS})
         for line in jsonl_lines
@@ -178,32 +157,32 @@ def patch_summary_csv(path: Path, jsonl_lines: list[str], requests_path: Path) -
             for line in _read_jsonl(requests_path)
             if line.strip()
         ]
-    fresh = {
-        (row["model_name"], row["quantity_id"]): row
-        for row in summarize_run_results(records, request_logs=request_logs)
-    }
-    text = _read(path)
+    fresh = summarize_run_results(records, request_logs=request_logs)
+    if not fresh:
+        return ""
+    text = _read(path) if path.exists() else ""
     rows = list(csv.reader(io.StringIO(text, newline="")))
-    header = rows[0]
+    header = rows[0] if rows else list(fresh[0])
+    committed: dict[tuple[str, str], dict[str, str]] = {}
+    for row in rows[1:]:
+        if len(row) == len(header):
+            values = dict(zip(header, row))
+            committed.setdefault((values["model_name"], values["quantity_id"]), values)
     output = io.StringIO(newline="")
     writer = csv.writer(output)
     writer.writerow(header)
-    for row in rows[1:]:
-        values = dict(zip(header, row))
-        new = fresh.get((values["model_name"], values["quantity_id"]))
-        if new is None:
-            raise RuntimeError(f"{path}: no recomputed row for {values['quantity_id']}")
-        for name in SUMMARY_SCIENTIFIC_FIELDS:
-            if name not in values:
-                continue
+    for new in fresh:
+        old = committed.get((new["model_name"], new["quantity_id"]))
+        written = []
+        for name in header:
             value = new.get(name)
-            committed = values[name]
-            if _same_number(committed, value):
-                continue
-            rendered = "" if value is None else str(value)
-            if rendered != committed:
-                values[name] = rendered
-        writer.writerow([values[name] for name in header])
+            if old is not None and (
+                name.startswith(COST_PREFIX) or _same_number(old[name], value)
+            ):
+                written.append(old[name])
+            else:
+                written.append("" if value is None else str(value))
+        writer.writerow(written)
     return output.getvalue()
 
 
@@ -230,11 +209,11 @@ def main(argv: list[str] | None = None) -> int:
             outputs[runs_path] = "\n".join(updated)
         # Every time, not only after a re-parse: the tables read this file.
         outputs[directory / "runs.csv"] = project_runs_csv(directory / "runs.csv", updated)
-        summary = patch_summary_csv(directory / "summary.csv", updated, directory / "requests.jsonl")
-        if summary is not None:
-            outputs[directory / "summary.csv"] = summary
+        outputs[directory / "summary.csv"] = project_summary_csv(
+            directory / "summary.csv", updated, directory / "requests.jsonl"
+        )
         for path, text in outputs.items():
-            if _read(path) == text:
+            if (_read(path) if path.exists() else "") == text:
                 continue
             changed_files.append(str(path.relative_to(args.results.parent)))
             if not args.check:

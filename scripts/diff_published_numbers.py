@@ -4,9 +4,9 @@ Compares, cell by cell, every CSV under ``results/`` (top-level artifacts and
 each experiment's ``summary.csv``) and ``paper/tables/``, and line by line
 every Markdown table under ``paper/tables/``. Rows are matched by identity
 (the first column when unique, else the leading non-numeric cells), falling
-back to position; a changed header or row count is reported as a structural
-change. Numeric
-cells are compared as floats (so ``0.10`` and ``0.1`` are equal); everything
+back to position. A changed header, a changed row count and a row whose length
+does not match its header are reported as structural changes, and every column
+the two files share is still compared. Numeric cells are compared as floats (so ``0.10`` and ``0.1`` are equal); everything
 else is compared as text.
 
 Usage:
@@ -67,15 +67,27 @@ def diff_csv(old: Path, new: Path) -> tuple[list[str], list[tuple[str, str, str,
     changes: list[tuple[str, str, str, str, str]] = []
     old_header, old_rows = _read_csv(old)
     new_header, new_rows = _read_csv(new)
-    if old_header != new_header:
-        if len(old_header) != len(new_header):
-            notes.append(f"header changed: {old_header} -> {new_header}")
-            return notes, changes
+    columns = [(name, place, place) for place, name in enumerate(old_header)]
+    if len(old_header) != len(new_header):
+        # Added or removed columns: say so, then compare the shared ones by name.
+        notes.append(f"header changed: {old_header} -> {new_header}")
+        columns = [
+            (name, place, new_header.index(name))
+            for place, name in enumerate(old_header)
+            if name in new_header
+        ]
+    elif old_header != new_header:
         # Renamed columns: say so, then compare the cells by position.
         notes += [
             f"column renamed: {old_name} -> {new_name}"
             for old_name, new_name in zip(old_header, new_header)
             if old_name != new_name
+        ]
+    for side, header, rows in (("old", old_header, old_rows), ("new", new_header, new_rows)):
+        notes += [
+            f"{side} line {line}: {len(row)} cells under {len(header)} columns"
+            for line, row in enumerate(rows, start=2)
+            if len(row) != len(header)
         ]
     if len(old_rows) != len(new_rows):
         notes.append(f"row count changed: {len(old_rows)} -> {len(new_rows)}")
@@ -106,7 +118,9 @@ def diff_csv(old: Path, new: Path) -> tuple[list[str], list[tuple[str, str, str,
                 new_rows = [by_key[key] for key in old_keys]
             break
     for index, old_row, new_row in zip(lines, old_rows, new_rows):
-        for column, old_value, new_value in zip(old_header, old_row, new_row):
+        for column, old_place, new_place in columns:
+            old_value = old_row[old_place] if old_place < len(old_row) else ""
+            new_value = new_row[new_place] if new_place < len(new_row) else ""
             if old_value == new_value:
                 continue
             old_number, new_number = _as_float(old_value), _as_float(new_value)

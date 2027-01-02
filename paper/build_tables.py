@@ -1721,22 +1721,31 @@ class UnroundedIntervals:
 
     The comparison CSV prints each interval to four significant digits, which
     can reorder models with nearly equal widths. The endpoints therefore come
-    from the ``summary.csv`` of the run directory each row names; the printed
+    from the ``summary.csv`` of the run directory each row names; that file
+    must hold one row for the same model and quantity, and the printed
     interval, center and run count must still agree with it.
     """
 
     def __init__(self, path: Path) -> None:
         self.path = path
-        self._summaries: dict[str, dict[str, dict[str, str]]] = {}
+        self._summaries: dict[str, list[dict[str, str]]] = {}
 
     def interval(self, row: dict[str, str], column: str) -> tuple[float, float]:
         source_dir = resolve_source_dir(row["source_dir"])
         if source_dir not in self._summaries:
-            self._summaries[source_dir] = {
-                summary["quantity_id"]: summary
-                for summary in read_csv(Path(source_dir) / "summary.csv")
-            }
-        summary = self._summaries[source_dir][row["quantity_id"]]
+            self._summaries[source_dir] = read_csv(Path(source_dir) / "summary.csv")
+        matches = [
+            summary
+            for summary in self._summaries[source_dir]
+            if summary["quantity_id"] == row["quantity_id"]
+            and summary["model_name"] == row["model_name"]
+        ]
+        if len(matches) != 1:
+            raise ValueError(
+                f"{self.path} is stale for {row['model_name']} {row['quantity_id']}: "
+                f"{len(matches)} matching rows in {source_dir}/summary.csv"
+            )
+        summary = matches[0]
         lower, upper = (
             float(summary[name]) for name in INTERVAL_SUMMARY_COLUMNS[column]
         )
