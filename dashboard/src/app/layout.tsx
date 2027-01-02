@@ -31,11 +31,11 @@ export function generateMetadata(): Metadata {
   return {
     metadataBase: new URL("https://policyengine.org"),
     title: "AI beliefs · PolicyEngine",
-    description: `How ${modelCount} frontier language models answer when asked for their beliefs about economic elasticities: point estimates, uncertainty bands, and run-level responses.`,
+    description: `How ${modelCount} language models answer when asked for their beliefs about economic elasticities: point estimates, uncertainty bands, and run-level responses.`,
     alternates: { canonical: basePath || "/" },
     openGraph: {
       title: "AI beliefs about economic parameters",
-      description: `Elicited beliefs from ${modelCount} frontier models on 26 economic quantities, with pooled, REML, and Bayesian uncertainty bands.`,
+      description: `Elicited beliefs from ${modelCount} language models on 26 economic quantities, with pooled, REML, and Bayesian uncertainty bands.`,
       url: basePath || "/",
       siteName: "PolicyEngine",
     },

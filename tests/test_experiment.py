@@ -364,3 +364,70 @@ def test_run_anthropic_experiment_records_errors_per_batch(tmp_path: Path):
     errors = [record for record in records if not record.parsed_ok]
     assert len(errors) == 2
     assert all("provider blew up" in (record.error or "") for record in errors)
+
+
+def test_run_anthropic_experiment_default_model_is_current_and_priced(tmp_path: Path):
+    seen_models: list[str] = []
+
+    def fake_invoke_batch(prompt: str, model_name: str, n: int) -> ProviderBatchResult:
+        seen_models.append(model_name)
+        return ProviderBatchResult(
+            outputs=[
+                '{"interpretation": "t", "point_estimate": 0.5, '
+                '"quantiles": {"p05": 0.3, "p25": 0.4, "p50": 0.5, "p75": 0.6, "p95": 0.7}, '
+                '"citations": [], "reasoning_summary": "t"}'
+            ],
+            request_id="msg_x",
+            usage={"input_tokens": 700, "output_tokens": 350, "total_tokens": 1050},
+        )
+
+    records, summaries = run_anthropic_experiment(
+        quantity_ids=["household.annual_discount_factor"],
+        n_runs=2,
+        output_dir=tmp_path,
+        prompt_version="v4",
+        max_workers=1,
+        invoke_batch=fake_invoke_batch,
+    )
+
+    assert seen_models == ["claude-sonnet-5-5", "claude-sonnet-5-5"]
+    assert all(record.model_name == "claude-sonnet-5-5" for record in records)
+    expected_per_request = 700 * 2.00 / 1_000_000 + 350 * 10.00 / 1_000_000
+    assert abs(
+        summaries[0]["usage_estimated_total_cost_usd_total"] - 2 * expected_per_request
+    ) < 1e-12
+
+
+def _answer(point: float) -> str:
+    return (
+        '{"interpretation": "t", "point_estimate": %s, '
+        '"quantiles": {"p05": %s, "p25": %s, "p50": %s, "p75": %s, "p95": %s}, '
+        '"citations": [], "reasoning_summary": "t"}'
+    ) % (point, point - 0.2, point - 0.1, point, point + 0.1, point + 0.2)
+
+
+def test_one_unparseable_answer_fails_only_its_own_run_and_keeps_its_text(tmp_path: Path):
+    # A refusal inside a batch of five used to discard all four valid
+    # siblings and every raw answer (audit 2026-09-25).
+    refusal = '{"point_estimate": "N/A (0)", "quantiles": {"p05": "N/A (0)"}}'
+    outputs = [_answer(0.5), _answer(0.6), refusal, _answer(0.7), _answer(0.8)]
+
+    def invoke_batch(prompt: str, model_name: str, n: int) -> ProviderBatchResult:
+        return ProviderBatchResult(outputs=outputs[:n], request_id="req_1", usage={})
+
+    records, summaries = run_openai_experiment(
+        quantity_ids=["household.annual_discount_factor"],
+        n_runs=5,
+        output_dir=tmp_path,
+        model_name="gpt-5.4-mini",
+        batch_size=5,
+        invoke_batch=invoke_batch,
+    )
+
+    assert [record.run_index for record in records] == [1, 2, 3, 4, 5]
+    assert [record.parsed_ok for record in records] == [True, True, False, True, True]
+    assert [record.raw_response for record in records] == outputs
+    failed = records[2]
+    assert failed.point_estimate is None
+    assert "missing" in (failed.error or "")
+    assert summaries[0]["n_successful_runs"] == 4

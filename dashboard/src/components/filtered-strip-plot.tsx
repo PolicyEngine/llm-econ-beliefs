@@ -15,7 +15,7 @@ type Scope = "all" | "frontier";
 
 const SCOPES: Array<{ key: Scope; label: string }> = [
   { key: "all", label: "All models" },
-  { key: "frontier", label: "Frontier (latest per lab)" },
+  { key: "frontier", label: "Frontier (one per lab)" },
 ];
 
 function matchesScope(meta: StripModelMeta, scope: Scope): boolean {
@@ -106,6 +106,8 @@ export function FilteredStripPlot({
     const params = new URLSearchParams(window.location.search);
     const scopeParam = params.get("scope");
     if (scopeParam && SCOPES.some((entry) => entry.key === scopeParam)) {
+      // The static page can't know the query string, so it is read after mount.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setScope(scopeParam as Scope);
     }
     const labParam = params.get("lab");
@@ -199,6 +201,11 @@ export function FilteredStripPlot({
           domainRows={rows}
           valueFormatter={
             percent ? (value) => `${value.toFixed(1)}%` : undefined
+          }
+          widthFormatter={
+            percent
+              ? (value) => `${value.toFixed(1)} percentage points`
+              : undefined
           }
         />
       ) : (

@@ -9,11 +9,15 @@ import {
   sumCompleteOrNull,
 } from "./dashboard-data";
 import {
+  buildModelProfile,
   loadArchivedBatchRows,
   loadCostRows,
   loadGatedComparisonModelIds,
   loadModelRegistry,
+  loadSlimRuns,
   loadVerbatimPrompt,
+  orderedModelNames,
+  quantilesInAnswer,
   tieAveragedRanks,
 } from "./site-data";
 
@@ -49,6 +53,52 @@ describe("tieAveragedRanks", () => {
     expect(ranks.get("high-a")).toBe(1.5);
     expect(ranks.get("high-b")).toBe(1.5);
     expect(ranks.get("low")).toBe(3);
+  });
+});
+
+describe("ranks agree with the paper", () => {
+  test("floating-point noise does not break a tie", () => {
+    const ranks = tieAveragedRanks(
+      new Map([
+        ["a", 0.4033333333333333],
+        ["b", 0.4033333333333334],
+        ["c", 0.1],
+      ]),
+    );
+    expect(ranks.get("a")).toBe(2.5);
+    expect(ranks.get("b")).toBe(2.5);
+  });
+
+  test("average width ranks equal Appendix Table A2's pooled column", () => {
+    const csv = fs.readFileSync(
+      path.join(process.cwd(), "../paper/tables/pooling-robustness-appendix.csv"),
+      "utf-8",
+    );
+    const printed = new Map(
+      csv
+        .trim()
+        .split(/\r?\n/)
+        .slice(1)
+        .map((line) => {
+          const cells = line.split(",");
+          return [cells[0], Number(cells[1])] as const;
+        }),
+    );
+    const names = orderedModelNames();
+    expect(printed.size).toBe(names.length);
+    for (const name of names) {
+      const profile = buildModelProfile(name);
+      const rank = printed.get(profile.metadata.displayLabel);
+      expect(rank, name).toBeDefined();
+      expect(Math.abs(profile.avgWidthRank! - rank!), name).toBeLessThan(0.0051);
+    }
+  });
+});
+
+describe("archived batches", () => {
+  test("include the pilot archived one level down", () => {
+    const names = loadArchivedBatchRows().map((row) => row.dirName);
+    expect(names).toContain("glm-5.2-8k-pilot-archive/elasticities-batch15");
   });
 });
 
@@ -241,6 +291,38 @@ describe("archived-prompt disclosure (real results tree)", () => {
   });
 });
 
+describe("runs the parser misread (real results tree)", () => {
+  test("only Gemini 3.5 Flash's second IES run carries what the model wrote", () => {
+    const written = (quantityId: string, modelName: string) =>
+      loadSlimRuns(quantityId, modelName)
+        .filter((run) => run.quantilesWritten !== null)
+        .map((run) => [run.runIndex, run.quantilesWritten]);
+    const ies = "household.intertemporal_elasticity_of_substitution";
+    expect(loadSlimRuns(ies, "gemini-3.5-flash")).toHaveLength(15);
+    expect(written(ies, "gemini-3.5-flash")).toEqual([
+      [2, [0.1, 0.5, 1, 1.5, 2]],
+    ]);
+    expect(written(ies, "gpt-5.5")).toEqual([]);
+    // A run whose quantiles were put back in order has its own note.
+    const repaired = loadSlimRuns(
+      "tax.capital_gains_realizations.elasticity",
+      "deepseek-v4-pro",
+    );
+    expect(repaired.some((run) => run.quantilesRepaired)).toBe(true);
+    expect(repaired.every((run) => run.quantilesWritten === null)).toBe(true);
+  });
+
+  test("an answer without all five quantiles reads as null", () => {
+    expect(quantilesInAnswer(null)).toBeNull();
+    expect(quantilesInAnswer('{"p05": 0.1, "p25": 0.2}')).toBeNull();
+    expect(
+      quantilesInAnswer(
+        '{"p05": -1 .5, "p25": -1e-3, "p50": 0, "p75": 2, "p95": 3.25}',
+      ),
+    ).toEqual([-1.5, -0.001, 0, 2, 3.25]);
+  });
+});
+
 describe("cost table (real results tree)", () => {
   test("every panel model appears once, untracked serving paths stay null", () => {
     const rows = loadCostRows();
@@ -266,7 +348,8 @@ describe("archived batches (real results tree)", () => {
     const rows = loadArchivedBatchRows();
     expect(rows.length).toBeGreaterThan(0);
     for (const row of rows) {
-      expect(row.dirName.includes("elasticities")).toBe(false);
+      // Main batches sit at the top level; a pilot archive nests its own.
+      expect(row.dirName.split("/")[0].includes("elasticities")).toBe(false);
     }
     const clarify = rows.filter((row) => row.dirName.includes("clarify"));
     expect(clarify.length).toBeGreaterThan(0);

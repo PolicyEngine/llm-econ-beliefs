@@ -12,7 +12,7 @@ import Link from "next/link";
 export const metadata = {
   title: "Implied top rates · AI beliefs · PolicyEngine",
   description:
-    "Each model's elicited taxable-income elasticity mapped through one fixed Saez top-rate calibration: implied top marginal rates with 90 percent bands, for all 28 models.",
+    "Each model's elicited taxable-income elasticity mapped through one fixed Saez top-rate calibration: implied top marginal rates with 90 percent bands, for every panel model.",
 };
 
 export default function TopRatesPage() {
@@ -23,6 +23,7 @@ export default function TopRatesPage() {
     center: row.topRate,
     lower: row.topRateLower,
     upper: row.topRateUpper,
+    width: row.widthPp,
     href: `/models/${slugForModel(row.modelId)}`,
   }));
   const stripMeta = Object.fromEntries(
@@ -60,9 +61,9 @@ export default function TopRatesPage() {
           Each model&apos;s pooled ETI median enters the Saez top-rate formula
           τ* = (1 − ḡ) / (1 − ḡ + a·e) with a threshold-normalized log-utility
           welfare weight ḡ = 0.618 and a Pareto tail a = 1.621 calibrated from
-          PolicyEngine US microdata. The bar spans the rate implied by each
-          model&apos;s own 90 percent ETI band — the models&apos; stated
-          uncertainty, propagated. Among frontier models the medians run from{" "}
+          PolicyEngine US microdata. The bar spans the rates implied by
+          the model&apos;s 90 percent ETI interval, recomputed with the lowest
+          possible ETI set to zero. Among frontier models the medians run from{" "}
           {frontierLow ? `${frontierLow.topRate.toFixed(1)}%` : "—"} (
           {frontierLow?.displayLabel}) to{" "}
           {frontierHigh ? `${frontierHigh.topRate.toFixed(1)}%` : "—"} (
@@ -75,7 +76,7 @@ export default function TopRatesPage() {
           <FilteredStripPlot rows={stripRows} meta={stripMeta} percent />
           <p className="mt-2 text-xs" style={mutedStyle}>
             Dot: implied top rate at the pooled ETI median. Bar: rates implied
-            by the model&apos;s own 90 percent ETI interval. Sorted lowest to
+            by the 90 percent ETI interval in the table below. Sorted lowest to
             highest; color = provider family. Filters change which models
             render; the axis stays fixed to the full panel.
           </p>
@@ -132,8 +133,8 @@ export default function TopRatesPage() {
                       ) : null}
                     </td>
                     <td className="px-3 py-2 font-mono" style={cellStyle}>
-                      {row.etiMedian.toFixed(3)} [{row.etiLower.toFixed(2)},{" "}
-                      {row.etiUpper.toFixed(2)}]
+                      {row.etiMedian.toFixed(3)} [{row.etiLower.toFixed(3)},{" "}
+                      {row.etiUpper.toFixed(3)}]
                     </td>
                     <td className="px-3 py-2 font-mono" style={cellStyle}>
                       {row.topRate.toFixed(1)}% [{row.topRateLower.toFixed(1)}

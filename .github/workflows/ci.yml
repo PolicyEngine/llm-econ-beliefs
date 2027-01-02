@@ -11,6 +11,9 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          # The correction note compares the paper with earlier revisions.
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -29,6 +32,9 @@ jobs:
 
       - name: Reproduce cached manuscript from a clean source archive
         run: python -I -S scripts/reproduce_cached.py --check
+
+      - name: Verify paper prose against tables and Git history
+        run: python scripts/verify_paper_prose.py
 
       - name: Build package
         run: python -m build

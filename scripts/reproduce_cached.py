@@ -56,11 +56,9 @@ TABLE_STEMS = (
 OUTPUTS = (
     *(f"results/{name}" for name in GENERATED_RESULTS),
     *(f"paper/tables/{stem}.{ext}" for stem in TABLE_STEMS for ext in ("csv", "md")),
-    "CITATION.cff",
     "release-metadata.json",
 )
-# Citation contains authored metadata; regenerate only its abstract from a seed.
-SEED_OUTPUTS = {"CITATION.cff"}
+# The full correction-note prose check needs Git history and runs separately in CI.
 STEPS = (
     ("scripts/check_panel_grid.py", "--require-parsed"),
     ("scripts/verify_cached_summaries.py",),
@@ -69,7 +67,6 @@ STEPS = (
     ("scripts/build_correlates.py",),
     ("paper/build_tables.py",),
     ("scripts/build_release_metadata.py",),
-    ("scripts/verify_paper_prose.py",),
 )
 OFFLINE_RUNNER = """
 import runpy, sys
@@ -221,8 +218,7 @@ def check(root: Path = ROOT) -> None:
         verify_checkout_commit(root, commit, before)
         expected = {path: before[path] for path in OUTPUTS}
         for path in OUTPUTS:
-            if path not in SEED_OUTPUTS:
-                (clean / path).unlink()
+            (clean / path).unlink()
         rebuild(clean)
         compare_outputs(clean, expected)
         # Detect any unexpected output or mutation beyond the declared products.

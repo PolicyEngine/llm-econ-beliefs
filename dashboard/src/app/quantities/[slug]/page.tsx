@@ -43,7 +43,7 @@ export async function generateMetadata({ params }: PageProps) {
   const modelCount = getSummaryData().stats.modelCount;
   return {
     title: `${quantity.quantityName} · AI beliefs · PolicyEngine`,
-    description: `What ${modelCount} frontier language models answer for the ${quantity.quantityName.toLowerCase()}: pooled centers, 90 percent intervals, and all ${15 * modelCount} run-level responses.`,
+    description: `What ${modelCount} language models answer for the ${quantity.quantityName.toLowerCase()}: pooled centers, 90 percent intervals, and all ${15 * modelCount} run-level responses.`,
   };
 }
 
@@ -101,6 +101,16 @@ export default async function QuantityPage({ params }: PageProps) {
     0,
   );
 
+  // Repaired quantiles all take one value, and a zero-length line draws nothing.
+  const collapsedRunCount = modelRuns.reduce(
+    (total, entry) =>
+      total +
+      entry.runs.filter(
+        (run) => run.quantilesRepaired && run.p05 === run.p95,
+      ).length,
+    0,
+  );
+
   const wordingRows = loadWordingComparisonRows(quantity.quantityName);
   const isConventionSibling =
     quantity.quantityId ===
@@ -124,7 +134,7 @@ export default async function QuantityPage({ params }: PageProps) {
         lede={
           <>
             {SUBPANEL_LABELS[subpanel]} subpanel · pooled centers and 90
-            percent intervals from 15 independent runs per model
+            percent intervals from 15 runs per model
             {band ? (
               <>
                 {" "}
@@ -165,6 +175,19 @@ export default async function QuantityPage({ params }: PageProps) {
             >
               {definition.description}
             </p>
+            {isConventionSibling && verbatimPrompt ? (
+              <p
+                className="mt-1.5 max-w-3xl text-xs leading-relaxed"
+                style={{ color: "var(--muted-foreground)" }}
+              >
+                This is the definition {verbatimPrompt.modelCount} of the{" "}
+                {verbatimPrompt.totalModels} models received. The other{" "}
+                {verbatimPrompt.otherWordingCount} received an earlier one
+                whose last clause stated the conversion identity backwards:
+                &ldquo;epsilon_netoftax approximately equal to minus
+                epsilon_taxrate times tau / (1 - tau).&rdquo;
+              </p>
+            ) : null}
             <dl
               className="mt-3 grid gap-y-1.5 text-xs"
               style={{ color: "var(--muted-foreground)" }}
@@ -177,7 +200,7 @@ export default async function QuantityPage({ params }: PageProps) {
                     style={{ color: "var(--foreground)" }}
                     dangerouslySetInnerHTML={{ __html: formula }}
                   />
-                  <span> (shorthand for display; the models received only the prose definition above)</span>
+                  <span> (shorthand for display; the models received only a prose definition)</span>
                 </div>
               ) : null}
               <div>
@@ -211,7 +234,7 @@ export default async function QuantityPage({ params }: PageProps) {
                   className="mt-1.5 text-xs"
                   style={{ color: "var(--muted-foreground)" }}
                 >
-                  Read from the archived request logs;{" "}
+                  Read from the archived run records;{" "}
                   {verbatimPrompt.otherWordingCount === 0
                     ? `all ${verbatimPrompt.totalModels} models received this identical text`
                     : `${verbatimPrompt.modelCount} of ${verbatimPrompt.totalModels} models received exactly this text, and the other ${verbatimPrompt.otherWordingCount} an earlier v4 wording — every model's prompt is archived verbatim, and the two-wording comparison below shows the four models elicited under both`}
@@ -248,7 +271,11 @@ export default async function QuantityPage({ params }: PageProps) {
           >
             Dot: pooled center (mean of run point estimates). Bar: pooled 90
             percent mixture interval. Faint underlay: each run&apos;s elicited
-            p05–p95. Models sorted by center; color = provider family. Filters
+            p05–p95.
+            {collapsedRunCount > 0
+              ? ` ${collapsedRunCount} of the ${runCount} runs ${collapsedRunCount === 1 ? "has" : "have"} no visible underlay: the model listed its quantiles out of order, and the paper's repair sets all five to one value.`
+              : ""}{" "}
+            Models sorted by center; color = provider family. Filters
             change which models render; the axis stays fixed to the full
             panel.
           </p>
@@ -359,12 +386,10 @@ export default async function QuantityPage({ params }: PageProps) {
               className="mt-2 max-w-3xl text-xs leading-relaxed"
               style={{ color: "var(--muted-foreground)" }}
             >
-              Pooled centers under the paper&apos;s piecewise-uniform
-              construction, 15 runs per cell on both sides. The comparison is
-              not a pure wording experiment — the April 21 re-elicitation also
-              moved to the per-quantity harness that added request logging,
-              and two days elapsed — so wording is confounded with harness
-              path and time (paper, Appendix Tables A18–A19).
+              Pooled centers average the 15 stored point estimates on each side. The comparison is
+              not a pure wording experiment — two days elapsed between the
+              elicitations, so wording is confounded with time (paper,
+              Appendix Tables A18–A19).
               {tauMovers.length > 0 ? (
                 <>
                   {" "}
@@ -413,7 +438,7 @@ export default async function QuantityPage({ params }: PageProps) {
               href="/top-rates"
               style={{ color: "var(--foreground)" }}
             >
-              see the implied top rates for all 28 models
+              see the implied top rates for every model
             </Link>
             .
           </p>

@@ -23,6 +23,13 @@ export function generateStaticParams() {
   }));
 }
 
+/** Main-panel requests whose logs record no cost, so the summed cost leaves
+ *  them out. scripts/verify_paper_prose.py recomputes the amount. */
+const UNPRICED_REQUEST_NOTES: Record<string, string> = {
+  "gpt-5.5":
+    ", without 40 replacement requests that would add about $1.39 at list prices",
+};
+
 export const dynamicParams = false;
 
 export async function generateMetadata({ params }: PageProps) {
@@ -66,8 +73,10 @@ export default async function ModelPage({ params }: PageProps) {
               : "—"}{" "}
             across the canonical panel ·{" "}
             {profile.totalCostUsd !== null
-              ? `$${profile.totalCostUsd.toFixed(2)} total elicitation cost`
-              : "— (cost untracked)"}
+              ? `$${profile.totalCostUsd.toFixed(2)} recorded main-panel cost${
+                  UNPRICED_REQUEST_NOTES[modelName] ?? ""
+                }`
+              : "no list-price cost estimate"}
             .
           </>
         }
@@ -156,7 +165,8 @@ export default async function ModelPage({ params }: PageProps) {
               style={{ color: "var(--muted-foreground)" }}
             >
               From the paper&apos;s per-model disclosure (Appendix A16). The
-              prompt and repeated-run design are identical across models; the
+              repeated-run design is the same for every model, and so is the
+              prompt on 23 of the 26 quantities; the
               output mechanism follows each provider&apos;s API surface.
             </p>
             <dl

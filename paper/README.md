@@ -14,43 +14,42 @@ Supporting files:
 
 ## Cached manuscript reproduction
 
-From the repository root:
+Run these commands from the repository root. The second command needs full
+Git history to verify the correction note.
 
 ```bash
 python3 scripts/reproduce_cached.py --check
+python3 scripts/verify_paper_prose.py
 ```
 
-The dependency-free check requires a clean Git checkout. It deletes and rebuilds
-the declared analysis outputs in a temporary source copy with no Git history and
-compares bytes. Run `--write` to update outputs intentionally, then inspect and
-commit the diff before running `--check`. The lower-level `python3
-paper/build_tables.py` also uses only cached inputs and fails on missing or
-changed evidence. It never invokes a PolicyEngine interpreter.
+The dependency-free check rebuilds the analysis outputs in a temporary
+source copy and compares them with the committed bytes. Use `--write`
+to update outputs intentionally, then review and commit the diff before
+running `--check`. To rebuild just the tables from existing results,
+run `python3 paper/build_tables.py`.
 
-Table 4 and A13 use the frozen `results/top-rate-calibration.json` exactly.
-A12 replays the retained rounded CSV in `results/frozen/`; unrounded values do
-not survive. `results/calibration-provenance.json` binds these files to their
-SHA-256 hashes and records unknown historical source identity explicitly.
-The existing manuscript describes Enhanced CPS 2024, but no retained record
-verifies the model version, dataset build, simulation period or generation time.
-This replay does not establish those facts.
+Table 4 and Appendix Table A13 use the frozen `results/top-rate-calibration.json`.
+Appendix Table A12 replays the rounded CSV in `results/frozen/`.
+`results/calibration-provenance.json` records their SHA-256 hashes, the
+July 7, 2026 run date and the Populace US 2024 build identified in the
+correction note. The PolicyEngine-US version was not recorded.
 
-## Fresh calibration is separate
-
-`python3 paper/build_tables.py --fresh-calibration` is an explicit error, before
-any output is written. The former automatic subprocess path used unspecified
-local defaults and manual microdata weights; it has been removed. A future,
-explicitly requested recalibration requires a reviewed implementation using
-PolicyEngine's MicroSeries and `map_to`, an explicitly selected certified model
-and dataset release, a simulation period, and a new provenance artifact recording
-package versions, dataset identity/hash and execution time. It must write to a
-new artifact, compare with the frozen baseline, and receive scientific review
-before any manuscript calibration changes. A fresh run cannot retroactively fill
-in unknown historical provenance. No fresh calibration was run for this archive.
+The builder stops if the calibration is missing or changed. It never runs
+PolicyEngine or substitutes a default Pareto parameter. Fresh calibration
+is a separate operation. The reserved `--fresh-calibration` option exits
+before writing any files.
 
 ## Render verification
 
-From the repository root, after any manuscript prose or table-note edit:
+Render from a checkout whose absolute path has no dot-directory. Quarto
+skips project files under one (for example `.claude/worktrees/...`), so
+`_quarto.yml` is ignored and the output loses its table of contents,
+section numbers and bibliography. `scripts/sync_paper_embed.sh` refuses
+such a render. On the author's machine Quarto is installed at
+`/Users/maxghenis/quarto/bin/quarto` outside the default shell `PATH`.
+
+From the repository root, with Quarto and TeX on your `PATH`, run both
+formats explicitly after changing the prose or tables.
 
 ```bash
 quarto render paper/paper.qmd --to html
@@ -58,13 +57,9 @@ quarto render paper/paper.qmd --to pdf
 bash scripts/sync_paper_embed.sh
 ```
 
-Inspect the changed PDF pages with `pdftoppm`, and bump `PAPER_VERSION` in
-`dashboard/src/app/paper/page.tsx` when syncing the render. These commands create
-local artifacts only; do not dispatch the deployment workflow. HTML/PDF rendering
-requires Quarto and TeX and is separate from the dependency-free scientific
-reproduction gate. Binary render identity depends on those tools/fonts/metadata;
-the gate promises byte equality for analysis CSV/Markdown and release metadata,
-not for PDF binaries.
+Inspect the changed PDF pages and update `PAPER_VERSION` in
+`dashboard/src/app/paper/page.tsx` when syncing the render. HTML and PDF
+files are outside the cached build's byte comparison.
 
 ## Core question
 

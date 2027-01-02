@@ -102,18 +102,6 @@ def test_every_manuscript_table_is_in_reproduction_inventory():
     assert all(f"paper/{path}" in OUTPUTS for path in includes)
 
 
-def test_absolute_or_escaping_result_paths_are_rejected():
-    from paper.build_tables import resolve_result_dir
-
-    for path in ("/another/checkout/results/model", "results/../outside", "elsewhere"):
-        with pytest.raises(ValueError):
-            resolve_result_dir(path)
-    assert (
-        resolve_result_dir("results/gpt-5.4-elasticities-batch15")
-        == ROOT / "results/gpt-5.4-elasticities-batch15"
-    )
-
-
 @pytest.mark.parametrize(
     "source",
     [

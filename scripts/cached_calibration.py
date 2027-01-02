@@ -1,7 +1,7 @@
 """Read retained calibration values without importing or running PolicyEngine.
 
-These are inputs to deterministic replay, not new microdata estimates or evidence
-that the historical data identity has been established.
+The manuscript identifies the Populace US 2024 build. Replay uses only the
+retained outputs and does not estimate new values from microdata.
 """
 
 from __future__ import annotations

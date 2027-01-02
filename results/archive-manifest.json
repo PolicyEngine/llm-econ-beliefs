@@ -39,7 +39,7 @@
     },
     {
       "path": "results/calibration-provenance.json",
-      "sha256": "6633c5279e7adaed487cab32312a064f858c3aab2f2b0e62c380847a60a9fb80"
+      "sha256": "6ea6ebaa465d2872fb4ea41807c693e0197ce0eff4b0c677e0beea80dcb62bae"
     },
     {
       "path": "results/claude-fable-5-armington-clarify-batch15/prompt_grid.csv",
@@ -75,7 +75,7 @@
     },
     {
       "path": "results/claude-fable-5-armington-clarify-batch15/summary.csv",
-      "sha256": "e3a5c847eda08d91ae71c575fe247a08849462de01585f21fd98179d1289065f"
+      "sha256": "0cffa5be872a49a5538d0d6fe6cc83c1cf97dce06ba47a2c9fef7f6abb54cd3b"
     },
     {
       "path": "results/claude-fable-5-elasticities-batch15/prompt_grid.csv",
@@ -111,7 +111,7 @@
     },
     {
       "path": "results/claude-fable-5-elasticities-batch15/summary.csv",
-      "sha256": "d59bfb3f805d4a558dc7c957422b6794ba725e849768f1c27890f41fa5c6f8f4"
+      "sha256": "ae98d5b68ff31fc59e9765aa17e165bced2b29235639f1722c83a16051006965"
     },
     {
       "path": "results/claude-fable-5-ies-clarify-batch15/prompt_grid.csv",
@@ -147,7 +147,7 @@
     },
     {
       "path": "results/claude-fable-5-ies-clarify-batch15/summary.csv",
-      "sha256": "94b108a53fd62a963934d41b9846d07f8d3c38d0d87e192a139dbce4fd1eb0aa"
+      "sha256": "f6211919a0cc9c5bc370a3d04b8ca74561ae74156311f92e311c8dfb380bcb1b"
     },
     {
       "path": "results/claude-haiku-4.5-armington-clarify-batch15/prompt_grid.csv",
@@ -183,7 +183,7 @@
     },
     {
       "path": "results/claude-haiku-4.5-armington-clarify-batch15/summary.csv",
-      "sha256": "e7da7078b3daaedfa0e35151517af09eae4552d5b87fc13d7b5f1a8aa1324783"
+      "sha256": "1e053131ee5b5d0ea26b04bf3854a95d49b515b26f896ff898b4c020278ac8b5"
     },
     {
       "path": "results/claude-haiku-4.5-elasticities-batch15/prompt_grid.csv",
@@ -219,7 +219,7 @@
     },
     {
       "path": "results/claude-haiku-4.5-elasticities-batch15/summary.csv",
-      "sha256": "b072079be3b41da1f5ffbc1f541d4db6f5ab7e58003100b9f1fc6cd0f7208303"
+      "sha256": "a5705aa95482bb269c680fb410dfea9aeb6344684d08da9afcc7fc43b0146fd8"
     },
     {
       "path": "results/claude-haiku-4.5-ies-clarify-batch15/prompt_grid.csv",
@@ -255,7 +255,7 @@
     },
     {
       "path": "results/claude-haiku-4.5-ies-clarify-batch15/summary.csv",
-      "sha256": "af8f24292695ea5e87f1185b5cd0d0bc6dc8193d0fe878a28951d9336ae5b107"
+      "sha256": "4230b7d96b0f54f569c48c10bdd0764b44707b0b01ff0c2d637ca1bac3c4488c"
     },
     {
       "path": "results/claude-opus-4.7-armington-clarify-batch15/prompt_grid.csv",
@@ -283,7 +283,7 @@
     },
     {
       "path": "results/claude-opus-4.7-armington-clarify-batch15/summary.csv",
-      "sha256": "2f57b929b7235fd65e636e7c024ef3efd46dfddbaaf1368433b4ee3ac4677ca3"
+      "sha256": "2ff83f529958902dd2b90cf3eaaf8a82d9abb36c4837d6eddaf04d48a5339916"
     },
     {
       "path": "results/claude-opus-4.7-elasticities-batch15/prompt_grid.csv",
@@ -319,7 +319,7 @@
     },
     {
       "path": "results/claude-opus-4.7-elasticities-batch15/summary.csv",
-      "sha256": "041d03989bcda95658aef39cff32dcd38e06bf3bfc049a892a7a77add66ae633"
+      "sha256": "47bf1db2d531e5ab6439e60bb2852aa99cde62aeb19ae4c7ad083f1276f301e9"
     },
     {
       "path": "results/claude-opus-4.7-ies-clarify-batch15/prompt_grid.csv",
@@ -355,7 +355,7 @@
     },
     {
       "path": "results/claude-opus-4.7-ies-clarify-batch15/summary.csv",
-      "sha256": "f017db3241e32df210da322ec9839a477e8eea9384098dec0c638c40757a2288"
+      "sha256": "400e0e9b8812bc4291a5bc3e336175cabdacba7b5f3974de48893beb9ee3c608"
     },
     {
       "path": "results/claude-opus-4.7-mechanism-ablation-batch15/prompt_grid.csv",
@@ -391,7 +391,7 @@
     },
     {
       "path": "results/claude-opus-4.7-mechanism-ablation-batch15/summary.csv",
-      "sha256": "045802ca88b2552ae8a184d717197afb7c31423db2092ac806768b0f99e8c2b1"
+      "sha256": "923248f7ccbe87144f24393ed87336c4c0a86235e12e3ebf0f5b571df4ce7775"
     },
     {
       "path": "results/claude-opus-4.8-armington-clarify-batch15/prompt_grid.csv",
@@ -427,7 +427,7 @@
     },
     {
       "path": "results/claude-opus-4.8-armington-clarify-batch15/summary.csv",
-      "sha256": "eebafaca9377c1efe158257b4e41ab66d5636e7637896b82a0a68727ab3df6d0"
+      "sha256": "302a347f0658f7bed637c9ed8270b9c03db45fa2ddfca763650a5586f60b6b5b"
     },
     {
       "path": "results/claude-opus-4.8-elasticities-batch15/prompt_grid.csv",
@@ -463,7 +463,7 @@
     },
     {
       "path": "results/claude-opus-4.8-elasticities-batch15/summary.csv",
-      "sha256": "14c4484e6a8756408c80c60004fbc0b12d311e50e5779dccd98c619cd82aad90"
+      "sha256": "654f89161b0051604e1ee3e437d883381d22682992f695bf6ab3de2a60b59b66"
     },
     {
       "path": "results/claude-opus-4.8-ies-clarify-batch15/prompt_grid.csv",
@@ -499,7 +499,7 @@
     },
     {
       "path": "results/claude-opus-4.8-ies-clarify-batch15/summary.csv",
-      "sha256": "224b01a22e4bf06fd3bbf22589b1983953348c03d75f9a64a4e9f0f145a50e79"
+      "sha256": "5ad042f8072fc41e839b2ba1cf24d7a66972172000726bc137cf2de48712c2fb"
     },
     {
       "path": "results/claude-opus-5-armington-clarify-batch15/prompt_grid.csv",
@@ -535,7 +535,7 @@
     },
     {
       "path": "results/claude-opus-5-armington-clarify-batch15/summary.csv",
-      "sha256": "03b748c29888f0210c8b5d92d2be7c963e3bad199582bb54ccedec27fa8d7b94"
+      "sha256": "dce5e434121dcaf8fa9dc1dd62e4506abe92ac634099a836982823912d239a17"
     },
     {
       "failed_records": 2,
@@ -587,7 +587,7 @@
     },
     {
       "path": "results/claude-opus-5-elasticities-batch15/summary.csv",
-      "sha256": "332fb805f3fc6ee77c36865b1948bc595cf8011821167d9499b6d79cc47f4f29"
+      "sha256": "f2ebccd58a1be69f51f8e2b31b2b526382e951dc0d72e695941ed89abd7b85c4"
     },
     {
       "path": "results/claude-opus-5-ies-clarify-batch15/prompt_grid.csv",
@@ -623,7 +623,7 @@
     },
     {
       "path": "results/claude-opus-5-ies-clarify-batch15/summary.csv",
-      "sha256": "a14e25db6d7858f91f81305fa1b3bebbb49d675ec1d4490334121880224c6758"
+      "sha256": "e36ee20218eabdccf326b35900b6ec5e0a4b0e21e1c8ee3a844c0513263bd17b"
     },
     {
       "path": "results/claude-sonnet-4.6-armington-clarify-batch15/prompt_grid.csv",
@@ -659,7 +659,7 @@
     },
     {
       "path": "results/claude-sonnet-4.6-armington-clarify-batch15/summary.csv",
-      "sha256": "df2fbbfa2278f79961af46d5bd27b3f17f2f700fa7c8f3bc201a03bfa39def40"
+      "sha256": "1e5d57c1ef35ca0fdc3f4749c0ffa989641a71ad3f758e2b301b612a60a4d355"
     },
     {
       "path": "results/claude-sonnet-4.6-elasticities-batch15/prompt_grid.csv",
@@ -695,7 +695,7 @@
     },
     {
       "path": "results/claude-sonnet-4.6-elasticities-batch15/summary.csv",
-      "sha256": "0b020e3615cb10eec3b8c8a061ef8d1a1f7c194b0e10cdc2b28cd636629656b9"
+      "sha256": "687af55155c346d2410564d021781b8916385337e13f477df7e626a9a8a1d3a0"
     },
     {
       "path": "results/claude-sonnet-4.6-ies-clarify-batch15/prompt_grid.csv",
@@ -731,7 +731,7 @@
     },
     {
       "path": "results/claude-sonnet-4.6-ies-clarify-batch15/summary.csv",
-      "sha256": "7aed703014f89f2f5cea8abf907f4dc8cf5ebadd59701d989405eb0bb20c81fe"
+      "sha256": "cfc11bf41bcaa6e3788a52fa41d6221af512a2cbe86426b08cbf5d214e32e554"
     },
     {
       "path": "results/claude-sonnet-5-armington-clarify-batch15/prompt_grid.csv",
@@ -767,7 +767,7 @@
     },
     {
       "path": "results/claude-sonnet-5-armington-clarify-batch15/summary.csv",
-      "sha256": "bd41fd5f05a452fdb6b4cf561a504d5a35a44f1169758f5ce7cb2ac8a08c5bf8"
+      "sha256": "301faa0281a9e8c6cc2ac003801220fafc0fcb934f1b7fef1c082e0be3509513"
     },
     {
       "path": "results/claude-sonnet-5-elasticities-batch15/prompt_grid.csv",
@@ -803,7 +803,7 @@
     },
     {
       "path": "results/claude-sonnet-5-elasticities-batch15/summary.csv",
-      "sha256": "07a561bea30acacc6796d4a8477802b4fe64ee86400503c589fc5e2a579f00a0"
+      "sha256": "848abe5a972c3c065e4dcebd3bf0ecbde9c48ab85e52e13c11cdc71801f81f8f"
     },
     {
       "path": "results/claude-sonnet-5-ies-clarify-batch15/prompt_grid.csv",
@@ -839,7 +839,7 @@
     },
     {
       "path": "results/claude-sonnet-5-ies-clarify-batch15/summary.csv",
-      "sha256": "852e19f3e2057fc36b002e031a997d3d3f489fa5c0273d2ea791db1f31ae11ce"
+      "sha256": "1dcceae667e7cd3d150dd630cdf2b9e330bd03e0b6b1651f5558e1a40d1559c8"
     },
     {
       "failed_records": 75,
@@ -891,7 +891,7 @@
     },
     {
       "path": "results/deepseek-v4-pro-armington-clarify-batch15/summary.csv",
-      "sha256": "7f283808bfe88d19035d113792468f55e327bc208ea99be89c59a46644173b0f"
+      "sha256": "5c7921f28b4795022c9cd5edabca9db5c2586ee9359aca47de18b51e0ac8927d"
     },
     {
       "failed_records": 1134,
@@ -943,7 +943,7 @@
     },
     {
       "path": "results/deepseek-v4-pro-elasticities-batch15/summary.csv",
-      "sha256": "5943493314512ca81e0d83617b731090200065dcb20d8f535eebf97aab95f64d"
+      "sha256": "9283a0d9a0341d50f1441ab70c65762929a3ea76eff28a00a9db971b1173b248"
     },
     {
       "failed_records": 60,
@@ -995,7 +995,7 @@
     },
     {
       "path": "results/deepseek-v4-pro-ies-clarify-batch15/summary.csv",
-      "sha256": "079ff979fa17e49d22da86fe4c33de0d921b7c104f2528cd666dfa71a69ebbfa"
+      "sha256": "88e4ba5b2b43e3e918b75e28cc3c5536f988eb3b1b382088369c5160c472b93f"
     },
     {
       "path": "results/failure-manifest.csv",
@@ -1045,7 +1045,7 @@
     },
     {
       "path": "results/gemini-3-flash-preview-armington-clarify-batch15/summary.csv",
-      "sha256": "e87e437e51831e593ed25f78e95466aed992ecd340928ea453c6567b00ae4fad"
+      "sha256": "97ecf953f4038868341a89253314b4b6935bf1bea47eaf55e463579773f1e9c3"
     },
     {
       "path": "results/gemini-3-flash-preview-elasticities-batch15/prompt_grid.csv",
@@ -1081,7 +1081,7 @@
     },
     {
       "path": "results/gemini-3-flash-preview-elasticities-batch15/summary.csv",
-      "sha256": "35eca1e4c28b83093c15f902185d9d96dd6fc68aab01c5546a46b80e2116fefd"
+      "sha256": "6ddceae851d7ffa2bd0ab25cfe2b9a32c2d733ec618721f02e48e3877e1e6fc7"
     },
     {
       "path": "results/gemini-3-flash-preview-ies-clarify-batch15/prompt_grid.csv",
@@ -1097,7 +1097,7 @@
     },
     {
       "path": "results/gemini-3-flash-preview-ies-clarify-batch15/runs.csv",
-      "sha256": "0a6d64c4d62489e1ebdbfb7c39a1f122f813ba3f7c6c0279e862264481b948f0"
+      "sha256": "470477b83a4dcfdc1e00037fb3b62515695e893cfa6c888df03a09e6d456bbb9"
     },
     {
       "failed_records": 6,
@@ -1118,12 +1118,12 @@
       "path": "results/gemini-3-flash-preview-ies-clarify-batch15/runs.jsonl",
       "records": 15,
       "scope": "retained_followups",
-      "sha256": "61bea2fce2fad5501359464758474ca5a33706496047f69499180b2c8e328e86",
+      "sha256": "08ad47f59cb4d8e149527f56bebc4740f14fc7cff6fd912d2152ccaa2c06824f",
       "successful_records": 9
     },
     {
       "path": "results/gemini-3-flash-preview-ies-clarify-batch15/summary.csv",
-      "sha256": "621d2358ded0cd3696f6f7f9c994c57f22eb37cfefbf0a35b39b2257f616963a"
+      "sha256": "b4fba39b4f240d092ca3afeaa02f63aa172066022c4106bc577aeec4d002c84b"
     },
     {
       "path": "results/gemini-3.1-flash-lite-preview-armington-clarify-batch15/prompt_grid.csv",
@@ -1159,7 +1159,7 @@
     },
     {
       "path": "results/gemini-3.1-flash-lite-preview-armington-clarify-batch15/summary.csv",
-      "sha256": "619a04926958837ae54e908bb32fcdf48cf263a9cc40bcae862766651409348a"
+      "sha256": "9fb830d3b3483f8877e9e7383d06cfa021adf7e9617b64d02f256d2a01b42f6b"
     },
     {
       "path": "results/gemini-3.1-flash-lite-preview-elasticities-batch15/prompt_grid.csv",
@@ -1195,7 +1195,7 @@
     },
     {
       "path": "results/gemini-3.1-flash-lite-preview-elasticities-batch15/summary.csv",
-      "sha256": "070641acf9be5d587a9e2bcddef9a16742b8c02b1f6ef415907b615eac434c44"
+      "sha256": "00f123b83563d62ab4987aa3fff50941fd110e0f1dd53234204c61598c9fdaec"
     },
     {
       "path": "results/gemini-3.1-flash-lite-preview-ies-clarify-batch15/prompt_grid.csv",
@@ -1231,7 +1231,7 @@
     },
     {
       "path": "results/gemini-3.1-flash-lite-preview-ies-clarify-batch15/summary.csv",
-      "sha256": "396dc02216c8c781ac0795b426732fdc4d723edb007c8384aee6f59c61534b9f"
+      "sha256": "0cb439dc4f4a167953ebb7725134d65f52a5efb692c2d9d4fcfa7f0bb0152e76"
     },
     {
       "path": "results/gemini-3.1-pro-preview-armington-clarify-batch15/prompt_grid.csv",
@@ -1273,7 +1273,7 @@
     },
     {
       "path": "results/gemini-3.1-pro-preview-armington-clarify-batch15/summary.csv",
-      "sha256": "4be6692d359aaa3b6f38edf4a3f7258cc512d4023123aed725fc89e1717ca542"
+      "sha256": "45a23e97bbbda94a9f58c57d706205006565e050d381cd980a28df2660aac7c0"
     },
     {
       "path": "results/gemini-3.1-pro-preview-elasticities-batch15/prompt_grid.csv",
@@ -1309,7 +1309,7 @@
     },
     {
       "path": "results/gemini-3.1-pro-preview-elasticities-batch15/summary.csv",
-      "sha256": "eb871ae6053d9387330223b5d1caa22e28eee08dc04f70cd67d15b5ad8ebfae9"
+      "sha256": "c96d9b0c2c6d632b560bfe7c1815e44bd4057ce0cd17732a451b23ae1484b481"
     },
     {
       "path": "results/gemini-3.1-pro-preview-ies-clarify-batch15/prompt_grid.csv",
@@ -1351,7 +1351,7 @@
     },
     {
       "path": "results/gemini-3.1-pro-preview-ies-clarify-batch15/summary.csv",
-      "sha256": "0dc8c5245d56ecba4869cca70abce3f98fd5bad5ed901aad2328466ff61e23e9"
+      "sha256": "c2907db08ed27c0714768831f1560dd0047af6957502cc5ca09f2bdc61eaec33"
     },
     {
       "path": "results/gemini-3.5-flash-armington-clarify-batch15/prompt_grid.csv",
@@ -1367,7 +1367,7 @@
     },
     {
       "path": "results/gemini-3.5-flash-armington-clarify-batch15/runs.csv",
-      "sha256": "4a1fd72ce23bdec86f71bb4b3df132298469f02851ef24b5af55ba6e04b1064e"
+      "sha256": "97d6e0d7e7a3920dd91c43b7d907351eaca7f438809d30ea8bba661e0210954e"
     },
     {
       "failed_records": 0,
@@ -1382,12 +1382,12 @@
       "path": "results/gemini-3.5-flash-armington-clarify-batch15/runs.jsonl",
       "records": 15,
       "scope": "retained_followups",
-      "sha256": "dd0f425a3cdd5e09001c8107923efb1ed93782db0032c14aa06ac93d652f5c56",
+      "sha256": "9d4d8158002b02d7727ce69809a5382ee0d25571f5dda6157b1ea56de28fcc57",
       "successful_records": 15
     },
     {
       "path": "results/gemini-3.5-flash-armington-clarify-batch15/summary.csv",
-      "sha256": "c719d40ab124e8840ace52b2eb09fc84d79e6c436951acc73fd5a1639252dc44"
+      "sha256": "2293e721671225d455778a0c5e068e32f11ce0ed4fe2a7442aec9d5d95eab4f3"
     },
     {
       "path": "results/gemini-3.5-flash-elasticities-batch15/prompt_grid.csv",
@@ -1403,7 +1403,7 @@
     },
     {
       "path": "results/gemini-3.5-flash-elasticities-batch15/runs.csv",
-      "sha256": "b211324d9d25c8a0dadda9d7f37d058bf2eaaf48f2d34f0e37577790d7993f44"
+      "sha256": "8cf0f777f81b83f5f75afe89695f50c5fa16586add6221b9f9bee86e10693ec6"
     },
     {
       "failed_records": 0,
@@ -1418,12 +1418,12 @@
       "path": "results/gemini-3.5-flash-elasticities-batch15/runs.jsonl",
       "records": 390,
       "scope": "retained_main",
-      "sha256": "f4efde2e3bd91df6539e73aa79a2df2a3a3b5f6330c423fdcdf593d7a9dcf4e9",
+      "sha256": "13a1a931753e925006b1ea1b642399653b888ce8622eaa5d26d571be898ab326",
       "successful_records": 390
     },
     {
       "path": "results/gemini-3.5-flash-elasticities-batch15/summary.csv",
-      "sha256": "d04714f931d025c39323ad6a6ccfff0338744c44844c26a989a83097fba1c98d"
+      "sha256": "503c6f46db896d8090ca8c6e017a92d938b78928e320f898ba04138ab2eba222"
     },
     {
       "path": "results/gemini-3.5-flash-ies-clarify-batch15/prompt_grid.csv",
@@ -1459,7 +1459,7 @@
     },
     {
       "path": "results/gemini-3.5-flash-ies-clarify-batch15/summary.csv",
-      "sha256": "f6768924682b529458fd24fbebf34421c70de05928ec2642e3206209fd503732"
+      "sha256": "7f1310579ecfe1eaa876f29c76022f8b7f2ea9ebc06006fc0d3abec3716c1a49"
     },
     {
       "path": "results/gemini-3.6-flash-armington-clarify-batch15/prompt_grid.csv",
@@ -1495,7 +1495,7 @@
     },
     {
       "path": "results/gemini-3.6-flash-armington-clarify-batch15/summary.csv",
-      "sha256": "691e7e1c151a1cacdfac0cc20d6f62b73fc8165f60f500df1a7f6d63b959e021"
+      "sha256": "8e7c8486fcc003bb53a41e7e34107c99e6f51b495edd18487709000b4d02043b"
     },
     {
       "path": "results/gemini-3.6-flash-elasticities-batch15/prompt_grid.csv",
@@ -1531,7 +1531,7 @@
     },
     {
       "path": "results/gemini-3.6-flash-elasticities-batch15/summary.csv",
-      "sha256": "4c5f300460522a1792187d9d83784b11ee2c6bbc4b246ccb89bf4e36d39eae36"
+      "sha256": "832dd7c8ce1ce488e6c26892a3f386c7a0515e66cc0c8ac10b6f5b10872cf8bd"
     },
     {
       "path": "results/gemini-3.6-flash-ies-clarify-batch15/prompt_grid.csv",
@@ -1567,7 +1567,7 @@
     },
     {
       "path": "results/gemini-3.6-flash-ies-clarify-batch15/summary.csv",
-      "sha256": "392523ad1f6bfd97fc6986c99dc764c3d754da5c096eb9889406815df74b16db"
+      "sha256": "43aeffecff92119acc467a34ee655384a456713092f85db8a140378e41d7b570"
     },
     {
       "failed_records": 151,
@@ -1625,7 +1625,7 @@
     },
     {
       "path": "results/glm-5.2-8k-pilot-archive/elasticities-batch15/summary.csv",
-      "sha256": "7516db9d9a284b1f47f418153db7884400497af32798ee01261c8f852dafb39c"
+      "sha256": "eb9d3b2922b93b73748300d4a608c586babf4dfbdb6a1c47fbdef6614d38b116"
     },
     {
       "failed_records": 30,
@@ -1677,7 +1677,7 @@
     },
     {
       "path": "results/glm-5.2-armington-clarify-batch15/summary.csv",
-      "sha256": "2cc3fe366096221e7f51448fa0c34f10cbaf207cee8578bc8eda55b86883ccfc"
+      "sha256": "0f65f22eaec98968bdd19bf92657389827ce0e3ab3fc219ef999d0d9505efaf3"
     },
     {
       "failed_records": 4,
@@ -1709,7 +1709,7 @@
     },
     {
       "path": "results/glm-5.2-elasticities-batch15/runs.csv",
-      "sha256": "e089e290db8a504eddef114f8e007e46737b1bdf40d294b87c138733b09ec984"
+      "sha256": "79e0dacbf4ea21d51ccfb4f83d33d6d5e3424f438c4b3af7a508e14393f7033c"
     },
     {
       "failed_records": 0,
@@ -1724,12 +1724,12 @@
       "path": "results/glm-5.2-elasticities-batch15/runs.jsonl",
       "records": 390,
       "scope": "retained_main",
-      "sha256": "04823f536353f66703908d538bcfdc8626bd459b49dea8cb30687216ce5b8c4f",
+      "sha256": "5f9c9859462606a8cd443a9f2c5b899177df36d1012c5b79bec4f5075ad6423f",
       "successful_records": 390
     },
     {
       "path": "results/glm-5.2-elasticities-batch15/summary.csv",
-      "sha256": "119baa2bec867b723e1399c4df4d62e6a215c41fd72ce819f80b5ccce1b64669"
+      "sha256": "e41ed0296c306009cfd16a82bfc33aa9701bd05e6ba6a81f02a0a2f9d4f819d3"
     },
     {
       "failed_records": 30,
@@ -1781,7 +1781,7 @@
     },
     {
       "path": "results/glm-5.2-ies-clarify-batch15/summary.csv",
-      "sha256": "f705e0a162a041e0f52ae457041c02359a26a55d8b2af69099b082b8e5261205"
+      "sha256": "a9cc8c89250a9d9f9443ae56a298b5faed979b534bae959b7ce30f70888c6567"
     },
     {
       "path": "results/gpt-5.4-armington-clarify-batch15/prompt_grid.csv",
@@ -1817,7 +1817,7 @@
     },
     {
       "path": "results/gpt-5.4-armington-clarify-batch15/summary.csv",
-      "sha256": "1b0080bba43329faf5ef0ca1afdef21df1f2c47124ce0c87082e8c2958ee18e8"
+      "sha256": "83b7cd05e778fa55bf7572711af5c4fea2e3d28d56591b94cff6d7ab561b6364"
     },
     {
       "path": "results/gpt-5.4-elasticities-batch15/prompt_grid.csv",
@@ -1853,7 +1853,7 @@
     },
     {
       "path": "results/gpt-5.4-elasticities-batch15/summary.csv",
-      "sha256": "f0c2e4a9fdfe174aa535065be99c17c8f10445082c553373e261f5bb7b73fe0d"
+      "sha256": "924ec5b78e5a1b9fcf95aac47614c6d17997c64bd2bc1d2782d187f95de1cb19"
     },
     {
       "path": "results/gpt-5.4-ies-clarify-batch15/prompt_grid.csv",
@@ -1889,7 +1889,7 @@
     },
     {
       "path": "results/gpt-5.4-ies-clarify-batch15/summary.csv",
-      "sha256": "2023a523b42703db48fe29d0c6fb5dba04aed932d9a0efa0eca72c1e9f4e84ae"
+      "sha256": "fb1e7a11bd0b6cc72c79355b5a10bf2151eb15e078916776d52757112f5d31cb"
     },
     {
       "path": "results/gpt-5.4-mini-armington-clarify-batch15/prompt_grid.csv",
@@ -1925,7 +1925,7 @@
     },
     {
       "path": "results/gpt-5.4-mini-armington-clarify-batch15/summary.csv",
-      "sha256": "39938f7fe2a95e4136855b093636a14d6b72ff7ca599f98b70ee9ce976775348"
+      "sha256": "94f5bbe1c1f18463288ba099aa6f5f422513af54298d34e68c159708029feae9"
     },
     {
       "path": "results/gpt-5.4-mini-elasticities-batch15/prompt_grid.csv",
@@ -1961,7 +1961,7 @@
     },
     {
       "path": "results/gpt-5.4-mini-elasticities-batch15/summary.csv",
-      "sha256": "48f9552fb62507e825e24e1c5a41445ce347f65885a337653b12eb8f3c675796"
+      "sha256": "c2fdf00b1f4570a6088c0ae4fb5f585d4b03d17034d3e239a55a0fe4626edf66"
     },
     {
       "path": "results/gpt-5.4-mini-ies-clarify-batch15/prompt_grid.csv",
@@ -1997,7 +1997,7 @@
     },
     {
       "path": "results/gpt-5.4-mini-ies-clarify-batch15/summary.csv",
-      "sha256": "25211fee27a063234270724385ca93d4849ddae18bd9f023c10626e0cd8d7e74"
+      "sha256": "db78bc61702cabfc2f6e1986aa3b403bfc9e1ed94458b912a6a959038bb83e0f"
     },
     {
       "path": "results/gpt-5.4-nano-armington-clarify-batch15/prompt_grid.csv",
@@ -2033,7 +2033,7 @@
     },
     {
       "path": "results/gpt-5.4-nano-armington-clarify-batch15/summary.csv",
-      "sha256": "203cb592d2f7125fa8787a90a89a498c0a02c74a23892ea7191df75f15cb281e"
+      "sha256": "bc1c107bc5711e07c49f5f390f829e71dd229e8857f491b7f6df4cef18890f8a"
     },
     {
       "path": "results/gpt-5.4-nano-elasticities-batch15/prompt_grid.csv",
@@ -2069,7 +2069,7 @@
     },
     {
       "path": "results/gpt-5.4-nano-elasticities-batch15/summary.csv",
-      "sha256": "7c0478bf8bcd3ba7a970ccbffaf63daf9c8252cab9b170f84203cfdd3b2277b8"
+      "sha256": "ec545ae2243c4df8b0d0f70a2a94d813cd7ba3020634064c22bea9c8c4b697dd"
     },
     {
       "path": "results/gpt-5.4-nano-ies-clarify-batch15/prompt_grid.csv",
@@ -2105,7 +2105,7 @@
     },
     {
       "path": "results/gpt-5.4-nano-ies-clarify-batch15/summary.csv",
-      "sha256": "f21541547eddfb7400fee7133ed02d838b576c1f7ae2e54a5485057d21d00b4c"
+      "sha256": "dd11053cced2cd6dab7969dec4cce6f0e63721b4574112b0dab7d5ac9615cea8"
     },
     {
       "path": "results/gpt-5.5-armington-clarify-batch15/prompt_grid.csv",
@@ -2141,7 +2141,7 @@
     },
     {
       "path": "results/gpt-5.5-armington-clarify-batch15/summary.csv",
-      "sha256": "0ea554c5af2972b93b5dfb448d38f3345fa2afced2c9bdb6d41dac76e67fcecf"
+      "sha256": "f92b61260525e75fcad4cfd35df46a97ba7a67d2a81f676aa4c727d4af35dd42"
     },
     {
       "path": "results/gpt-5.5-elasticities-batch15/prompt_grid.csv",
@@ -2177,7 +2177,7 @@
     },
     {
       "path": "results/gpt-5.5-elasticities-batch15/summary.csv",
-      "sha256": "303b0298273a4f7364868cb02ef16b55bfec8e0c841e5d6261dcc4853c1564ba"
+      "sha256": "78f0e4def2381035f3657417068443105f7b9bef585360d5049e089e0cac0d32"
     },
     {
       "path": "results/gpt-5.5-ies-clarify-batch15/prompt_grid.csv",
@@ -2213,7 +2213,7 @@
     },
     {
       "path": "results/gpt-5.5-ies-clarify-batch15/summary.csv",
-      "sha256": "5d961585f361f73470b7def68fe1436e3afadc8cae41aa4896749a23f671bc3b"
+      "sha256": "82b4f685766d99c2b770dcebae89ad70e452d4cd471f1fc83b98c5494b582795"
     },
     {
       "path": "results/gpt-5.6-luna-armington-clarify-batch15/prompt_grid.csv",
@@ -2249,7 +2249,7 @@
     },
     {
       "path": "results/gpt-5.6-luna-armington-clarify-batch15/summary.csv",
-      "sha256": "19910ed0b5488493cac38c9c9a03291f7ad6406b29bbf7047941e14525245d15"
+      "sha256": "82787ace7ad95fd94cb21d79c434df0010a9bf57b94dc95505e0d026a422d3aa"
     },
     {
       "path": "results/gpt-5.6-luna-elasticities-batch15/prompt_grid.csv",
@@ -2285,7 +2285,7 @@
     },
     {
       "path": "results/gpt-5.6-luna-elasticities-batch15/summary.csv",
-      "sha256": "650250816b72a6ae06f9bcecf935bde7eae3ca1ca472e65174517d84f3ef04dd"
+      "sha256": "b406e87de9b1acf4bac4295d9d9fb64434e9c58841a41929feb03f58a006a762"
     },
     {
       "path": "results/gpt-5.6-luna-ies-clarify-batch15/prompt_grid.csv",
@@ -2321,7 +2321,7 @@
     },
     {
       "path": "results/gpt-5.6-luna-ies-clarify-batch15/summary.csv",
-      "sha256": "aff3db5713f648bda166e2d9b5a56d8f3d20658a7423166ef82dae425393f3b5"
+      "sha256": "5e3d8a4265962478f74127daefee45f4951f9dbc05f5fc1e3cac63e4a932cb42"
     },
     {
       "path": "results/gpt-5.6-sol-armington-clarify-batch15/prompt_grid.csv",
@@ -2357,7 +2357,7 @@
     },
     {
       "path": "results/gpt-5.6-sol-armington-clarify-batch15/summary.csv",
-      "sha256": "aa75c09246c0faffd4335dfa9e8d0e47193f741ae836045c58a68b906ebe7371"
+      "sha256": "09ec87a8fc1cab6b6e9ded688fe08ea817f3c7379cc522cb8740c9cd87240751"
     },
     {
       "path": "results/gpt-5.6-sol-elasticities-batch15/prompt_grid.csv",
@@ -2393,7 +2393,7 @@
     },
     {
       "path": "results/gpt-5.6-sol-elasticities-batch15/summary.csv",
-      "sha256": "2fe77e5609fb4241e2d4f4e6b6081fcc77e4f33359337f72f81863156ae39176"
+      "sha256": "c769cdf081463db91b9df552536bdce1e6d3e3e7f3d02a4effce568afc51aab7"
     },
     {
       "path": "results/gpt-5.6-sol-ies-clarify-batch15/prompt_grid.csv",
@@ -2429,7 +2429,7 @@
     },
     {
       "path": "results/gpt-5.6-sol-ies-clarify-batch15/summary.csv",
-      "sha256": "58f94405b0cf168d2b54f80f643d0fe5f1284fc966ca5542a917a0106386cbe0"
+      "sha256": "a095e249c9350d8b8bcfd322d4a2702308c449929b470469ed4b6f58b758c1a7"
     },
     {
       "path": "results/gpt-5.6-terra-armington-clarify-batch15/prompt_grid.csv",
@@ -2465,7 +2465,7 @@
     },
     {
       "path": "results/gpt-5.6-terra-armington-clarify-batch15/summary.csv",
-      "sha256": "661dfc63c38115430975707cee73d523a7840b68e4f193fef1bb5d30914fe71d"
+      "sha256": "a5164b975ec9adec548c6934ba5c768139fa73ccd3deee1321f185b05b97dcb7"
     },
     {
       "path": "results/gpt-5.6-terra-elasticities-batch15/prompt_grid.csv",
@@ -2501,7 +2501,7 @@
     },
     {
       "path": "results/gpt-5.6-terra-elasticities-batch15/summary.csv",
-      "sha256": "9d7510f4527f0775b580f51207106c7d6c83a55bf9e332df7f165b83135b6eb3"
+      "sha256": "54d04e638f0c748d68b81ef9a3e2997506fd100de191c9a1c386739c0af77245"
     },
     {
       "path": "results/gpt-5.6-terra-ies-clarify-batch15/prompt_grid.csv",
@@ -2537,7 +2537,7 @@
     },
     {
       "path": "results/gpt-5.6-terra-ies-clarify-batch15/summary.csv",
-      "sha256": "38bfa2009e67ebf6f41f8592ddaa44b86715e811f15808a47aa64142aa8fe5e6"
+      "sha256": "47f9513623b8fd03f5af03d54d57927c1ebfcca2724994f9d05a358d181a0170"
     },
     {
       "path": "results/grok-4.1-fast-armington-clarify-batch15/prompt_grid.csv",
@@ -2573,7 +2573,7 @@
     },
     {
       "path": "results/grok-4.1-fast-armington-clarify-batch15/summary.csv",
-      "sha256": "ea19793bc097051f4ea1a1969499a619b02d54d04162e6c3a8348e834c3833ed"
+      "sha256": "bed3f9396572629f15860fa52e5ae4303f72793afd90e901013f9901e0a47b51"
     },
     {
       "path": "results/grok-4.1-fast-elasticities-batch15/prompt_grid.csv",
@@ -2609,7 +2609,7 @@
     },
     {
       "path": "results/grok-4.1-fast-elasticities-batch15/summary.csv",
-      "sha256": "8d92ccba5d11ab432a1d51dedc0ddb0afb5b828155dee3ffcf6d3a0c15972a01"
+      "sha256": "73472464fd2e5f6367cd6b77d61fc7006a150115c9db19d11f6e1e4fe8a8a9a7"
     },
     {
       "path": "results/grok-4.1-fast-ies-clarify-batch15/prompt_grid.csv",
@@ -2645,7 +2645,7 @@
     },
     {
       "path": "results/grok-4.1-fast-ies-clarify-batch15/summary.csv",
-      "sha256": "d0c43aa7b804e09eb735c9c719f7af6de9dc08990d53b57e4fef465534cb0c20"
+      "sha256": "af6676dc862ca59c35f863002aadb605134519aa58118a3d85439e6b9432bc36"
     },
     {
       "path": "results/grok-4.20-armington-clarify-batch15/prompt_grid.csv",
@@ -2681,7 +2681,7 @@
     },
     {
       "path": "results/grok-4.20-armington-clarify-batch15/summary.csv",
-      "sha256": "1029ce8f8a2e6d500d640a32785aa30e3b1c26493b8c34f672eea9acd7bd103e"
+      "sha256": "3033adf3b22abba4c6804c7a72dd62b83c7bc4ab72de043bc55d9e6d6605c547"
     },
     {
       "path": "results/grok-4.20-elasticities-batch15/prompt_grid.csv",
@@ -2717,7 +2717,7 @@
     },
     {
       "path": "results/grok-4.20-elasticities-batch15/summary.csv",
-      "sha256": "ac2ec4373f1341513c841b7a94a9e932117a2dc5e8506928867974362867278d"
+      "sha256": "1ecf86183b2a09995407f8895008e3cbc2f28bfb945b9d9b90d0267e48ebf8dd"
     },
     {
       "path": "results/grok-4.20-ies-clarify-batch15/prompt_grid.csv",
@@ -2753,7 +2753,7 @@
     },
     {
       "path": "results/grok-4.20-ies-clarify-batch15/summary.csv",
-      "sha256": "6659f97298444009f35c5e427e10471b407fba34a8bfa4c28e7e1e9e1c12259f"
+      "sha256": "dae9abbd01acd76eaa2996bd65d2f068869381b931a99e5a690c157c2b76d73c"
     },
     {
       "path": "results/grok-4.3-armington-clarify-batch15/prompt_grid.csv",
@@ -2789,7 +2789,7 @@
     },
     {
       "path": "results/grok-4.3-armington-clarify-batch15/summary.csv",
-      "sha256": "88fffbf70ea04cae6a2b089129530274b671aa10200d407de1bfeae140fd19ad"
+      "sha256": "b84bc4e612fdd238769ecdb1a00cf0c5f03571eb9cb089b4e0825a549164f2df"
     },
     {
       "path": "results/grok-4.3-elasticities-batch15/prompt_grid.csv",
@@ -2825,7 +2825,7 @@
     },
     {
       "path": "results/grok-4.3-elasticities-batch15/summary.csv",
-      "sha256": "4f3f8af8e5e9e8f884edc756af1464f6539de027d763b5c10aa1d594dfb715dd"
+      "sha256": "b4ff163f9af63c4367ce66eb6d41f390d9dbfa40317171d7079edb4c1c0b9828"
     },
     {
       "path": "results/grok-4.3-ies-clarify-batch15/prompt_grid.csv",
@@ -2861,7 +2861,7 @@
     },
     {
       "path": "results/grok-4.3-ies-clarify-batch15/summary.csv",
-      "sha256": "c9e01d73d1f19ac27f0e111f96c8a18b74b5f97a0615401e89ced794f63d9313"
+      "sha256": "e67fe9b1c1882e6bfb1e78ebbf988a7f5c05cbf1788b5e524bbb14de86f34f21"
     },
     {
       "path": "results/grok-4.5-armington-clarify-batch15/prompt_grid.csv",
@@ -2897,7 +2897,7 @@
     },
     {
       "path": "results/grok-4.5-armington-clarify-batch15/summary.csv",
-      "sha256": "61459ba78fd83e78837b91cf4e99ac694a709f15261aa85c1a3cfbd4026bc7b4"
+      "sha256": "a86e099c09e3193c1b1c1d281c8eff6af13dff0e3ad5b1c65839d7f4fa743fb3"
     },
     {
       "failed_records": 1,
@@ -2949,7 +2949,7 @@
     },
     {
       "path": "results/grok-4.5-elasticities-batch15/summary.csv",
-      "sha256": "33896165ce5acf2541eb4e0758f488c93d0cab35426db215d5afac4fb80bb02b"
+      "sha256": "8f52b87f6574125922257246f25f51c51c382b787713d3dde528adff7feb0e1e"
     },
     {
       "path": "results/grok-4.5-ies-clarify-batch15/prompt_grid.csv",
@@ -2985,7 +2985,7 @@
     },
     {
       "path": "results/grok-4.5-ies-clarify-batch15/summary.csv",
-      "sha256": "21af7a83aa1e356b1c630c4429757da62cde2fb51e775a2431dd58dfc9859055"
+      "sha256": "6aad7bcb6832d20080967b9a22e638c6ddfbbd2df029f991c5f6864fa90916d3"
     },
     {
       "failed_records": 345,
@@ -3037,7 +3037,7 @@
     },
     {
       "path": "results/inkling-armington-clarify-batch15/summary.csv",
-      "sha256": "e0eeb51236f4bd2892ff09d9a0cc7ac1cf8e3f6019e114f47a65a48ef2c536e7"
+      "sha256": "2f7bef56a91df6f503ca1b13740099abc005862ed9e1b9daa858c098a8d892e9"
     },
     {
       "failed_records": 674,
@@ -3069,7 +3069,7 @@
     },
     {
       "path": "results/inkling-elasticities-batch15/runs.csv",
-      "sha256": "00e91e1da0161548bfcfc596e6e976d8aa03836702914200aaa8caf5ead92859"
+      "sha256": "daf229f180f4b2de2c83aa4ff90fcd4a6b09645b4de9ff2ca1052c110cb6ca78"
     },
     {
       "failed_records": 0,
@@ -3084,12 +3084,12 @@
       "path": "results/inkling-elasticities-batch15/runs.jsonl",
       "records": 390,
       "scope": "retained_main",
-      "sha256": "b05e7b7eb1b0923df4efbba90da1eedd259cc40664d1b3b8b318fb1bfede2c27",
+      "sha256": "e3dcbab08964cdd3ebb5b2c29fe4e4099e444daf8f0e731d0eabc9fe1c1d4166",
       "successful_records": 390
     },
     {
       "path": "results/inkling-elasticities-batch15/summary.csv",
-      "sha256": "1eb225806d598afc13d11e04bc4432c3e37668debe4ec570dde189a2cfc852cc"
+      "sha256": "fd4dd4323a0f2b3ebcf1388582b5bf77786b1599d22ef12ba48575d71aa8b2c7"
     },
     {
       "failed_records": 330,
@@ -3141,7 +3141,7 @@
     },
     {
       "path": "results/inkling-ies-clarify-batch15/summary.csv",
-      "sha256": "5f9a3a8d3ffeeda808890f1d5242f86a4f0f5d0b8f0b53d2cc6cd14859cf69cb"
+      "sha256": "6e4c08e863b9d6a7f4d0ed9c57031ac39a1042218c85fee7e6588e2941b7bf0f"
     },
     {
       "failed_records": 30,
@@ -3193,7 +3193,7 @@
     },
     {
       "path": "results/kimi-k2.6-armington-clarify-batch15/summary.csv",
-      "sha256": "0ead9e39da3c670f69f6dc0068f1211b43d035266b8ec4e6bbbe57c0e49b4c42"
+      "sha256": "675705642f2e5c8343d5a8acadf86f4aa902860c474c5636a17a35246670d153"
     },
     {
       "failed_records": 1470,
@@ -3225,7 +3225,7 @@
     },
     {
       "path": "results/kimi-k2.6-elasticities-batch15/runs.csv",
-      "sha256": "344516a2ce1d0772714ec12d4bdb45ec8a373e97d1a0ee43a0c4ff42af363680"
+      "sha256": "2912cc09a3b674c1cdb8a708e3e10a231029879bcd1ac2f05b6457a5c925c75f"
     },
     {
       "failed_records": 0,
@@ -3240,12 +3240,12 @@
       "path": "results/kimi-k2.6-elasticities-batch15/runs.jsonl",
       "records": 390,
       "scope": "retained_main",
-      "sha256": "41db087c7fb01918583d6fa89c2a108bd7a00cf340b0727f4efe3017cf5ebc91",
+      "sha256": "a3bc66da2b43e4b88ceb25b336e83cd0dd800bbb4b6782fb490d6518eaede112",
       "successful_records": 390
     },
     {
       "path": "results/kimi-k2.6-elasticities-batch15/summary.csv",
-      "sha256": "f5a0ff7a406dbc496244d8284850a7d6769edb41aae040f2536d053e1671327e"
+      "sha256": "fbe02ad9026ccaebe137c3895e77fd8634466dd05b39eee744ae6a335467b56f"
     },
     {
       "failed_records": 30,
@@ -3297,7 +3297,7 @@
     },
     {
       "path": "results/kimi-k2.6-ies-clarify-batch15/summary.csv",
-      "sha256": "bec6b60c26dfaebb7c99409dcd65b97b172cb55018a88f2d22ba66b74a2ff9ed"
+      "sha256": "667f9438ae286bb7aa1af4a0dd40a20f060954c0de0af4a0665fece1c3ac61ca"
     },
     {
       "path": "results/kimi-k3-armington-clarify-batch15/prompt_grid.csv",
@@ -3333,7 +3333,7 @@
     },
     {
       "path": "results/kimi-k3-armington-clarify-batch15/summary.csv",
-      "sha256": "439d288a1c12979df4699b4317a1c72f021c7371b414b8b7b3ed5dd0fdcccd63"
+      "sha256": "c00728975c1721a067527fd4bd4af768cb3a605bc63d942f081f0ed00f8d2702"
     },
     {
       "failed_records": 5,
@@ -3365,7 +3365,7 @@
     },
     {
       "path": "results/kimi-k3-elasticities-batch15/runs.csv",
-      "sha256": "ca501112afd2bc3485c692cc2238848545810cc9fe23394ddedf956f1acaa17d"
+      "sha256": "9477d459a12fd6c356e5ccaf157ca1b70785ebbdc999508d1a2d1ed81f53a9b5"
     },
     {
       "failed_records": 0,
@@ -3380,12 +3380,12 @@
       "path": "results/kimi-k3-elasticities-batch15/runs.jsonl",
       "records": 390,
       "scope": "retained_main",
-      "sha256": "65c578a92279e740bb6f8548c875e3b509105cc74cb6c59541c94d839ade2687",
+      "sha256": "a5256c6b803a39d0f69bc81df2ea32ffd2b08de2f519fc1d5c4ddc5db2f2832c",
       "successful_records": 390
     },
     {
       "path": "results/kimi-k3-elasticities-batch15/summary.csv",
-      "sha256": "a0b6ebe468c17a514d65856dd5e8dafd06c0306323a5dfb461689860e07ddcd8"
+      "sha256": "848586e52a5ae8df1f94abae95a1d7d8365aee4c25ddd9307a8462ed8c6296e4"
     },
     {
       "path": "results/kimi-k3-ies-clarify-batch15/prompt_grid.csv",
@@ -3421,7 +3421,7 @@
     },
     {
       "path": "results/kimi-k3-ies-clarify-batch15/summary.csv",
-      "sha256": "f7c359f8bc93c71c4b991ad597516ef45bdaa2a0bde74239d168cc70e700eb05"
+      "sha256": "ceb44254ddab446081cde814d62ab026b91cf82fed05f9d676e00446e9d7556f"
     },
     {
       "failed_records": 30,
@@ -3473,7 +3473,7 @@
     },
     {
       "path": "results/minimax-m3-armington-clarify-batch15/summary.csv",
-      "sha256": "261b2bfb629bd42e14cc0aa3703faa3221f2f08814c3091477c3cf80d31356a3"
+      "sha256": "665f13aa6de0155d4cdbb8e85344b9b8de4eae893c86e856788e48891c6e81a8"
     },
     {
       "failed_records": 184,
@@ -3505,7 +3505,7 @@
     },
     {
       "path": "results/minimax-m3-elasticities-batch15/runs.csv",
-      "sha256": "fea3af2732c5cda1da9d949df6e6308d8a0e70c3bfcedfb1627166169068fe1d"
+      "sha256": "f2596bab1458fea5ec51a2c3bc60bde2ecda993ae8d9e6ca4e75b5a87a0d74e5"
     },
     {
       "failed_records": 0,
@@ -3520,12 +3520,12 @@
       "path": "results/minimax-m3-elasticities-batch15/runs.jsonl",
       "records": 390,
       "scope": "retained_main",
-      "sha256": "a286fad02dd15a9bbc49395a5a12ecaec0a443c290228043eb20771ac33ba1e0",
+      "sha256": "a5642a6ddfac8f0b8e7c995c7069ef00cbe8160fa3b6b49198a0c3361bf4ac42",
       "successful_records": 390
     },
     {
       "path": "results/minimax-m3-elasticities-batch15/summary.csv",
-      "sha256": "40109f16aa48970cf879ab009e8403a19153e7681423d72496a0ec0a9c19ef38"
+      "sha256": "cd795665839c84c2f2f40b678eb026c2d970bdaf1b9f558f85163b0a467109a2"
     },
     {
       "failed_records": 30,
@@ -3577,7 +3577,7 @@
     },
     {
       "path": "results/minimax-m3-ies-clarify-batch15/summary.csv",
-      "sha256": "644b93cdf13d3eb9abde6cfd18e6973a2e2f985d1e4911e9662b1e71b1939266"
+      "sha256": "8ce151b3f0c443f23ba4f98133e507a816bd062829e489d3e09de194c8659425"
     },
     {
       "path": "results/policybench-scores.csv",
@@ -3633,7 +3633,7 @@
     },
     {
       "path": "results/qwen-3.7-max-armington-clarify-batch15/summary.csv",
-      "sha256": "e6007de6961ad1c2fe44f0b2d05761e546029946e56188f1b155c1d8d51d51d6"
+      "sha256": "b68ec14afb688197c1e5289cd4fd30afe31b86ad3b79141bd14a6da45584cc4d"
     },
     {
       "failed_records": 1031,
@@ -3685,7 +3685,7 @@
     },
     {
       "path": "results/qwen-3.7-max-elasticities-batch15/summary.csv",
-      "sha256": "ac6001abbbc93607eb50e5ea5e5edf5b3df7acfbf71367f8c4360cf2c996b1e3"
+      "sha256": "e8f286ac606a0d6710943165efa7907bc919c8719c29297ad4de4aad16c9a38a"
     },
     {
       "failed_records": 15,
@@ -3737,7 +3737,7 @@
     },
     {
       "path": "results/qwen-3.7-max-ies-clarify-batch15/summary.csv",
-      "sha256": "ead60e620fd03dd840d9a3c3aa49496e2f8e0ba0ce6d0faa1a64923c421c2f0e"
+      "sha256": "ca52aaf8dcb1ac043a49d114b506d3e227e913dac70c7694d9af3cc106465bbd"
     },
     {
       "path": "results/qwen3.8-max-armington-clarify-batch15/prompt_grid.csv",
@@ -3773,7 +3773,7 @@
     },
     {
       "path": "results/qwen3.8-max-armington-clarify-batch15/summary.csv",
-      "sha256": "9bc8fb94d3d66305fc538601c815206f4549520061aca6ef25e4a5ca5cc2476b"
+      "sha256": "ebc7d60527c6ca5c0cc904241d2b22ee9f76228a9af79d38438738875b74287e"
     },
     {
       "path": "results/qwen3.8-max-elasticities-batch15/prompt_grid.csv",
@@ -3809,7 +3809,7 @@
     },
     {
       "path": "results/qwen3.8-max-elasticities-batch15/summary.csv",
-      "sha256": "f8c54921b10db4a4197a37d6e47dfdab138db4f9f9c03eddfbfd973b71e75015"
+      "sha256": "d9fb6096d4dc9e775262b89646c507ac27c76f640cfa993ba3f66faa401f4756"
     },
     {
       "failed_records": 220,
@@ -3861,7 +3861,7 @@
     },
     {
       "path": "results/qwen3.8-max-ies-clarify-batch15/summary.csv",
-      "sha256": "b22872685ae60432760db39bd74f73fa39bb1d5a51ee6369874a99610fce80c9"
+      "sha256": "393de8f7d2c9b45bcca2506a43d7b7a8b80238dd7b3340ceda389146b9b4a160"
     },
     {
       "path": "results/top-rate-calibration.json",

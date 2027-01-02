@@ -305,8 +305,8 @@ export default function GenerationsPage() {
             1 = tightest pooled 90 percent interval. Within-lab comparisons
             share the lab&apos;s serving path in most cases, but elicitation
             wave, output mechanism, and completion budget still differ across
-            generations — the paper&apos;s harness-disclosure and
-            cross-mechanism ablation appendices bound those effects.
+            generations — the paper&apos;s appendix lists each model&apos;s setup
+            and re-runs one model through a second mechanism.
           </p>
         </section>
       </div>

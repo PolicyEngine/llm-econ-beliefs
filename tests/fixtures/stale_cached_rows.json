@@ -1,0 +1,29 @@
+{
+  "results/gemini-3-flash-preview-armington-clarify-batch15/runs.jsonl:14": {
+    "rejected": "Response text is missing quantiles: p25, p50, p75, p95"
+  },
+  "results/gemini-3-flash-preview-ies-clarify-batch15/runs.jsonl:3": {
+    "rejected": "Response text is missing quantiles: p05, p25, p50, p75, p95"
+  },
+  "results/gemini-3.1-pro-preview-armington-clarify-batch15/runs.jsonl:1": {
+    "rejected": "Response text is missing quantiles: p50, p75, p95"
+  },
+  "results/gemini-3.1-pro-preview-armington-clarify-batch15/runs.jsonl:10": {
+    "rejected": "Response text is missing quantiles: p05, p25, p50, p75, p95"
+  },
+  "results/gemini-3.1-pro-preview-armington-clarify-batch15/runs.jsonl:12": {
+    "rejected": "Response text is missing quantiles: p05, p25, p50, p75, p95"
+  },
+  "results/gemini-3.1-pro-preview-ies-clarify-batch15/runs.jsonl:1": {
+    "rejected": "Response text is missing quantiles: p25, p50, p75, p95"
+  },
+  "results/gemini-3.1-pro-preview-ies-clarify-batch15/runs.jsonl:15": {
+    "rejected": "Response text is missing quantiles: p05, p25, p50, p75, p95"
+  },
+  "results/gemini-3.5-flash-elasticities-batch15/runs.jsonl:17": {
+    "rejected": "Response text is missing quantiles: p05, p25, p50, p75, p95"
+  },
+  "results/inkling-armington-clarify-batch15/runs.jsonl:13": {
+    "rejected": "Response text is missing quantiles: p05, p25, p50, p75, p95"
+  }
+}
