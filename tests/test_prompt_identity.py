@@ -3,12 +3,12 @@
 The archived request logs, the manuscript, and the audit table are all
 committed, so this check is hermetic in CI: it recomputes the per-quantity
 prompt census from ``results/*-elasticities-batch15/runs.jsonl`` and fails
-if the paper's disclosure (23 of 26 quantities byte-identical across all 28
-models; the three sign-clarified quantities split 21/7 on the same seven
+if the paper's disclosure (23 of 26 quantities byte-identical across all 31
+models; the three sign-clarified quantities split 24/7 on the same seven
 April models) drifts from the archives, or the archives from the current
-prompt builder. The rest of ``verify_paper_prose.py`` stays a local build
-gate; this census is the piece where silent drift would misstate the
-elicitation protocol itself.
+prompt builder. CI runs all of ``verify_paper_prose.py`` in its own step; this
+census also runs here because silent drift would misstate the elicitation
+protocol itself.
 """
 
 import sys

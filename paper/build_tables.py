@@ -1526,6 +1526,8 @@ def build_country_table() -> list[dict[str, object]]:
                     ),
                 }
             )
+    if not rows:
+        raise ValueError("Empty correlates-country.csv; rerun scripts/build_correlates.py")
     return rows
 
 
@@ -1534,7 +1536,7 @@ def build_correlates_tables() -> tuple[
 ]:
     """Display rows for the PolicyBench-correlates tables.
 
-    Missing or obsolete inputs are errors, never a reason to retain stale tables.
+    Missing, obsolete or empty inputs are errors, never a reason to retain stale tables.
     """
     summary_path = RESULTS_DIR / "correlates-model-summary.csv"
     spearman_path = RESULTS_DIR / "correlates-spearman.csv"
@@ -1621,6 +1623,8 @@ def build_correlates_tables() -> tuple[
                 }
             )
 
+    if not summary_rows or not spearman_rows:
+        raise ValueError("Empty correlates inputs; rerun scripts/build_correlates.py")
     return summary_rows, spearman_rows, release
 
 
@@ -2098,7 +2102,7 @@ def write_markdown(path: Path, rows: list[dict[str, object]], *, note: str) -> N
             for header in headers
         ]
         lines.append("| " + " | ".join(cells) + " |")
-    path.write_text("\n".join(lines) + "\n")
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
 
 def format_markdown_cell(header: str, value: object) -> str:
@@ -2427,7 +2431,7 @@ def build_mechanism_ablation_table(
 # ---------------------------------------------------------------------------
 # Clarifier-wording ablation: the four April premium-tier models are the only
 # cells elicited under both v4 clarifier wordings (original April 19 versus
-# revised April 21). Their superseded April 19 runs live in git history.
+# revised April 21). Exact copies of the superseded April 19 runs are under archive/.
 
 WORDING_ARCHIVE_COMMIT = "ddca237501ffa3ea658b86fa6546aa98307bb3be"
 DUAL_WORDING_MODELS = (
@@ -2522,8 +2526,8 @@ def build_wording_comparison_tables() -> tuple[
     """Within-model comparison of the two v4 clarifier wordings.
 
     For the four April premium-tier models — the only cells elicited under
-    both wordings — pool the superseded April 19 runs (git history, commit
-    ``WORDING_ARCHIVE_COMMIT``) and the published April 21 runs with the
+    both wordings — pool the superseded April 19 runs (copied from commit
+    ``WORDING_ARCHIVE_COMMIT`` into ``archive/``) and the published April 21 runs with the
     paper's piecewise-uniform construction, per sign-clarified quantity, and
     rerun the Appendix A9 implied-tau bootstrap per wording. Prompt text is
     byte-verified on every cell: April 19 text must equal the original

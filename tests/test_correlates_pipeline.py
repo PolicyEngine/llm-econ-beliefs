@@ -343,6 +343,28 @@ def test_build_tables_rejects_legacy_correlates_schema(
         paper_build_tables.build_correlates_tables()
 
 
+@pytest.mark.parametrize(
+    ("name", "build"),
+    [
+        ("correlates-model-summary.csv", "build_correlates_tables"),
+        ("correlates-spearman.csv", "build_correlates_tables"),
+        ("correlates-country.csv", "build_country_table"),
+    ],
+)
+def test_build_tables_rejects_header_only_correlates(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, name: str, build: str
+) -> None:
+    for source in paper_build_tables.RESULTS_DIR.glob("correlates-*.csv"):
+        text = source.read_text()
+        (tmp_path / source.name).write_text(
+            text.splitlines()[0] + "\n" if source.name == name else text
+        )
+    monkeypatch.setattr(paper_build_tables, "RESULTS_DIR", tmp_path)
+
+    with pytest.raises(ValueError, match="Empty correlates"):
+        getattr(paper_build_tables, build)()
+
+
 def test_leave_one_organization_out_keeps_independent_labs_separate() -> None:
     independent_models = (
         "deepseek-v4-pro",

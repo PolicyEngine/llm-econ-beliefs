@@ -37,6 +37,37 @@ def test_frozen_calibration_replays_exact_numbers():
     values = load_frozen_calibration()
     assert values["a"] == 1.6208594549947215
     assert values["gbar"] == 0.6184457743072629
+    assert values["threshold"] == 725533.375
+    assert values["tail_mean"] == 1894128.5685871998
+
+
+def _historical_files():
+    """Each saved copy with the commit and path its own record names."""
+    sources = json.loads((ROOT / "archive/sources.json").read_text())
+    for entry in sources:
+        assert entry["path"] == f"archive/{entry['source_commit']}/{entry['source_path']}"
+        yield entry["path"], entry["source_commit"], entry["source_path"]
+    provenance = json.loads((ROOT / "results/calibration-provenance.json").read_text())
+    yield (
+        provenance["artifact"],
+        provenance["retained_at_commit"],
+        provenance["artifact"],
+    )
+    flat_tax = provenance["flat_tax_table"]
+    yield flat_tax["artifact"], flat_tax["retained_at_commit"], flat_tax["source_path"]
+
+
+def test_saved_copies_match_the_commits_they_name():
+    """The manifest shows the files agree with each other; only history shows their origin."""
+    files = list(_historical_files())
+    assert len(files) == 9
+    for path, commit, source in files:
+        shown = subprocess.run(
+            ["git", "-C", str(ROOT), "show", f"{commit}:{source}"], capture_output=True
+        )
+        if shown.returncode:
+            pytest.skip("needs full Git history")
+        assert (ROOT / path).read_bytes() == shown.stdout, path
 
 
 def test_retained_inventory_and_prompt_wordings():
@@ -205,7 +236,12 @@ def test_wrong_raw_prompt_family_is_rejected(monkeypatch):
         ("summary.csv", "pooled_point_estimate", "0.12345"),
         ("summary.csv", "n_quantile_repaired_runs", "14"),
         ("summary.csv", "pool_transform", "identity"),
+        ("summary.csv", "tool_regime", "web"),
+        ("summary.csv", "quantity_name", "Intertemporal elasticity of substitution"),
+        ("summary.csv", "n_quantile_repaired_runs", None),
         ("runs.csv", "point_estimate", "0.12345"),
+        ("runs.csv", "raw_response", "{}"),
+        ("runs.csv", "quantiles_repaired", None),
     ],
 )
 def test_raw_summary_gate_rejects_changed_scientific_values(
@@ -227,7 +263,11 @@ def test_raw_summary_gate_rejects_changed_scientific_values(
             reader = csv.DictReader(handle)
             fields = reader.fieldnames
             rows = [row for row in reader if row["quantity_id"] == quantity]
-        if name == target:
+        if name == target and value is None:  # drop the column
+            fields = [column for column in fields if column != field]
+            for row in rows:
+                del row[field]
+        elif name == target:
             assert rows[0][field] != value
             rows[0][field] = value
         with (tmp_path / name).open("w", newline="") as handle:

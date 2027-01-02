@@ -209,7 +209,9 @@ def main() -> int:
     args = parser.parse_args()
     if args.write:
         (ROOT / MANIFEST).write_text(
-            json.dumps(build_manifest(), indent=2, sort_keys=True) + "\n"
+            json.dumps(build_manifest(), indent=2, sort_keys=True) + "\n",
+            encoding="utf-8",
+            newline="\n",
         )
     else:
         verify_manifest()

@@ -1,4 +1,8 @@
-"""Check cached scientific summaries and CSV run projections against raw JSONL.
+"""Check cached scientific summaries and CSV run copies against raw JSONL.
+
+Every field of each runs.csv row, the raw answer included, must match its JSONL
+record. The manifest alone can't show this: an edit to one file that also
+refreshes its hash would pass there.
 
 No cost estimates are regenerated: historical request accounting conventions are
 retained, hashed inputs. Scientific numeric fields are recomputed from parsed
@@ -43,8 +47,32 @@ SCIENTIFIC_FIELDS = (
     "bayes_interval_scale_mean",
     "bayes_typical_within_sd",
 )
-# Twelve April follow-up summaries predate this column.
+LABEL_FIELDS = ("quantity_name", "tool_regime", "pool_transform")
 REPAIR_COUNT_FIELD = "n_quantile_repaired_runs"
+# These April follow-ups predate the repair columns in both CSV files.
+WITHOUT_REPAIR_COLUMNS = frozenset(
+    f"{model}-{family}-batch15"
+    for model in (
+        "claude-sonnet-4.6",
+        "gemini-3.1-pro-preview",
+        "gemini-3-flash-preview",
+        "gemini-3.1-flash-lite-preview",
+        "grok-4.20",
+        "grok-4.1-fast",
+    )
+    for family in ("armington-clarify", "ies-clarify")
+)
+
+
+def csv_text(key: str, value: object) -> str:
+    """Write a JSONL value the way runs.csv stores it."""
+    if value is None:
+        return ""
+    if key == "citations":
+        return " | ".join(value)
+    if isinstance(value, dict):
+        return json.dumps(value)
+    return str(value)
 
 
 def verify_directory(path: Path) -> int:
@@ -58,24 +86,17 @@ def verify_directory(path: Path) -> int:
         csv_rows = list(csv.DictReader(handle))
     if len(raw) != len(csv_rows):
         raise ValueError(f"{path.name}: runs.csv row count differs from JSONL")
-    # Validate the fields consumed by the manuscript's CSV-based distribution code.
     for index, (record, row) in enumerate(zip(raw, csv_rows), 1):
-        for key in (
-            "model_name",
-            "quantity_id",
-            "run_index",
-            "prompt_version",
-            "parsed_ok",
-            "point_estimate",
-            "lower_bound",
-            "upper_bound",
-            "confidence_level",
-        ):
-            expected = "" if record.get(key) is None else str(record[key])
-            if row[key] != expected:
+        missing = record.keys() ^ row.keys()
+        if path.name in WITHOUT_REPAIR_COLUMNS:
+            missing -= {"quantiles_repaired"}
+        if missing:
+            raise ValueError(
+                f"{path.name}: runs.csv row {index} differs in columns {sorted(missing)}"
+            )
+        for key, value in row.items():
+            if value != csv_text(key, record[key]):
                 raise ValueError(f"{path.name}: runs.csv row {index} differs in {key}")
-        if json.loads(row["quantiles"] or "{}") != record.get("quantiles", {}):
-            raise ValueError(f"{path.name}: runs.csv row {index} differs in quantiles")
     groups = {(r["model_name"], r["quantity_id"], r["prompt_version"]) for r in raw}
     if len(groups) != len({(m, q) for m, q, _ in groups}):
         raise ValueError(f"{path.name}: would pool different prompt versions")
@@ -89,13 +110,13 @@ def verify_directory(path: Path) -> int:
         raise ValueError(f"{path.name}: summary inventory differs from raw runs")
     for row in rebuilt:
         old = keyed[row["model_name"], row["quantity_id"]]
-        exact = {"pool_transform": old["pool_transform"]}
-        if REPAIR_COUNT_FIELD in old:
-            exact[REPAIR_COUNT_FIELD] = old[REPAIR_COUNT_FIELD]
-        for key, value in exact.items():
-            if value != str(row[key]):
+        exact = list(LABEL_FIELDS)
+        if path.name not in WITHOUT_REPAIR_COLUMNS:
+            exact.append(REPAIR_COUNT_FIELD)
+        for key in exact:
+            if old.get(key) != str(row[key]):
                 raise ValueError(
-                    f"{path.name}/{row['quantity_id']}: {key} cached={value!r}, rebuilt={row[key]!r}"
+                    f"{path.name}/{row['quantity_id']}: {key} cached={old.get(key)!r}, rebuilt={row[key]!r}"
                 )
         for key in SCIENTIFIC_FIELDS:
             value = row[key]

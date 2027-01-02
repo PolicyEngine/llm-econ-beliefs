@@ -46,7 +46,9 @@ def main() -> int:
         "release_status": "archival preparation; no DOI or new release asserted",
     }
     (ROOT / "release-metadata.json").write_text(
-        json.dumps(metadata, indent=2, sort_keys=True) + "\n"
+        json.dumps(metadata, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+        newline="\n",
     )
     print("Release metadata matches the retained panel")
     return 0

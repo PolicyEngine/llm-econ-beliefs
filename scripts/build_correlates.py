@@ -1,12 +1,14 @@
 """Build cross-model correlates from complete raw elicitation grids.
 
-The builder validates the 25-model registry against the pinned PolicyBench
+The builder validates the 31-model registry against the pinned PolicyBench
 release, gates incomplete panels, reconstructs pooled quantities directly from
 ``runs.jsonl``, and writes:
 
 - ``results/correlates-model-summary.csv``
 - ``results/correlates-spearman.csv``
 - ``results/correlates-sensitivity.csv``
+- ``results/correlates-country.csv``
+- ``results/correlates-posthoc.csv``
 
 Usage:
     .venv/bin/python scripts/build_correlates.py [--allow-partial]
@@ -381,7 +383,10 @@ def load_policybench(
 def load_top_rate_calibration(
     path: Path = RESULTS / "top-rate-calibration.json",
 ) -> dict[str, float]:
-    """Use the same frozen input and validation as the manuscript tables."""
+    """Read the frozen calibration with the manuscript tables' consistency checks.
+
+    The file hash is checked separately, by verify_calibration_provenance.
+    """
     from scripts.cached_calibration import load_frozen_calibration
 
     return load_frozen_calibration(path)

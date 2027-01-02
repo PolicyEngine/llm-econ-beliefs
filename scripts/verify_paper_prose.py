@@ -1456,8 +1456,7 @@ def verify_wording_comparison_prose() -> None:
 def verify_wording_comparison_tables() -> None:
     """Rebuild the A18-A19 tables from the ``ddca237`` archives and diff them
     against the committed CSVs, then pin the appendix's median-pair prose to
-    the same archives. Needs full git history, so CI runs it in the separate
-    prose step, not in the pytest wrapper.
+    the copies under ``archive/``. CI runs it in the separate prose step.
     """
     import importlib.util
     from statistics import median

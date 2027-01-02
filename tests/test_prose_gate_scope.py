@@ -88,8 +88,7 @@ def test_process_page_requires_usage_for_each_failed_request(monkeypatch, damage
             return "\n".join(map(json.dumps, requests))
         return read_text(self, *args, **kwargs)
 
-    # Stop here so this test also runs in shallow checkouts without the
-    # archived prompts that later checks read from git history.
+    # Stop here: the later checks read other data and don't belong to this test.
     class Checked(Exception):
         pass
 
