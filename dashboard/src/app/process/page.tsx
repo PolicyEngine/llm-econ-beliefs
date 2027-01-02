@@ -255,8 +255,8 @@ export default function ProcessPage() {
               >
                 build_tables.py
               </a>{" "}
-              regenerates the paper tables from the committed artifacts (three also
-              need PolicyEngine-US), and{" "}
+              regenerates the paper tables from the committed artifacts (three use
+              saved PolicyEngine-US results), and{" "}
               <a
                 className="underline underline-offset-2"
                 href={`${REPO}/blob/main/scripts/verify_paper_prose.py`}
@@ -264,9 +264,8 @@ export default function ProcessPage() {
                 verify_paper_prose.py
               </a>{" "}
               checks many of the paper&apos;s quoted numbers against those
-              tables and the run data. It runs locally before a manuscript
-              update, since some checks need full git history; CI runs a
-              subset. This site is statically
+              tables and the run data. CI runs both on every push. This site
+              is statically
               generated from the same results tree and table CSVs at build
               time — there is no separate dashboard database to drift.
             </li>

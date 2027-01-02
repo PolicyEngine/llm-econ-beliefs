@@ -2,19 +2,16 @@
 
 from __future__ import annotations
 
+import argparse
 import csv
-import io
 import json
 import math
-import os
 import random
 import re
-import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
 from statistics import NormalDist, mean, median
-
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 RESULTS_DIR = REPO_ROOT / "results"
@@ -31,28 +28,8 @@ FULLTOOLS_MODELS = [
 ]
 ARMINGTON_CLARIFY_STEM = "armington-clarify-batch15"
 IES_CLARIFY_STEM = "ies-clarify-batch15"
-TOP_RATE_PARETO_A = 1.5
 TOP_RATE_CRRA_GAMMA = 1.0
 TOP_RATE_PARETO_PERCENTILE = 0.99
-FLAT_TAX_FRONTIER_DISPLAY_RATES = (0.0, 0.2, 0.4, 0.6, 0.8, 0.95)
-_POLICYENGINE_US_REPO_DEFAULT = "/Users/maxghenis/PolicyEngine/policyengine-us"
-POLICYENGINE_US_REPO = Path(
-    os.environ.get("POLICYENGINE_US_REPO", _POLICYENGINE_US_REPO_DEFAULT)
-)
-_POLICYENGINE_US_PYTHON_DEFAULT = str(POLICYENGINE_US_REPO / ".venv" / "bin" / "python")
-POLICYENGINE_US_PYTHON = Path(
-    os.environ.get("POLICYENGINE_US_PYTHON", _POLICYENGINE_US_PYTHON_DEFAULT)
-)
-if not POLICYENGINE_US_PYTHON.exists() or not POLICYENGINE_US_REPO.exists():
-    print(
-        "warning: PolicyEngine-US repo or venv not found at "
-        f"POLICYENGINE_US_REPO={POLICYENGINE_US_REPO} "
-        f"POLICYENGINE_US_PYTHON={POLICYENGINE_US_PYTHON}; "
-        "PolicyEngine-backed tables will use fallback constants and display NaN "
-        "for microdata-derived fields. Set POLICYENGINE_US_REPO and "
-        "POLICYENGINE_US_PYTHON to override.",
-        file=sys.stderr,
-    )
 NORMAL = NormalDist()
 
 sys.path.insert(0, str(REPO_ROOT))
@@ -61,16 +38,18 @@ from llm_econ_beliefs.distributions import (  # noqa: E402
     distribution_from_belief_estimate,
     mixture_distribution,
 )
-from llm_econ_beliefs.models import BeliefEstimate  # noqa: E402
 from llm_econ_beliefs.model_registry import (  # noqa: E402
     WAVE_DISPLAY_LABELS,
     get_panel_model,
     organization_display_label,
     serving_provider_display_label,
 )
+from llm_econ_beliefs.models import BeliefEstimate  # noqa: E402
 from llm_econ_beliefs.pricing import lookup_model_pricing  # noqa: E402
 from llm_econ_beliefs.prompts import create_belief_prompt  # noqa: E402
 from llm_econ_beliefs.registry import get_quantity  # noqa: E402
+from scripts.archive_manifest import verify_manifest  # noqa: E402
+from scripts.cached_calibration import load_frozen_calibration  # noqa: E402
 
 LEGACY_QUANTITY_LABELS = {
     "labor_supply.policy_response.income_elasticity": (
@@ -143,10 +122,38 @@ class ComparisonRow:
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--fresh-calibration",
+        action="store_true",
+        help="reserved for a separately reviewed microdata recalibration (not implemented)",
+    )
+    args = parser.parse_args()
+    if args.fresh_calibration:
+        parser.error(
+            "Fresh calibration is not implemented in this cached-replay builder. "
+            "It requires an explicitly selected model/data release and period, a "
+            "reviewed MicroSeries/map_to calculation, and a new provenance artifact. "
+            "The historical software version is unknown; see paper/README.md."
+        )
+    verify_manifest(REPO_ROOT)
+    frozen = load_frozen_calibration(TOP_RATE_CALIBRATION_PATH)
+    top_rate_calibration = {
+        "a": frozen["a"],
+        "welfare_weight": frozen["gbar"],
+        "threshold": frozen["threshold"],
+        "mean_above": frozen["tail_mean"],
+        "percentile": TOP_RATE_PARETO_PERCENTILE,
+    }
+    # Validate all required correlates before writing any manuscript tables.
+    build_correlates_tables()
+    build_country_table()
     TABLES_DIR.mkdir(parents=True, exist_ok=True)
 
     comparison_rows = read_comparison_rows(MAIN_COMPARISON_PATH)
-    income_delta_rows = read_csv(INCOME_DELTA_PATH) if INCOME_DELTA_PATH.exists() else []
+    income_delta_rows = (
+        read_csv(INCOME_DELTA_PATH) if INCOME_DELTA_PATH.exists() else []
+    )
 
     canonical_rows = [
         row for row in comparison_rows if quantity_panel(row.quantity_id) == "canonical"
@@ -158,23 +165,15 @@ def main() -> int:
         row for row in canonical_rows if row.quantity_id in MACRO_TRADE_QUANTITY_IDS
     ]
     simulation_rows = [
-        row for row in comparison_rows if quantity_panel(row.quantity_id) == "simulation"
+        row
+        for row in comparison_rows
+        if quantity_panel(row.quantity_id) == "simulation"
     ]
 
     quantity_disagreement = build_quantity_disagreement_table(canonical_rows)
     labor_tax_overview = build_model_overview_table(labor_tax_rows)
     macro_trade_overview = build_model_overview_table(macro_trade_rows)
     labor_tax_benchmarks = build_benchmark_table(labor_tax_rows)
-    top_rate_calibration = estimate_policyengine_top_tail_pareto_parameter()
-    if math.isfinite(top_rate_calibration["threshold"]):
-        write_top_rate_calibration(top_rate_calibration)
-    else:
-        print(
-            "WARNING: fallback calibration in effect — leaving the committed "
-            "results/top-rate-calibration.json untouched so build_correlates "
-            "keeps the microdata values.",
-            file=sys.stderr,
-        )
     top_rate_mapping = build_top_rate_table(
         labor_tax_rows,
         pareto_parameter=top_rate_calibration["a"],
@@ -183,9 +182,8 @@ def main() -> int:
         labor_tax_rows,
         baseline_a=top_rate_calibration["a"],
     )
-    flat_tax_frontier = build_flat_tax_demogrant_table(
-        estimate_policyengine_flat_tax_demogrant_frontier()
-    )
+    # Only rounded A12 display values survive; replay them explicitly as frozen.
+    flat_tax_frontier = read_csv(RESULTS_DIR / "frozen/flat-tax-demogrant-appendix.csv")
     pooling_robustness = build_pooling_robustness_table()
     leave_one_organization_out = build_leave_one_organization_out_table(
         labor_tax_rows=labor_tax_rows,
@@ -193,7 +191,9 @@ def main() -> int:
     )
     quantile_rule_robustness = build_quantile_rule_robustness_table(canonical_rows)
     simulation_model_overview = build_model_overview_table(simulation_rows)
-    simulation_quantity_disagreement = build_quantity_disagreement_table(simulation_rows)
+    simulation_quantity_disagreement = build_quantity_disagreement_table(
+        simulation_rows
+    )
     income_delta = build_income_delta_table(income_delta_rows)
     armington_delta = build_armington_delta_table()
     ies_delta = build_ies_delta_table()
@@ -241,36 +241,20 @@ def main() -> int:
             "These intervals are hand-coded literature anchors rather than benchmark truths."
         ),
     )
-    if math.isfinite(top_rate_calibration["threshold"]) and math.isfinite(
-        top_rate_calibration["mean_above"]
-    ):
-        top_rate_note = (
-            "Toy public-finance mapping from each model's pooled ETI distribution to an optimal top marginal tax rate "
-            "under the Saez top-bracket formula tau* = (1 - g_bar) / (1 - g_bar + a e), with a Pareto parameter "
-            f"a = {top_rate_calibration['a']:.3f} estimated from the weighted top {100 * (1 - top_rate_calibration['percentile']):.0f}% "
-            f"AGI tail among tax units with positive AGI in PolicyEngine's Populace US 2024 microdata (threshold ${top_rate_calibration['threshold']:,.0f}, "
-            f"tail mean ${top_rate_calibration['mean_above']:,.0f}). "
-            f"The welfare weight g_bar = a / (a + gamma) = {top_rate_calibration['welfare_weight']:.3f} is the average marginal "
-            "utility of top-bracket earners under CRRA (gamma = 1) utility and a Pareto(a) income tail, normalized to the marginal "
-            "utility of the earner at the top-bracket threshold. It is a threshold-normalized weight, not the population-normalized "
-            "utilitarian weight, which would drive g_bar toward zero; the Revenue-max column reports that g_bar -> 0 "
-            "(Diamond-Saez revenue-maximizing) benchmark tau* = 1 / (1 + a e) at the ETI median. "
-            "For this mapping the lower support of each run's ETI distribution is moved to zero, so probability below the p05 is "
-            "spread between zero and the p05; the distribution is not truncated."
-        )
-    else:
-        top_rate_note = (
-            "Toy public-finance mapping from each model's pooled ETI distribution to an optimal top marginal tax rate "
-            "under the Saez top-bracket formula tau* = (1 - g_bar) / (1 - g_bar + a e), using the FALLBACK Pareto parameter "
-            f"a = {top_rate_calibration['a']:.3f} because the PolicyEngine microdata calibration was unavailable at build time "
-            "(the build prints a warning when this path is used; the text of the paper assumes the microdata calibration). "
-            f"The welfare weight g_bar = a / (a + gamma) = {top_rate_calibration['welfare_weight']:.3f} is the average marginal "
-            "utility of top-bracket earners under CRRA (gamma = 1) utility and a Pareto(a) income tail, normalized to the marginal "
-            "utility of the earner at the top-bracket threshold; the Revenue-max column reports the g_bar -> 0 "
-            "(Diamond-Saez revenue-maximizing) benchmark tau* = 1 / (1 + a e) at the ETI median. "
-            "For this mapping the lower support of each run's ETI distribution is moved to zero, so probability below the p05 is "
-            "spread between zero and the p05; the distribution is not truncated."
-        )
+    top_rate_note = (
+        "Toy public-finance mapping from each model's pooled ETI distribution to an optimal top marginal tax rate "
+        "under the Saez top-bracket formula tau* = (1 - g_bar) / (1 - g_bar + a e), with a Pareto parameter "
+        f"a = {top_rate_calibration['a']:.3f} estimated from the weighted top {100 * (1 - top_rate_calibration['percentile']):.0f}% "
+        f"AGI tail among tax units with positive AGI in PolicyEngine's Populace US 2024 microdata (threshold ${top_rate_calibration['threshold']:,.0f}, "
+        f"tail mean ${top_rate_calibration['mean_above']:,.0f}). "
+        f"The welfare weight g_bar = a / (a + gamma) = {top_rate_calibration['welfare_weight']:.3f} is the average marginal "
+        "utility of top-bracket earners under CRRA (gamma = 1) utility and a Pareto(a) income tail, normalized to the marginal "
+        "utility of the earner at the top-bracket threshold. It is a threshold-normalized weight, not the population-normalized "
+        "utilitarian weight, which would drive g_bar toward zero; the Revenue-max column reports that g_bar -> 0 "
+        "(Diamond-Saez revenue-maximizing) benchmark tau* = 1 / (1 + a e) at the ETI median. "
+        "For this mapping the lower support of each run's ETI distribution is moved to zero, so probability below the p05 is "
+        "spread between zero and the p05; the distribution is not truncated."
+    )
 
     write_table_bundle(
         stem="toy-top-rate-labor-tax",
@@ -437,7 +421,7 @@ def main() -> int:
         stem="resampling-stability",
         rows=build_resampling_stability_table(canonical_rows),
         note=(
-            f"Monte Carlo uncertainty in the pooled summaries from resampling the 15 runs within each canonical cell "
+            "Monte Carlo uncertainty in the pooled summaries from resampling the 15 runs within each canonical cell "
             "(200 bootstrap resamples, fixed seed). Center MC SE is the standard error of the pooled center; relative "
             "width MC SE is the standard error of the pooled 90% width divided by its mean. The final columns show the "
             "distribution of each model's average width rank across resamples; narrow intervals indicate that the broad predictive-uncertainty ordering is stable to run-level resampling at R = 15, though closely ranked models can swap places."
@@ -476,7 +460,7 @@ def main() -> int:
             "with the conventional direction first; the net-of-tax sibling's definition line states the "
             "conversion identity backwards) versus the published April 21 re-elicitation (revised wording — "
             "symmetric if-and-only-if clauses, worked magnitude example, corrected identity). April 19 runs "
-            f"are read from git history (commit {WORDING_ARCHIVE_COMMIT[:8]}); every cell's prompt text is "
+            f"are read from archived copies of the files in commit {WORDING_ARCHIVE_COMMIT[:8]}; every cell's prompt text is "
             "byte-verified against the original wording preserved in the seven holdout models' committed "
             "archives and against the current prompt builder's revised wording. Each cell pools 15 runs. "
             "The headline piecewise-uniform mixture gives every width but one: five of the 15 April 19 answers in "
@@ -799,7 +783,7 @@ def build_benchmark_table(
 def build_top_rate_table(
     comparison_rows: list[ComparisonRow],
     *,
-    pareto_parameter: float = TOP_RATE_PARETO_A,
+    pareto_parameter: float,
 ) -> list[dict[str, object]]:
     eti_rows = [
         row
@@ -905,31 +889,6 @@ def build_top_rate_robustness_table(
     return table_rows
 
 
-def build_flat_tax_demogrant_table(
-    frontier: dict[str, object],
-) -> list[dict[str, object]]:
-    rows = frontier.get("rows")
-    if not isinstance(rows, list) or not rows:
-        return []
-
-    table_rows: list[dict[str, object]] = []
-    for row in rows:
-        if not isinstance(row, dict):
-            continue
-        rate = float(row["rate"])
-        table_rows.append(
-            {
-                "Flat tax rate": f"{100 * rate:.0f}%",
-                "Demogrant per person": f"${float(row['demogrant_per_person']):,.0f}",
-                "P10 post-tax resources": f"${float(row['p10_resources']):,.0f}",
-                "Median post-tax resources": f"${float(row['p50_resources']):,.0f}",
-                "P90 post-tax resources": f"${float(row['p90_resources']):,.0f}",
-                "Gini": round(float(row["gini"]), 3),
-            }
-        )
-    return table_rows
-
-
 def build_income_delta_table(
     rows: list[dict[str, str]],
 ) -> list[dict[str, object]]:
@@ -964,13 +923,10 @@ def build_tool_use_table() -> list[dict[str, object]]:
     total_code_calls = 0
 
     for model_name in FULLTOOLS_MODELS:
-        try:
-            rows = read_archived_csv(
-                FULLTOOLS_ARCHIVE_COMMIT,
-                f"results/{model_name}-elasticities-fulltools15-v1/requests.csv",
-            )
-        except (subprocess.CalledProcessError, FileNotFoundError):
-            return []
+        rows = read_archived_csv(
+            FULLTOOLS_ARCHIVE_COMMIT,
+            f"results/{model_name}-elasticities-fulltools15-v1/requests.csv",
+        )
 
         request_count = len(rows)
         web_requests = sum(as_int(row["web_search_call_count"]) > 0 for row in rows)
@@ -1544,8 +1500,6 @@ def build_cap_gains_convention_audit_table(
 def build_country_table() -> list[dict[str, object]]:
     """Display rows for the US-versus-China comparison table."""
     path = RESULTS_DIR / "correlates-country.csv"
-    if not path.exists():
-        return []
     rows: list[dict[str, object]] = []
     with path.open() as handle:
         for row in csv.DictReader(handle):
@@ -1560,7 +1514,8 @@ def build_country_table() -> list[dict[str, object]]:
                     "China - US": f"{float(row['china_minus_us']):+.3f}",
                     "Permutation p": f"{float(row['permutation_p']):.3f}",
                     "Holm p": (
-                        f"{float(row['holm_adjusted_p']):.3f}" + ("*" if derived else "")
+                        f"{float(row['holm_adjusted_p']):.3f}"
+                        + ("*" if derived else "")
                         if row.get("holm_adjusted_p")
                         else "—"
                     ),
@@ -1571,6 +1526,8 @@ def build_country_table() -> list[dict[str, object]]:
                     ),
                 }
             )
+    if not rows:
+        raise ValueError("Empty correlates-country.csv; rerun scripts/build_correlates.py")
     return rows
 
 
@@ -1579,14 +1536,15 @@ def build_correlates_tables() -> tuple[
 ]:
     """Display rows for the PolicyBench-correlates tables.
 
-    Reads the artifacts scripts/build_correlates.py writes; returns
-    ([], [], "") when they are absent so the build degrades cleanly.
+    Missing, obsolete or empty inputs are errors, never a reason to retain stale tables.
     """
     summary_path = RESULTS_DIR / "correlates-model-summary.csv"
     spearman_path = RESULTS_DIR / "correlates-spearman.csv"
     scores_path = RESULTS_DIR / "policybench-scores.csv"
-    if not summary_path.exists() or not spearman_path.exists():
-        return [], [], ""
+    if not summary_path.is_file() or not spearman_path.is_file():
+        raise FileNotFoundError(
+            "Missing required correlates; run scripts/build_correlates.py"
+        )
 
     required_spearman_columns = {
         "predictor",
@@ -1603,14 +1561,10 @@ def build_correlates_tables() -> tuple[
         fieldnames = set(csv.DictReader(handle).fieldnames or ())
     missing_columns = sorted(required_spearman_columns - fieldnames)
     if missing_columns:
-        print(
-            "warning: ignoring stale correlates-spearman.csv; rerun "
-            "scripts/build_correlates.py after calibration (missing columns: "
-            + ", ".join(missing_columns)
-            + ")",
-            file=sys.stderr,
+        raise ValueError(
+            "Stale correlates-spearman.csv; rerun scripts/build_correlates.py "
+            "(missing columns: " + ", ".join(missing_columns) + ")"
         )
-        return [], [], ""
 
     release = ""
     if scores_path.exists():
@@ -1631,9 +1585,7 @@ def build_correlates_tables() -> tuple[
             summary_rows.append(
                 {
                     "Model": metadata.display_label,
-                    "Organization": organization_display_label(
-                        metadata.organization
-                    ),
+                    "Organization": organization_display_label(metadata.organization),
                     "Wave": WAVE_DISPLAY_LABELS[metadata.wave],
                     "PolicyBench within-$1": fmt(row["policybench_within_dollar"], 1),
                     "ETI median": fmt(row["eti_median"], 3),
@@ -1671,6 +1623,8 @@ def build_correlates_tables() -> tuple[
                 }
             )
 
+    if not summary_rows or not spearman_rows:
+        raise ValueError("Empty correlates inputs; rerun scripts/build_correlates.py")
     return summary_rows, spearman_rows, release
 
 
@@ -1782,7 +1736,9 @@ def read_comparison_rows(path: Path) -> list[ComparisonRow]:
                 pooled_lower=pooled_lower,
                 pooled_upper=pooled_upper,
                 pooled_width=pooled_upper - pooled_lower,
-                cost_per_run_usd=float(row["usage_estimated_total_cost_usd_per_successful_run"])
+                cost_per_run_usd=float(
+                    row["usage_estimated_total_cost_usd_per_successful_run"]
+                )
                 if row["usage_estimated_total_cost_usd_per_successful_run"]
                 else None,
                 source_dir=source_dir,
@@ -1792,24 +1748,14 @@ def read_comparison_rows(path: Path) -> list[ComparisonRow]:
 
 
 def resolve_source_dir(source_dir: str) -> str:
-    """Point a comparison row's run directory at this checkout's ``results/``.
-
-    The comparison CSV records each directory as an absolute path into the
-    checkout that generated it. Read as written, a build from any other
-    checkout (a worktree, CI, a fresh clone) would load that checkout's runs.
-    The run directory is everything from the last path component named
-    ``results`` on, so a checkout whose own path has a ``results`` directory
-    still resolves. An absolute path with no such component cannot be placed
-    in this checkout and raises rather than being read as written.
-    """
-    normalized = source_dir.replace("\\", "/")
-    parts = [part for part in normalized.split("/") if part]
-    if "results" in parts:
-        start = len(parts) - 1 - parts[::-1].index("results")
-        return str(REPO_ROOT.joinpath(*parts[start:]))
-    if normalized.startswith("/") or re.match(r"[A-Za-z]:/", normalized):
-        raise ValueError(f"run directory {source_dir!r} has no results/ component")
-    return str(REPO_ROOT / normalized)
+    """Only accept checkout-relative run directories below results/."""
+    relative = Path(source_dir)
+    if len(relative.parts) < 2 or relative.parts[0] != "results" or ".." in relative.parts:
+        raise ValueError(f"Expected checkout-relative results path, got {source_dir!r}")
+    path = (REPO_ROOT / relative).resolve()
+    if not path.is_relative_to(RESULTS_DIR.resolve()):
+        raise ValueError(f"Result path escapes this checkout: {source_dir!r}")
+    return str(path)
 
 
 def read_csv(path: Path) -> list[dict[str, str]]:
@@ -1818,11 +1764,8 @@ def read_csv(path: Path) -> list[dict[str, str]]:
 
 
 def read_archived_csv(commit: str, git_path: str) -> list[dict[str, str]]:
-    content = subprocess.check_output(
-        ["git", "-C", str(REPO_ROOT), "show", f"{commit}:{git_path}"],
-        text=True,
-    )
-    return list(csv.DictReader(io.StringIO(content)))
+    """Read an exact committed blob retained in the source archive."""
+    return read_csv(REPO_ROOT / "archive" / commit / git_path)
 
 
 def _belief_estimate_from_row(row: dict[str, str]) -> BeliefEstimate:
@@ -1886,7 +1829,7 @@ def parse_interval(text: str) -> tuple[float, float]:
 def optimal_top_rate_from_eti(
     eti: float,
     *,
-    pareto_parameter: float = TOP_RATE_PARETO_A,
+    pareto_parameter: float,
     welfare_weight: float | None = None,
     crra_gamma: float = TOP_RATE_CRRA_GAMMA,
 ) -> float:
@@ -1902,208 +1845,9 @@ def optimal_top_rate_from_eti(
     return numerator / denominator
 
 
-def write_top_rate_calibration(
-    calibration: dict[str, float],
-    path: Path = TOP_RATE_CALIBRATION_PATH,
-) -> dict[str, float | None]:
-    """Write the microdata calibration used by downstream correlates."""
-
-    def finite_or_none(value: float) -> float | None:
-        numeric = float(value)
-        return numeric if math.isfinite(numeric) else None
-
-    payload: dict[str, float | None] = {
-        "a": finite_or_none(calibration["a"]),
-        "gbar": finite_or_none(calibration["welfare_weight"]),
-        "threshold": finite_or_none(calibration["threshold"]),
-        "tail_mean": finite_or_none(calibration["mean_above"]),
-    }
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_name(f".{path.name}.tmp")
-    with temporary.open("w") as handle:
-        json.dump(payload, handle, indent=2, sort_keys=True, allow_nan=False)
-        handle.write("\n")
-    os.replace(temporary, path)
-    return payload
-
-
-def estimate_policyengine_top_tail_pareto_parameter() -> dict[str, float]:
-    if not POLICYENGINE_US_PYTHON.exists() or not POLICYENGINE_US_REPO.exists():
-        print(
-            "WARNING: PolicyEngine venv not found — Table 4/A13 will use the "
-            f"FALLBACK Pareto parameter a = {TOP_RATE_PARETO_A}, not the microdata "
-            "calibration described in the paper text.",
-            file=sys.stderr,
-        )
-        welfare_weight = utilitarian_top_welfare_weight(
-            pareto_parameter=TOP_RATE_PARETO_A,
-            crra_gamma=TOP_RATE_CRRA_GAMMA,
-        )
-        return {
-            "a": TOP_RATE_PARETO_A,
-            "percentile": TOP_RATE_PARETO_PERCENTILE,
-            "threshold": float("nan"),
-            "mean_above": float("nan"),
-            "welfare_weight": welfare_weight,
-        }
-
-    script = f"""
-import json
-import numpy as np
-from policyengine_us import Microsimulation
-
-sim = Microsimulation()
-agi = sim.calc("adjusted_gross_income")
-weights = agi.weights.to_numpy()
-values = agi.values.astype(float)
-mask = np.isfinite(values) & np.isfinite(weights) & (weights > 0) & (values > 0)
-values = values[mask]
-weights = weights[mask]
-order = np.argsort(values)
-values = values[order]
-weights = weights[order]
-cum = np.cumsum(weights)
-total = cum[-1]
-percentile = {TOP_RATE_PARETO_PERCENTILE}
-cutoff = percentile * total
-idx = np.searchsorted(cum, cutoff)
-threshold = float(values[min(idx, len(values) - 1)])
-tail = values >= threshold
-mean_above = float(np.average(values[tail], weights=weights[tail]))
-a = float(mean_above / (mean_above - threshold))
-print(json.dumps({{
-    "a": a,
-    "percentile": percentile,
-    "threshold": threshold,
-    "mean_above": mean_above,
-}}))
-"""
-    try:
-        completed = subprocess.run(
-            [str(POLICYENGINE_US_PYTHON), "-P", "-c", script],
-            cwd=POLICYENGINE_US_REPO,
-            capture_output=True,
-            text=True,
-            check=True,
-        )
-        result = json.loads(completed.stdout.strip())
-        result["welfare_weight"] = utilitarian_top_welfare_weight(
-            pareto_parameter=float(result["a"]),
-            crra_gamma=TOP_RATE_CRRA_GAMMA,
-        )
-        return result
-    except (subprocess.CalledProcessError, json.JSONDecodeError, ValueError) as exc:
-        detail = ""
-        if isinstance(exc, subprocess.CalledProcessError) and exc.stderr:
-            detail = " Subprocess stderr tail: " + exc.stderr.strip()[-300:]
-        print(
-            "WARNING: PolicyEngine microdata Pareto calibration FAILED — Table 4/A13 "
-            f"will use the FALLBACK a = {TOP_RATE_PARETO_A}, not the microdata "
-            f"calibration described in the paper text. ({exc.__class__.__name__}){detail}",
-            file=sys.stderr,
-        )
-        welfare_weight = utilitarian_top_welfare_weight(
-            pareto_parameter=TOP_RATE_PARETO_A,
-            crra_gamma=TOP_RATE_CRRA_GAMMA,
-        )
-        return {
-            "a": TOP_RATE_PARETO_A,
-            "percentile": TOP_RATE_PARETO_PERCENTILE,
-            "threshold": float("nan"),
-            "mean_above": float("nan"),
-            "welfare_weight": welfare_weight,
-        }
-
-
-def estimate_policyengine_flat_tax_demogrant_frontier() -> dict[str, object]:
-    if not POLICYENGINE_US_PYTHON.exists() or not POLICYENGINE_US_REPO.exists():
-        return {"rows": []}
-
-    display_rates = ", ".join(repr(rate) for rate in FLAT_TAX_FRONTIER_DISPLAY_RATES)
-    script = f"""
-import json
-import numpy as np
-from policyengine_us import Microsimulation
-
-def weighted_quantile(values, weights, probability):
-    order = np.argsort(values)
-    values = values[order]
-    weights = weights[order]
-    cumulative = np.cumsum(weights)
-    cutoff = probability * cumulative[-1]
-    index = np.searchsorted(cumulative, cutoff, side="left")
-    return float(values[min(index, len(values) - 1)])
-
-def weighted_gini(values, weights):
-    order = np.argsort(values)
-    values = values[order]
-    weights = weights[order]
-    weighted_values = values * weights
-    cumulative = np.cumsum(weighted_values)
-    previous = np.concatenate(([0.0], cumulative[:-1]))
-    total_value = float(cumulative[-1])
-    total_weight = float(np.sum(weights))
-    if total_value <= 0 or total_weight <= 0:
-        return float("nan")
-    return float(1.0 - np.sum(weights * (previous + cumulative)) / (total_weight * total_value))
-
-sim = Microsimulation()
-agi = sim.calc("positive_agi")
-size = sim.calc("tax_unit_size")
-values = agi.values.astype(float)
-weights = agi.weights.to_numpy()
-sizes = size.values.astype(float)
-mask = (
-    np.isfinite(values)
-    & np.isfinite(weights)
-    & np.isfinite(sizes)
-    & (weights > 0)
-    & (sizes > 0)
-)
-values = values[mask]
-weights = weights[mask]
-sizes = sizes[mask]
-person_weights = weights * sizes
-total_people = float(np.sum(person_weights))
-
-rows = []
-for rate in [{display_rates}]:
-    tax = rate * values
-    demogrant = float(np.sum(weights * tax) / total_people)
-    resources = (values - tax) / sizes + demogrant
-    rows.append({{
-        "rate": float(rate),
-        "demogrant_per_person": demogrant,
-        "p10_resources": weighted_quantile(resources, person_weights, 0.10),
-        "p50_resources": weighted_quantile(resources, person_weights, 0.50),
-        "p90_resources": weighted_quantile(resources, person_weights, 0.90),
-        "gini": weighted_gini(resources, person_weights),
-    }})
-
-print(json.dumps({{
-    "tax_base": "positive_agi",
-    "rows": rows,
-}}))
-"""
-    try:
-        completed = subprocess.run(
-            [str(POLICYENGINE_US_PYTHON), "-P", "-c", script],
-            cwd=POLICYENGINE_US_REPO,
-            capture_output=True,
-            text=True,
-            check=True,
-        )
-        result = json.loads(completed.stdout.strip())
-        if not isinstance(result.get("rows"), list):
-            return {"rows": []}
-        return result
-    except (subprocess.CalledProcessError, json.JSONDecodeError, ValueError):
-        return {"rows": []}
-
-
 def utilitarian_top_welfare_weight(
     *,
-    pareto_parameter: float = TOP_RATE_PARETO_A,
+    pareto_parameter: float,
     crra_gamma: float = TOP_RATE_CRRA_GAMMA,
 ) -> float:
     if pareto_parameter <= 0:
@@ -2314,7 +2058,9 @@ def quantity_label(quantity_id: str) -> str:
 
 
 CAP_GAINS_TAX_RATE_ID = "tax.capital_gains_realizations.elasticity"
-CAP_GAINS_NET_OF_TAX_RATE_ID = "tax.capital_gains_realizations.elasticity.net_of_tax_rate"
+CAP_GAINS_NET_OF_TAX_RATE_ID = (
+    "tax.capital_gains_realizations.elasticity.net_of_tax_rate"
+)
 
 
 def quantity_panel(quantity_id: str) -> str:
@@ -2356,7 +2102,7 @@ def write_markdown(path: Path, rows: list[dict[str, object]], *, note: str) -> N
             for header in headers
         ]
         lines.append("| " + " | ".join(cells) + " |")
-    path.write_text("\n".join(lines) + "\n")
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
 
 def format_markdown_cell(header: str, value: object) -> str:
@@ -2373,9 +2119,6 @@ def format_markdown_cell(header: str, value: object) -> str:
             return str(int(value))
         return f"{float(value):.3f}".rstrip("0").rstrip(".")
     return str(value)
-
-
-
 
 
 # ---------------------------------------------------------------------------
@@ -2688,7 +2431,7 @@ def build_mechanism_ablation_table(
 # ---------------------------------------------------------------------------
 # Clarifier-wording ablation: the four April premium-tier models are the only
 # cells elicited under both v4 clarifier wordings (original April 19 versus
-# revised April 21). Their superseded April 19 runs live in git history.
+# revised April 21). Exact copies of the superseded April 19 runs are under archive/.
 
 WORDING_ARCHIVE_COMMIT = "ddca237501ffa3ea658b86fa6546aa98307bb3be"
 DUAL_WORDING_MODELS = (
@@ -2712,19 +2455,9 @@ def _read_runs_jsonl_records(text: str) -> list[dict[str, object]]:
 
 
 def _read_archived_runs_jsonl(commit: str, git_path: str) -> list[dict[str, object]]:
-    try:
-        content = subprocess.check_output(
-            ["git", "-C", str(REPO_ROOT), "show", f"{commit}:{git_path}"],
-            text=True,
-            stderr=subprocess.PIPE,
-        )
-    except subprocess.CalledProcessError as error:
-        raise RuntimeError(
-            f"cannot read {git_path} at {commit}: {error.stderr.strip()} "
-            "(the wording ablation needs full git history; run "
-            "`git fetch --unshallow` in shallow clones)"
-        ) from error
-    return _read_runs_jsonl_records(content)
+    return _read_runs_jsonl_records(
+        (REPO_ROOT / "archive" / commit / git_path).read_text()
+    )
 
 
 def _wording_cell(
@@ -2793,8 +2526,8 @@ def build_wording_comparison_tables() -> tuple[
     """Within-model comparison of the two v4 clarifier wordings.
 
     For the four April premium-tier models — the only cells elicited under
-    both wordings — pool the superseded April 19 runs (git history, commit
-    ``WORDING_ARCHIVE_COMMIT``) and the published April 21 runs with the
+    both wordings — pool the superseded April 19 runs (copied from commit
+    ``WORDING_ARCHIVE_COMMIT`` into ``archive/``) and the published April 21 runs with the
     paper's piecewise-uniform construction, per sign-clarified quantity, and
     rerun the Appendix A9 implied-tau bootstrap per wording. Prompt text is
     byte-verified on every cell: April 19 text must equal the original

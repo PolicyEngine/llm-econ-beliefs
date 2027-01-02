@@ -13,6 +13,7 @@ The app reads:
 
 - `../results/*/summary.csv`
 - `../results/*/runs.jsonl`
+- `../results/quantity-registry.csv`, `../results/model-registry.csv`, `../results/elasticity-all-model-comparison.csv` and `../results/elasticity-model-rollup.csv`
 - `../paper/tables/*.csv` (benchmark bands, top-rate mapping)
 
 and picks the preferred experiment for each `(model, quantity)` pair by:

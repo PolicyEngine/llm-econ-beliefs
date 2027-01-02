@@ -1,0 +1,7 @@
+# Cached reproduction compares committed bytes, so Git must never convert the
+# line endings of its inputs or outputs. Accept CSV's CRLF format.
+results/** -text
+archive/** -text
+paper/tables/** -text
+release-metadata.json -text
+*.csv -text whitespace=cr-at-eol

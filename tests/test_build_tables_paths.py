@@ -1,11 +1,4 @@
-"""The table build reads run data from its own checkout.
-
-``results/elasticity-all-model-comparison.csv`` records each model's run
-directory as an absolute path into the checkout that generated it. Read as
-written, a build from a worktree, CI or a fresh clone would load another
-checkout's runs (or none), and the run-level tables (Appendix A9 and A15)
-would silently come out different from the committed ones.
-"""
+"""The comparison CSV must point to evidence inside this checkout."""
 
 from __future__ import annotations
 
@@ -33,32 +26,28 @@ def _committed(stem: str) -> str:
         return handle.read()
 
 
-def test_resolve_source_dir_points_into_this_checkout() -> None:
-    results = build_tables.REPO_ROOT / "results"
-    for recorded in (
-        "/elsewhere/llm-econ-beliefs/results/gpt-5.4-elasticities-batch15",
-        "C:\\elsewhere\\llm-econ-beliefs\\results\\gpt-5.4-elasticities-batch15",
+@pytest.mark.parametrize(
+    "recorded",
+    [
         "results/gpt-5.4-elasticities-batch15",
         "results/gpt-5.4-elasticities-batch15/",
-        # A "results" substring elsewhere, or a results/ directory above the
-        # checkout, must not move the anchor.
-        "/elsewhere/old-results/llm-econ-beliefs/results/gpt-5.4-elasticities-batch15",
-        "/ci/results/llm-econ-beliefs/results/gpt-5.4-elasticities-batch15",
-    ):
-        assert build_tables.resolve_source_dir(recorded) == str(results / "gpt-5.4-elasticities-batch15")
-    assert build_tables.resolve_source_dir(
-        "/elsewhere/llm-econ-beliefs/results/glm-5.2-8k-pilot-archive/elasticities-batch15"
-    ) == str(results / "glm-5.2-8k-pilot-archive" / "elasticities-batch15")
-    assert build_tables.resolve_source_dir("/elsewhere/llm-econ-beliefs/results/x-results/y") == str(
-        results / "x-results" / "y"
-    )
+        "results/glm-5.2-8k-pilot-archive/elasticities-batch15",
+    ],
+)
+def test_resolve_source_dir_points_into_this_checkout(recorded: str) -> None:
+    assert build_tables.resolve_source_dir(recorded) == str(REPO_ROOT / recorded)
 
 
 @pytest.mark.parametrize(
     "recorded",
     [
-        "/elsewhere/llm-econ-beliefs/gpt-5.4-elasticities-batch15",
-        "C:\\elsewhere\\llm-econ-beliefs\\gpt-5.4-elasticities-batch15",
+        "/elsewhere/llm-econ-beliefs/results/gpt-5.4-elasticities-batch15",
+        r"C:\elsewhere\llm-econ-beliefs\results\gpt-5.4-elasticities-batch15",
+        "/ci/results/llm-econ-beliefs/results/gpt-5.4-elasticities-batch15",
+        "results/../outside",
+        "elsewhere",
+        "results",
+        "",
     ],
 )
 def test_resolve_source_dir_refuses_paths_it_cannot_place(recorded: str) -> None:

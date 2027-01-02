@@ -7,38 +7,64 @@ Supporting files:
 - bibliography: `references.bib`
 - Quarto project file: `_quarto.yml`
 - build script for all data-derived tables: `build_tables.py`
-- main-text tables: `tables/model-overview-labor-tax.md`, `tables/model-overview-macro-trade.md`, `tables/benchmark-comparison-labor-tax.md`, `tables/toy-top-rate-labor-tax.md`, `tables/income-signfix-delta.md`
-- appendix tables: `tables/stability-appendix.md`, `tables/pooling-robustness-appendix.md`, `tables/leave-one-provider-out-appendix.md`, `tables/quantile-rule-appendix.md`, `tables/tool-use-appendix.md`, `tables/grok-failures-appendix.md`, `tables/quantity-disagreement.md`, `tables/armington-clarify-delta.md`, `tables/ies-clarify-delta.md`, `tables/flat-tax-demogrant-appendix.md`
+- main-text tables: `tables/model-overview-labor-tax.md`, `tables/model-overview-macro-trade.md`, `tables/benchmark-comparison-labor-tax.md`, `tables/toy-top-rate-labor-tax.md`
+- appendix tables: `tables/stability-appendix.md`, `tables/pooling-robustness-appendix.md`, `tables/leave-one-provider-out-appendix.md`, `tables/quantile-rule-appendix.md`, `tables/tool-use-appendix.md`, `tables/quantity-disagreement.md`, `tables/armington-clarify-delta.md`, `tables/ies-clarify-delta.md`, `tables/flat-tax-demogrant-appendix.md`
 - simulation-facing tables: `tables/model-overview-simulation.md`, `tables/quantity-disagreement-simulation.md`
 - referee reports used during revision: `referee-reports/`
 
-Rebuild tables from the current `results/` CSVs:
+## Cached manuscript reproduction
+
+Run these commands from the repository root with Python 3.12 or later. The
+second command needs full Git history to verify the correction note.
 
 ```bash
-PYTHONPATH=$(pwd)/.. python3 build_tables.py
+python3 scripts/reproduce_cached.py --check
+python3 scripts/verify_paper_prose.py
 ```
 
-(any Python 3.11+ interpreter with the project dependencies installed will work; `/opt/homebrew/opt/python@3.14/bin/python3.14` is an example of a specific interpreter that has been verified locally.)
+The dependency-free check rebuilds the analysis outputs in a temporary
+source copy and compares them with the committed bytes. Use `--write`
+to update outputs intentionally, then review and commit the diff before
+running `--check`. To rebuild just the tables from existing results,
+run `python3 paper/build_tables.py`.
 
-The flat-tax and optimal-top-rate tables call into a separate PolicyEngine-US venv. By default the script looks for the repo at `~/PolicyEngine/policyengine-us` and the venv Python at `~/PolicyEngine/policyengine-us/.venv/bin/python`. Override either via the `POLICYENGINE_US_REPO` and `POLICYENGINE_US_PYTHON` environment variables. If the venv is missing the script prints a warning to stderr and falls back to stylized Pareto parameters for the affected tables.
+Table 4 and Appendix Table A13 use the frozen `results/top-rate-calibration.json`.
+Appendix Table A12 replays the rounded CSV in `results/frozen/`.
+`results/calibration-provenance.json` records their SHA-256 hashes, the
+July 7, 2026 run date and the Populace US 2024 build identified in the
+correction note. The PolicyEngine-US version was not recorded.
 
-Render the manuscript:
+The builder stops if the calibration is missing or changed. It never runs
+PolicyEngine or substitutes a default Pareto parameter. The reserved
+`--fresh-calibration` option exits before writing any files.
+
+To recalculate the calibration and the flat-tax table from PolicyEngine-US
+microdata, check out [commit `7998031`](https://github.com/PolicyEngine/llm-econ-beliefs/tree/7998031957d700135af5c2114886d971a229142b)
+and follow the steps in its top-level README. The code is in `paper/build_tables.py`, in
+`estimate_policyengine_top_tail_pareto_parameter` and
+`estimate_policyengine_flat_tax_demogrant_frontier`.
+
+## Render verification
+
+Render from a checkout whose absolute path has no dot-directory. Quarto
+skips project files under one (for example `.claude/worktrees/...`), so
+`_quarto.yml` is ignored and the output loses its table of contents,
+section numbers and bibliography. `scripts/sync_paper_embed.sh` refuses
+such a render. The published files come from Quarto 1.9.36. Another version
+can change how citations look throughout (1.7.23 does).
+
+From the repository root, with Quarto and TeX on your `PATH`, run both
+formats explicitly after changing the prose or tables.
 
 ```bash
-/Users/maxghenis/quarto/bin/quarto render paper.qmd
+quarto render paper/paper.qmd --to html
+quarto render paper/paper.qmd --to pdf
+bash scripts/sync_paper_embed.sh
 ```
 
-Quarto is installed at `/Users/maxghenis/quarto/bin/quarto` locally and is not on the default shell `PATH`. Render from a checkout whose absolute path has no dot-directory: Quarto skips project files under one (for example `.claude/worktrees/...`), so `_quarto.yml` is ignored and the output loses its table of contents, section numbers and bibliography. `scripts/sync_paper_embed.sh` refuses such a render, HTML or PDF. The manuscript renders to `paper.html`; the bare `render` command does not rebuild the committed `paper.pdf`, so after any prose change also run:
-
-```bash
-/Users/maxghenis/quarto/bin/quarto render paper.qmd --to pdf
-```
-
-After rebuilding, run the prose-consistency gate from the repo root:
-
-```bash
-.venv/bin/python scripts/verify_paper_prose.py
-```
+Inspect the changed PDF pages and update `PAPER_VERSION` in
+`dashboard/src/app/paper/page.tsx` when syncing the render. HTML and PDF
+files are outside the cached build's byte comparison.
 
 ## Core question
 

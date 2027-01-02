@@ -1456,8 +1456,7 @@ def verify_wording_comparison_prose() -> None:
 def verify_wording_comparison_tables() -> None:
     """Rebuild the A18-A19 tables from the ``ddca237`` archives and diff them
     against the committed CSVs, then pin the appendix's median-pair prose to
-    the same archives. Needs full git history, so this stays in the local
-    gate and out of the pytest wrapper (CI clones are shallow).
+    the copies under ``archive/``. CI runs it in the separate prose step.
     """
     import importlib.util
     from statistics import median
@@ -1617,8 +1616,8 @@ def verify_correction_note() -> None:
     effects and the ledger's header counts. Most checks match a sentence
     fragment built from recomputed values, so wording outside those fragments
     (some labels and descriptions) is not checked. The run census compares each
-    runs.jsonl with the pre-correction commit, so this needs git history and
-    stays in the local gate (CI clones are shallow).
+    runs.jsonl with the pre-correction commit, so this needs full git
+    history, which the CI checkout fetches.
     """
     from collections import Counter
 

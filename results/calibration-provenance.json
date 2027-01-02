@@ -1,0 +1,34 @@
+{
+  "artifact": "results/top-rate-calibration.json",
+  "source": {
+    "dataset": "PolicyEngine Populace US 2024",
+    "build": "populace-us-2024-c86a631-6e1bcd0271a5-20260619T002242Z",
+    "run_date": "2026-07-07",
+    "reference": "paper/paper.qmd (correction details, Microdata)"
+  },
+  "first_committed_at": "4172ec8",
+  "flat_tax_table": {
+    "artifact": "results/frozen/flat-tax-demogrant-appendix.csv",
+    "provenance_limit": "The cached build replays rounded display values. Unrounded outputs were not retained.",
+    "retained_at_commit": "959a9d06c1993fcc18de0a4224d16f80df1cbd9b",
+    "sha256": "76e443b4007709798b9654b79d59721bb7889bde91923e5bacf756378abed555",
+    "source_path": "paper/tables/flat-tax-demogrant-appendix.csv",
+    "status": "frozen_rounded_display_values"
+  },
+  "mapping_assumptions": {
+    "crra_gamma": 1.0,
+    "percentile": 0.99
+  },
+  "provenance_limit": "The corrected manuscript identifies the file, build and run date. The calibration JSON contains only the fitted values. The PolicyEngine-US version was not recorded.",
+  "retained_at_commit": "959a9d06c1993fcc18de0a4224d16f80df1cbd9b",
+  "schema_version": 1,
+  "sha256": "cbcef43d257d348d8923734ca2c87c2dfd014381a4f3c472fcfe2ed7d13d7d0e",
+  "status": "frozen_historical_artifact",
+  "unrecorded_fields": {
+    "dataset_sha256": null,
+    "generated_at": null,
+    "policyengine_us_version": null,
+    "policyengine_version": null,
+    "simulation_period": null
+  }
+}

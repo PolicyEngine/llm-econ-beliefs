@@ -178,46 +178,52 @@ print(calibrated_distribution.quantile(0.5))
 
 ## Reproducing the v4 panel
 
-Two reproduction paths are supported.
-
 ### (a) From cached results
 
-Use the artifacts already committed under `results/` to rebuild the
-analysis layer and the paper tables, then verify the test suite and prose
-pins. This incurs no provider API cost.
+From a clean Git checkout, including a shallow clone, run the following
+with Python 3.12 or later. No provider credentials, PolicyEngine installation
+or microdata download is needed.
+
+```bash
+python3 scripts/reproduce_cached.py --check
+```
+
+The check copies the committed files into a temporary directory without Git
+history, deletes the declared outputs there and rebuilds them. It compares
+the results byte for byte and checks that the commit and tracked files stayed
+unchanged. It rejects staged and untracked changes and hidden index flags.
+Each build step runs without network access or child processes.
+
+The [archive manifest](results/archive-manifest.json) records input hashes,
+the 12,090 retained main-panel runs and a hash of each prompt wording. It
+counts follow-ups, pilots and archived failures separately. The build checks
+every run table and summary against the run and request logs, then regenerates
+the registries, comparisons, correlates, manuscript tables and
+[release metadata](release-metadata.json). It adds up the costs logged at the
+time and doesn't re-price them. The `archive/` directory supplies the
+historical wording and tool-use comparisons.
+
+Table 4 and Appendix Table A13 use the frozen `results/top-rate-calibration.json`.
+Appendix Table A12 replays the rounded values in `results/frozen/`. These inputs
+come from the July 7, 2026 run on Populace US 2024. The PolicyEngine-US version
+was not recorded. See the [calibration provenance](results/calibration-provenance.json)
+and [paper build instructions](paper/README.md).
+
+The cached build doesn't recalculate those inputs. The code that does is in
+`paper/build_tables.py` at [commit `7998031`](https://github.com/PolicyEngine/llm-econ-beliefs/tree/7998031957d700135af5c2114886d971a229142b),
+and the README at that commit gives the steps. It needs a PolicyEngine-US
+installation. Because the original version is unknown, expect small differences
+in Tables 4, 5, 7, A12 and A13.
+
+To update the outputs in place, run `python3 scripts/reproduce_cached.py --write`
+and review the diff. This leaves the evidence manifest intact. Run the tests
+with the development dependencies installed. The separate prose check uses
+full Git history to verify the correction note against earlier revisions.
 
 ```bash
 python3 -m pytest
-python3 scripts/build_correlates.py
-(cd paper && POLICYENGINE_US_REPO=none PYTHONPATH=.. python3 build_tables.py)
-git checkout -- paper/tables/toy-top-rate-labor-tax.* paper/tables/top-rate-robustness.*
 python3 scripts/verify_paper_prose.py
 ```
-
-`scripts/build_correlates.py` reads the committed microdata calibration
-in `results/top-rate-calibration.json` and writes
-`results/correlates-*.csv`, which `build_tables.py` reformats into
-`paper/tables/`. `verify_paper_prose.py` then checks the numbers it pins
-in `paper/paper.qmd` against the regenerated tables and run data. It
-covers many of the paper's numbers, not all of them.
-
-Three tables need PolicyEngine-US microdata: Table 4 and Appendix Table
-A13 calibrate a Pareto tail from it, and Appendix Table A12 runs a static
-reform on it. The commands above leave PolicyEngine-US out, so
-`build_tables.py` prints a loud warning, builds Table 4 and Table A13 with
-the fallback `a = 1.5` (which is why the fourth command restores both),
-and leaves Table A12 and the committed calibration alone. Every other
-table rebuilds exactly.
-
-To recompute the microdata results as well, point `POLICYENGINE_US_REPO`
-at a policyengine-us checkout with an installed `.venv` (and, if its
-interpreter is elsewhere, set `POLICYENGINE_US_PYTHON` too). Then run
-`build_tables.py`, which overwrites the calibration, then
-`build_correlates.py`, which reads it, then `build_tables.py` again, so
-that Tables 5 and 7 use the new calibration too. The committed calibration
-and Table A12 date from a July 7, 2026, run that did not record its
-PolicyEngine-US version, so expect small differences in Tables 4, 5, 7,
-A12 and A13, and expect `verify_paper_prose.py` to report them.
 
 ### (b) Re-elicit from scratch
 
