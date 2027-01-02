@@ -3233,7 +3233,7 @@ def verify_data_section_claims() -> None:
                         and usage["completion_tokens"] == details.get("reasoning_tokens")
                         and usage.get("total_tokens") == row["total_tokens"]
                     ):
-                        usage_records.add((cell["quantity_id"], row["request_index"]))
+                        usage_records.add(row["request_id"])
     archived = [
         json.loads(line)
         for path in committed_results("**/failed-runs-archive.jsonl")
