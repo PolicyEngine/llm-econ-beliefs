@@ -744,32 +744,32 @@ def _write_jsonl(path: Path, records: Iterable[RunResult]) -> None:
             handle.write(json.dumps(asdict(record)) + "\n")
 
 
+RUN_CSV_FIELDS = (
+    "provider",
+    "model_name",
+    "quantity_id",
+    "run_index",
+    "prompt_version",
+    "tool_regime",
+    "parsed_ok",
+    "point_estimate",
+    "interpretation",
+    "lower_bound",
+    "upper_bound",
+    "confidence_level",
+    "quantiles",
+    "quantiles_repaired",
+    "citations",
+    "reasoning_summary",
+    "error",
+    "raw_response",
+    "prompt",
+)
+
+
 def _write_runs_csv(path: Path, records: Sequence[RunResult]) -> None:
     with path.open("w", newline="") as handle:
-        writer = csv.DictWriter(
-            handle,
-            fieldnames=[
-                "provider",
-                "model_name",
-                "quantity_id",
-                "run_index",
-                "prompt_version",
-                "tool_regime",
-                "parsed_ok",
-                "point_estimate",
-                "interpretation",
-                "lower_bound",
-                "upper_bound",
-                "confidence_level",
-                "quantiles",
-                "quantiles_repaired",
-                "citations",
-                "reasoning_summary",
-                "error",
-                "raw_response",
-                "prompt",
-            ],
-        )
+        writer = csv.DictWriter(handle, fieldnames=RUN_CSV_FIELDS)
         writer.writeheader()
         for record in records:
             row = asdict(record)
