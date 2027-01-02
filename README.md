@@ -196,11 +196,11 @@ Each build step runs without network access or child processes.
 
 The [archive manifest](results/archive-manifest.json) records input hashes,
 the 12,090 retained main-panel runs and their prompt wordings. It counts
-follow-ups, pilots and archived failures separately. The build checks the
-run grids and scientific summaries against the stored parsed answers, then
-regenerates the registries, comparisons, correlates, manuscript tables and
-[release metadata](release-metadata.json). Historical usage and costs remain
-cached. The `archive/` directory supplies the historical wording and tool-use
+follow-ups, pilots and archived failures separately. The build checks every
+run table and summary against the run and request logs, then regenerates the
+registries, comparisons, correlates, manuscript tables and
+[release metadata](release-metadata.json). It adds up the costs logged at the
+time and doesn't re-price them. The `archive/` directory supplies the historical wording and tool-use
 comparisons.
 
 Table 4 and Appendix Table A13 use the frozen `results/top-rate-calibration.json`.

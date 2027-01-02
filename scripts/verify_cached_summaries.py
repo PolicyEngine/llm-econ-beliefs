@@ -1,12 +1,9 @@
-"""Check cached scientific summaries and CSV run copies against raw JSONL.
+"""Check every saved run table and summary against the raw logs.
 
-Every field of each runs.csv row, the raw answer included, must match its JSONL
-record. The manifest alone can't show this: an edit to one file that also
-refreshes its hash would pass there.
-
-No cost estimates are regenerated: historical request accounting conventions are
-retained, hashed inputs. Scientific numeric fields are recomputed from parsed
-run fields with the current retained aggregation implementation.
+For each results folder with a runs.jsonl, every field of runs.csv, the raw answer
+included, must match its JSONL record, and every column of summary.csv must match a
+fresh summary of the run and request logs. The manifest alone can't show this: an
+edit to one file that also refreshes its hash would pass there.
 """
 
 from __future__ import annotations
@@ -21,47 +18,15 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from llm_econ_beliefs.experiment import summarize_run_results  # noqa: E402
 from llm_econ_beliefs.model_registry import PANEL_MODEL_IDS  # noqa: E402
-from llm_econ_beliefs.models import RunResult  # noqa: E402
+from llm_econ_beliefs.models import RequestLog, RunResult  # noqa: E402
 
-SCIENTIFIC_FIELDS = (
-    "n_successful_runs",
-    "pooled_point_estimate",
-    "pooled_lower_bound",
-    "pooled_upper_bound",
-    "within_run_sd",
-    "between_run_sd",
-    "total_sd",
-    "reml_latent_location",
-    "reml_latent_lower",
-    "reml_latent_upper",
-    "reml_predictive_lower",
-    "reml_predictive_upper",
-    "reml_tau",
-    "reml_typical_within_sd",
-    "bayes_latent_location",
-    "bayes_latent_lower",
-    "bayes_latent_upper",
-    "bayes_predictive_lower",
-    "bayes_predictive_upper",
-    "bayes_tau_mean",
-    "bayes_interval_scale_mean",
-    "bayes_typical_within_sd",
-)
-LABEL_FIELDS = ("quantity_name", "tool_regime", "pool_transform")
+BATCHES = ("elasticities", "armington-clarify", "ies-clarify")
 REPAIR_COUNT_FIELD = "n_quantile_repaired_runs"
-# These April follow-ups predate the repair columns in both CSV files.
-WITHOUT_REPAIR_COLUMNS = frozenset(
-    f"{model}-{family}-batch15"
-    for model in (
-        "claude-sonnet-4.6",
-        "gemini-3.1-pro-preview",
-        "gemini-3-flash-preview",
-        "gemini-3.1-flash-lite-preview",
-        "grok-4.20",
-        "grok-4.1-fast",
-    )
-    for family in ("armington-clarify", "ies-clarify")
-)
+COST_PER_RUN_FIELD = "usage_estimated_total_cost_usd_per_successful_run"
+
+
+def read_jsonl(path: Path) -> list[dict]:
+    return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
 
 
 def csv_text(key: str, value: object) -> str:
@@ -75,24 +40,47 @@ def csv_text(key: str, value: object) -> str:
     return str(value)
 
 
+def logged_cost(column: str, logs: list[dict], runs: int) -> float | None:
+    """Sum the costs that were logged, when some requests in the cell logged none."""
+    per_run = column == COST_PER_RUN_FIELD
+    field = (
+        "estimated_total_cost_usd"
+        if per_run
+        else column.removeprefix("usage_").removesuffix("_total")
+    )
+    costs = [log[field] for log in logs if log.get(field) is not None]
+    if not costs:
+        return None
+    return sum(costs) / runs if per_run else sum(costs)
+
+
+def same_value(cached: str, value: object) -> bool:
+    if value is None:
+        return cached == ""
+    if isinstance(value, (int, float)):
+        return cached != "" and math.isclose(
+            float(cached), value, rel_tol=1e-12, abs_tol=1e-12
+        )
+    return cached == str(value)
+
+
 def verify_directory(path: Path) -> int:
-    """Compare every scientific summary field, preserving historical usage fields."""
-    raw = [
-        json.loads(line)
-        for line in (path / "runs.jsonl").read_text().splitlines()
-        if line.strip()
-    ]
+    """Compare every column of runs.csv and summary.csv with the logs beside them."""
+    raw = read_jsonl(path / "runs.jsonl")
+    requests = (
+        read_jsonl(path / "requests.jsonl")
+        if (path / "requests.jsonl").is_file()
+        else []
+    )
     with (path / "runs.csv").open(newline="") as handle:
         csv_rows = list(csv.DictReader(handle))
     if len(raw) != len(csv_rows):
         raise ValueError(f"{path.name}: runs.csv row count differs from JSONL")
     for index, (record, row) in enumerate(zip(raw, csv_rows), 1):
-        missing = record.keys() ^ row.keys()
-        if path.name in WITHOUT_REPAIR_COLUMNS:
-            missing -= {"quantiles_repaired"}
-        if missing:
+        if record.keys() != row.keys():
             raise ValueError(
-                f"{path.name}: runs.csv row {index} differs in columns {sorted(missing)}"
+                f"{path.name}: runs.csv row {index} differs in columns "
+                f"{sorted(record.keys() ^ row.keys())}"
             )
         for key, value in row.items():
             if value != csv_text(key, record[key]):
@@ -100,7 +88,10 @@ def verify_directory(path: Path) -> int:
     groups = {(r["model_name"], r["quantity_id"], r["prompt_version"]) for r in raw}
     if len(groups) != len({(m, q) for m, q, _ in groups}):
         raise ValueError(f"{path.name}: would pool different prompt versions")
-    rebuilt = summarize_run_results([RunResult(**record) for record in raw])
+    rebuilt = summarize_run_results(
+        [RunResult(**record) for record in raw],
+        request_logs=[RequestLog(**record) for record in requests],
+    )
     with (path / "summary.csv").open(newline="") as handle:
         cached = list(csv.DictReader(handle))
     keyed = {(row["model_name"], row["quantity_id"]): row for row in cached}
@@ -108,46 +99,63 @@ def verify_directory(path: Path) -> int:
         (r["model_name"], r["quantity_id"]) for r in rebuilt
     }:
         raise ValueError(f"{path.name}: summary inventory differs from raw runs")
+    # Early runs predate the repair field, and so do their summaries.
+    predates_repairs = not any("quantiles_repaired" in record for record in raw)
     for row in rebuilt:
-        old = keyed[row["model_name"], row["quantity_id"]]
-        exact = list(LABEL_FIELDS)
-        if path.name not in WITHOUT_REPAIR_COLUMNS:
-            exact.append(REPAIR_COUNT_FIELD)
-        for key in exact:
-            if old.get(key) != str(row[key]):
-                raise ValueError(
-                    f"{path.name}/{row['quantity_id']}: {key} cached={old.get(key)!r}, rebuilt={row[key]!r}"
-                )
-        for key in SCIENTIFIC_FIELDS:
+        cell = (row["model_name"], row["quantity_id"])
+        old = keyed[cell]
+        missing = row.keys() ^ old.keys()
+        if predates_repairs:
+            missing -= {REPAIR_COUNT_FIELD}
+        if missing:
+            raise ValueError(
+                f"{path.name}: summary.csv differs in columns {sorted(missing)}"
+            )
+        for key, text in old.items():
             value = row[key]
-            if value is None:
-                matches = old[key] == ""
-            else:
-                matches = old[key] != "" and math.isclose(
-                    float(old[key]), value, rel_tol=1e-12, abs_tol=1e-12
-                )
-            if not matches:
+            if value is None and key.startswith("usage_estimated_"):
+                logs = [
+                    log
+                    for log in requests
+                    if (log["model_name"], log["quantity_id"]) == cell
+                ]
+                value = logged_cost(key, logs, row["n_successful_runs"])
+            if not same_value(text, value):
                 raise ValueError(
-                    f"{path.name}/{row['quantity_id']}: {key} cached={old[key]!r}, rebuilt={value!r}"
+                    f"{path.name}/{cell[1]}: {key} cached={text!r}, rebuilt={value!r}"
                 )
     return len(rebuilt)
 
 
+def result_directories(root: Path = ROOT) -> list[Path]:
+    """Every folder with retained runs, the pilots included."""
+    results = root / "results"
+    found = {
+        path.parent
+        for path in results.rglob("runs.jsonl")
+        if not any(part.startswith("_perquantity_") for part in path.parts)
+    }
+    expected = {
+        results / f"{model}-{batch}-batch15"
+        for model in PANEL_MODEL_IDS
+        for batch in BATCHES
+    }
+    if expected - found:
+        raise ValueError(
+            f"Missing run logs: {sorted(path.name for path in expected - found)}"
+        )
+    return sorted(found)
+
+
 def main() -> int:
     cells = 0
-    paths = [
-        ROOT / "results" / f"{model}-{batch}-batch15"
-        for model in PANEL_MODEL_IDS
-        for batch in ("elasticities", "armington-clarify", "ies-clarify")
-    ]
-    # The mechanism appendix uses a separate, single-model cached probe.
-    paths += sorted((ROOT / "results").glob("*-mechanism-*-batch15"))
+    paths = result_directories()
     for path in paths:
         cells += verify_directory(path)
-        print(f"Verified {path.name} ({cells} cells)", flush=True)
-    print(
-        f"PASS: {cells} cached scientific summary cells and their run CSV projections match raw JSONL"
-    )
+        print(
+            f"Verified {path.relative_to(ROOT / 'results')} ({cells} cells)", flush=True
+        )
+    print(f"PASS: {cells} saved summary cells in {len(paths)} folders match the logs")
     return 0
 
 

@@ -1,5 +1,6 @@
 """Failure gates for the retained scientific archive; no providers or microdata."""
 
+import csv
 import json
 import subprocess
 from pathlib import Path
@@ -9,6 +10,7 @@ import pytest
 from scripts.archive_manifest import build_manifest, verify_manifest
 from scripts.cached_calibration import load_frozen_calibration
 from scripts.reproduce_cached import compare_outputs, require_clean_tree
+from scripts.verify_cached_summaries import COST_PER_RUN_FIELD
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -57,17 +59,25 @@ def _historical_files():
     yield flat_tax["artifact"], flat_tax["retained_at_commit"], flat_tax["source_path"]
 
 
+def _lacks_history() -> bool:
+    if not (ROOT / ".git").exists():
+        return True
+    shallow = subprocess.check_output(
+        ["git", "-C", str(ROOT), "rev-parse", "--is-shallow-repository"], text=True
+    )
+    return shallow.strip() == "true"
+
+
+@pytest.mark.skipif(_lacks_history(), reason="needs full Git history")
 def test_saved_copies_match_the_commits_they_name():
     """The manifest shows the files agree with each other; only history shows their origin."""
     files = list(_historical_files())
     assert len(files) == 9
     for path, commit, source in files:
-        shown = subprocess.run(
-            ["git", "-C", str(ROOT), "show", f"{commit}:{source}"], capture_output=True
+        committed = subprocess.check_output(
+            ["git", "-C", str(ROOT), "show", f"{commit}:{source}"]
         )
-        if shown.returncode:
-            pytest.skip("needs full Git history")
-        assert (ROOT / path).read_bytes() == shown.stdout, path
+        assert (ROOT / path).read_bytes() == committed, path
 
 
 def test_retained_inventory_and_prompt_wordings():
@@ -230,52 +240,93 @@ def test_wrong_raw_prompt_family_is_rejected(monkeypatch):
         build_manifest(ROOT)
 
 
-@pytest.mark.parametrize(
-    ("target", "field", "value"),
-    [
-        ("summary.csv", "pooled_point_estimate", "0.12345"),
-        ("summary.csv", "n_quantile_repaired_runs", "14"),
-        ("summary.csv", "pool_transform", "identity"),
-        ("summary.csv", "tool_regime", "web"),
-        ("summary.csv", "quantity_name", "Intertemporal elasticity of substitution"),
-        ("summary.csv", "n_quantile_repaired_runs", None),
-        ("runs.csv", "point_estimate", "0.12345"),
-        ("runs.csv", "raw_response", "{}"),
-        ("runs.csv", "quantiles_repaired", None),
-    ],
+MAIN_CELL = ("gpt-5.4-elasticities-batch15", "household.annual_discount_factor")
+# Its runs and summary predate the repair fields.
+APRIL_CELL = (
+    "claude-sonnet-4.6-armington-clarify-batch15",
+    "trade.armington_elasticity.import_domestic",
 )
-def test_raw_summary_gate_rejects_changed_scientific_values(
-    tmp_path, target, field, value
-):
-    import csv
+# The 15 repeated requests in this cell logged no cost.
+UNPRICED_CELL = (
+    "gpt-5.5-elasticities-batch15",
+    "tax.capital_gains_realizations.elasticity",
+)
 
-    from scripts.verify_cached_summaries import verify_directory
 
-    source = ROOT / "results/gpt-5.4-elasticities-batch15"
-    quantity = "household.annual_discount_factor"
-    raw = [
-        json.loads(line) for line in (source / "runs.jsonl").read_text().splitlines()
-    ]
-    raw = [row for row in raw if row["quantity_id"] == quantity]
-    (tmp_path / "runs.jsonl").write_text("".join(json.dumps(row) + "\n" for row in raw))
+def _copy_cell(target: Path, folder: str, quantity: str) -> dict[str, list[dict]]:
+    """Copy one quantity's logs to target and return its CSV rows."""
+    source = ROOT / "results" / folder
+    for name in ("runs.jsonl", "requests.jsonl"):
+        lines = (source / name).read_text().splitlines()
+        kept = [line for line in lines if json.loads(line)["quantity_id"] == quantity]
+        (target / name).write_text("".join(line + "\n" for line in kept))
+    tables = {}
     for name in ("summary.csv", "runs.csv"):
         with (source / name).open(newline="") as handle:
-            reader = csv.DictReader(handle)
-            fields = reader.fieldnames
-            rows = [row for row in reader if row["quantity_id"] == quantity]
-        if name == target and value is None:  # drop the column
-            fields = [column for column in fields if column != field]
-            for row in rows:
-                del row[field]
-        elif name == target:
-            assert rows[0][field] != value
-            rows[0][field] = value
-        with (tmp_path / name).open("w", newline="") as handle:
-            writer = csv.DictWriter(handle, fieldnames=fields)
+            tables[name] = [
+                row for row in csv.DictReader(handle) if row["quantity_id"] == quantity
+            ]
+    return tables
+
+
+def _write_tables(target: Path, tables: dict[str, list[dict]]) -> None:
+    for name, rows in tables.items():
+        with (target / name).open("w", newline="") as handle:
+            writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
             writer.writeheader()
             writer.writerows(rows)
+
+
+@pytest.mark.parametrize("cell", [MAIN_CELL, APRIL_CELL, UNPRICED_CELL])
+def test_raw_summary_gate_accepts_committed_cells(tmp_path, cell):
+    from scripts.verify_cached_summaries import verify_directory
+
+    _write_tables(tmp_path, _copy_cell(tmp_path, *cell))
+    assert verify_directory(tmp_path) == 1
+
+
+@pytest.mark.parametrize(
+    ("cell", "table", "field", "value"),
+    [
+        (MAIN_CELL, "summary.csv", "pooled_point_estimate", "0.12345"),
+        (MAIN_CELL, "summary.csv", "n_successful_runs", "14"),
+        (MAIN_CELL, "summary.csv", "n_quantile_repaired_runs", "14"),
+        (MAIN_CELL, "summary.csv", "n_quantile_repaired_runs", None),
+        (MAIN_CELL, "summary.csv", "pool_transform", "identity"),
+        (MAIN_CELL, "summary.csv", "tool_regime", "web"),
+        (MAIN_CELL, "summary.csv", "quantity_name", "Capital share"),
+        (MAIN_CELL, "summary.csv", "n_requests", "99"),
+        (MAIN_CELL, "summary.csv", "usage_estimated_total_cost_usd_total", "0.5"),
+        (MAIN_CELL, "summary.csv", "usage_estimated_total_cost_usd_total", ""),
+        (MAIN_CELL, "runs.csv", "point_estimate", "0.12345"),
+        (MAIN_CELL, "runs.csv", "raw_response", "{}"),
+        (MAIN_CELL, "runs.csv", "quantiles_repaired", None),
+        (APRIL_CELL, "summary.csv", "n_quantile_repaired_runs", "14"),
+        (UNPRICED_CELL, "summary.csv", COST_PER_RUN_FIELD, "0.5"),
+    ],
+)
+def test_raw_summary_gate_rejects_changed_values(tmp_path, cell, table, field, value):
+    from scripts.verify_cached_summaries import verify_directory
+
+    tables = _copy_cell(tmp_path, *cell)
+    if value is None:  # drop the column
+        for row in tables[table]:
+            del row[field]
+    else:
+        assert tables[table][0].get(field) != value
+        for row in tables[table]:
+            row[field] = value
+    _write_tables(tmp_path, tables)
     with pytest.raises(ValueError, match="differs|cached="):
         verify_directory(tmp_path)
+
+
+def test_every_retained_run_folder_is_checked():
+    from scripts.verify_cached_summaries import result_directories
+
+    folders = {path.relative_to(ROOT / "results").as_posix() for path in result_directories()}
+    assert len(folders) == 96
+    assert {"_litellm_probe", "glm-5.2-8k-pilot-archive/elasticities-batch15"} <= folders
 
 
 @pytest.mark.parametrize("flag", ["--assume-unchanged", "--skip-worktree"])
