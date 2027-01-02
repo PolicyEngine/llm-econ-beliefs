@@ -88,8 +88,9 @@ the manifest from appended request logs).
 
 ## Retained archive inventory
 
-`archive-manifest.json` is generated from observed model IDs, prompt-version tags,
-parse outcomes and prompt-text hashes in every retained run file. It locks all
+`archive-manifest.json` is generated from the model IDs, prompt-version tags and
+parse outcomes observed in every retained run file, plus prompt-text hashes for the
+31 main-panel files. It locks all
 retained CSV/JSON/JSONL inputs by SHA-256, including raw responses, request logs,
 failed attempts, scientific summaries, the PolicyBench pin and frozen calibration.
 `python3 scripts/archive_manifest.py` verifies it; `--write` is an explicit archive

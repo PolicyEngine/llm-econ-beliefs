@@ -14,8 +14,8 @@ Supporting files:
 
 ## Cached manuscript reproduction
 
-Run these commands from the repository root. The second command needs full
-Git history to verify the correction note.
+Run these commands from the repository root with Python 3.12 or later. The
+second command needs full Git history to verify the correction note.
 
 ```bash
 python3 scripts/reproduce_cached.py --check
@@ -50,8 +50,8 @@ Render from a checkout whose absolute path has no dot-directory. Quarto
 skips project files under one (for example `.claude/worktrees/...`), so
 `_quarto.yml` is ignored and the output loses its table of contents,
 section numbers and bibliography. `scripts/sync_paper_embed.sh` refuses
-such a render. On the author's machine Quarto is installed at
-`/Users/maxghenis/quarto/bin/quarto` outside the default shell `PATH`.
+such a render. The published files come from Quarto 1.9.36. Another version
+can change how citations look throughout (1.7.23 does).
 
 From the repository root, with Quarto and TeX on your `PATH`, run both
 formats explicitly after changing the prose or tables.

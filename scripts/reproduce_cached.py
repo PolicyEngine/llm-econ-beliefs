@@ -22,6 +22,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from scripts.archive_manifest import GENERATED_RESULTS, verify_manifest  # noqa: E402
 
+# Python 3.12 changed how sum() adds floats, which moves the last digits of some
+# rebuilt values. The committed bytes come from the newer arithmetic.
+MINIMUM_PYTHON = (3, 12)
+
 # Fixed output inventory, not a glob of whatever the build happened to leave.
 TABLE_STEMS = (
     "armington-clarify-delta",
@@ -80,6 +84,16 @@ sys.argv = sys.argv[1:]
 sys.path.insert(0, str(script.parents[1]))
 runpy.run_path(str(script), run_name='__main__')
 """
+
+
+def require_supported_python(version: tuple[int, ...] = sys.version_info[:2]) -> None:
+    if version[:2] < MINIMUM_PYTHON:
+        raise ValueError(
+            "Cached reproduction needs Python "
+            + ".".join(map(str, MINIMUM_PYTHON))
+            + " or later; this is "
+            + ".".join(map(str, version[:2]))
+        )
 
 
 def require_clean_tree(root: Path) -> None:
@@ -248,6 +262,7 @@ def main() -> int:
     mode.add_argument("--write", action="store_true")
     args = parser.parse_args()
     try:
+        require_supported_python()
         check() if args.check else rebuild(ROOT)
     except (ValueError, FileNotFoundError, subprocess.CalledProcessError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)

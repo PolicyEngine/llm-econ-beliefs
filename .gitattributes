@@ -1,5 +1,7 @@
-# Preserve evidence bytes across checkout platforms and accept CSV's CRLF format.
-*.csv -text whitespace=cr-at-eol
-*.jsonl -text
-results/top-rate-calibration.json -text
+# Cached reproduction compares committed bytes, so Git must never convert the
+# line endings of its inputs or outputs. Accept CSV's CRLF format.
+results/** -text
 archive/** -text
+paper/tables/** -text
+release-metadata.json -text
+*.csv -text whitespace=cr-at-eol

@@ -91,7 +91,8 @@ export default function MethodsPage() {
           </MethodBlock>
           <MethodBlock title="Reproduce it">
             The tables rebuild from the committed artifacts without API access
-            (Table 4 and Appendix Tables A12 and A13 also need PolicyEngine-US),
+            (Table 4 and Appendix Tables A12 and A13 use saved PolicyEngine-US
+            results),
             and a{" "}
             <a
               className="underline underline-offset-2"

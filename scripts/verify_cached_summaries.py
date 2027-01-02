@@ -43,6 +43,8 @@ SCIENTIFIC_FIELDS = (
     "bayes_interval_scale_mean",
     "bayes_typical_within_sd",
 )
+# Twelve April follow-up summaries predate this column.
+REPAIR_COUNT_FIELD = "n_quantile_repaired_runs"
 
 
 def verify_directory(path: Path) -> int:
@@ -87,6 +89,14 @@ def verify_directory(path: Path) -> int:
         raise ValueError(f"{path.name}: summary inventory differs from raw runs")
     for row in rebuilt:
         old = keyed[row["model_name"], row["quantity_id"]]
+        exact = {"pool_transform": old["pool_transform"]}
+        if REPAIR_COUNT_FIELD in old:
+            exact[REPAIR_COUNT_FIELD] = old[REPAIR_COUNT_FIELD]
+        for key, value in exact.items():
+            if value != str(row[key]):
+                raise ValueError(
+                    f"{path.name}/{row['quantity_id']}: {key} cached={value!r}, rebuilt={row[key]!r}"
+                )
         for key in SCIENTIFIC_FIELDS:
             value = row[key]
             if value is None:

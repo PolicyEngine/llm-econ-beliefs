@@ -25,8 +25,11 @@ def load_frozen_calibration(path: Path = CALIBRATION) -> dict[str, float]:
     payload = json.loads(path.read_text())
     if not isinstance(payload, dict):
         raise ValueError("Top-rate calibration must be a JSON object")
-    # Preserve the explicit historical fallback diagnostic.
-    if payload.get("a") == 1.5:
+    # Name the historical fallback before the general checks below reject it.
+    fallback = payload.get("a")
+    if isinstance(fallback, (float, int)) and math.isclose(
+        fallback, 1.5, rel_tol=0.0, abs_tol=1e-12
+    ):
         raise ValueError("Top-rate calibration carries fallback a=1.5")
     values = {}
     for key in ("a", "gbar", "threshold", "tail_mean"):

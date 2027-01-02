@@ -181,7 +181,7 @@ print(calibrated_distribution.quantile(0.5))
 ### (a) From cached results
 
 From a clean Git checkout, including a shallow clone, run the following
-with Python 3.11 or later. No provider credentials, PolicyEngine installation
+with Python 3.12 or later. No provider credentials, PolicyEngine installation
 or microdata download is needed.
 
 ```bash

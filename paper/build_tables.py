@@ -460,7 +460,7 @@ def main() -> int:
             "with the conventional direction first; the net-of-tax sibling's definition line states the "
             "conversion identity backwards) versus the published April 21 re-elicitation (revised wording — "
             "symmetric if-and-only-if clauses, worked magnitude example, corrected identity). April 19 runs "
-            f"are read from git history (commit {WORDING_ARCHIVE_COMMIT[:8]}); every cell's prompt text is "
+            f"are read from archived copies of the files in commit {WORDING_ARCHIVE_COMMIT[:8]}; every cell's prompt text is "
             "byte-verified against the original wording preserved in the seven holdout models' committed "
             "archives and against the current prompt builder's revised wording. Each cell pools 15 runs. "
             "The headline piecewise-uniform mixture gives every width but one: five of the 15 April 19 answers in "

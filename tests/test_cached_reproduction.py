@@ -23,6 +23,7 @@ def test_missing_calibration_fails_instead_of_substituting(tmp_path):
     [
         {"a": 1.5, "gbar": 0.6, "threshold": None, "tail_mean": None},
         {"a": 1.6, "gbar": 0.6, "threshold": 100, "tail_mean": 200},
+        {"a": 1.5 + 1e-13, "gbar": 0.6, "threshold": 100, "tail_mean": 300},
     ],
 )
 def test_fallback_or_inconsistent_calibration_is_rejected(tmp_path, payload):
@@ -77,6 +78,46 @@ def test_clean_tree_gate_includes_untracked_and_staged_changes(tmp_path):
     subprocess.run(["git", "-C", str(tmp_path), "add", "."], check=True)
     with pytest.raises(ValueError, match="clean checkout"):
         require_clean_tree(tmp_path)
+
+
+def test_python_without_the_newer_float_sum_is_refused():
+    from scripts.reproduce_cached import require_supported_python
+
+    require_supported_python((3, 12))
+    require_supported_python((3, 14))
+    with pytest.raises(ValueError, match="needs Python 3.12 or later; this is 3.11"):
+        require_supported_python((3, 11))
+
+
+@pytest.mark.skipif(not (ROOT / ".git").exists(), reason="needs a Git checkout")
+def test_git_never_converts_line_endings_of_compared_files():
+    """A clone with core.autocrlf=true must still hold the committed bytes."""
+    from scripts.reproduce_cached import OUTPUTS
+
+    manifest = json.loads((ROOT / "results/archive-manifest.json").read_text())
+    paths = [
+        "results/archive-manifest.json",
+        *OUTPUTS,
+        *(
+            entry["path"]
+            for key in ("evidence_files", "historical_sources")
+            for entry in manifest[key]
+        ),
+    ]
+    reported = (
+        subprocess.run(
+            ["git", "-C", str(ROOT), "check-attr", "-z", "--stdin", "text"],
+            input="\0".join(paths) + "\0",
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        .stdout.rstrip("\0")
+        .split("\0")
+    )
+    values = dict(zip(reported[0::3], reported[2::3], strict=True))
+    assert set(values) == set(paths)
+    assert {path for path, value in values.items() if value != "unset"} == set()
 
 
 def test_output_comparison_detects_missing_and_changed_files(tmp_path):
@@ -158,8 +199,18 @@ def test_wrong_raw_prompt_family_is_rejected(monkeypatch):
         build_manifest(ROOT)
 
 
-@pytest.mark.parametrize("target", ["summary.csv", "runs.csv"])
-def test_raw_summary_gate_rejects_changed_scientific_values(tmp_path, target):
+@pytest.mark.parametrize(
+    ("target", "field", "value"),
+    [
+        ("summary.csv", "pooled_point_estimate", "0.12345"),
+        ("summary.csv", "n_quantile_repaired_runs", "14"),
+        ("summary.csv", "pool_transform", "identity"),
+        ("runs.csv", "point_estimate", "0.12345"),
+    ],
+)
+def test_raw_summary_gate_rejects_changed_scientific_values(
+    tmp_path, target, field, value
+):
     import csv
 
     from scripts.verify_cached_summaries import verify_directory
@@ -177,10 +228,8 @@ def test_raw_summary_gate_rejects_changed_scientific_values(tmp_path, target):
             fields = reader.fieldnames
             rows = [row for row in reader if row["quantity_id"] == quantity]
         if name == target:
-            field = (
-                "pooled_point_estimate" if target == "summary.csv" else "point_estimate"
-            )
-            rows[0][field] = "0.12345"
+            assert rows[0][field] != value
+            rows[0][field] = value
         with (tmp_path / name).open("w", newline="") as handle:
             writer = csv.DictWriter(handle, fieldnames=fields)
             writer.writeheader()
