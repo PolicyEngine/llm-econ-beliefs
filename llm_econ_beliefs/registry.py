@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import tomllib
+from functools import cache
 from importlib.resources import files
 
 from .models import CONVENTION_LITERALS, EconomicQuantity
@@ -12,10 +13,15 @@ def _load_registry_text() -> str:
     return files("llm_econ_beliefs.data").joinpath("quantities.toml").read_text()
 
 
+@cache
+def _quantities() -> dict[str, EconomicQuantity]:
+    payload = tomllib.loads(_load_registry_text())
+    return {item["id"]: _to_quantity(item) for item in payload.get("quantity", [])}
+
+
 def list_quantities(*, domain: str | None = None, tag: str | None = None) -> list[EconomicQuantity]:
     """Load quantities from the packaged registry."""
-    payload = tomllib.loads(_load_registry_text())
-    quantities = [_to_quantity(item) for item in payload.get("quantity", [])]
+    quantities = list(_quantities().values())
 
     if domain is not None:
         quantities = [quantity for quantity in quantities if quantity.domain == domain]
@@ -27,10 +33,10 @@ def list_quantities(*, domain: str | None = None, tag: str | None = None) -> lis
 
 def get_quantity(quantity_id: str) -> EconomicQuantity:
     """Return one quantity by ID."""
-    for quantity in list_quantities():
-        if quantity.id == quantity_id:
-            return quantity
-    raise KeyError(f"Unknown quantity: {quantity_id}")
+    try:
+        return _quantities()[quantity_id]
+    except KeyError:
+        raise KeyError(f"Unknown quantity: {quantity_id}") from None
 
 
 def list_tags() -> list[str]:

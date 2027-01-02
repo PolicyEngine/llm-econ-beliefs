@@ -424,7 +424,8 @@ const QUANTILE_KEYS = ["p05", "p25", "p50", "p75", "p95"] as const;
 /** Read the quantiles straight from an answer, ignoring whitespace, which
  *  one answer put inside its numbers ("0 .5"). Null unless all five are there. */
 export function quantilesInAnswer(rawResponse: string | null): number[] | null {
-  const text = (rawResponse ?? "").replace(/\s/g, "");
+  // Two Inkling answers embed the object with escaped quotes and newlines.
+  const text = (rawResponse ?? "").replace(/\\"/g, '"').replace(/\s|\\[nrt]/g, "");
   const values = QUANTILE_KEYS.map((key) =>
     text.match(new RegExp(`"${key}":(-?\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?)`)),
   );
