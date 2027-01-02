@@ -209,6 +209,12 @@ come from the July 7, 2026 run on Populace US 2024. The PolicyEngine-US version
 was not recorded. See the [calibration provenance](results/calibration-provenance.json)
 and [paper build instructions](paper/README.md).
 
+The cached build doesn't recalculate those inputs. The code that does is in
+`paper/build_tables.py` at [commit `7998031`](https://github.com/PolicyEngine/llm-econ-beliefs/tree/7998031957d700135af5c2114886d971a229142b),
+and the README at that commit gives the steps. It needs a PolicyEngine-US
+installation. Because the original version is unknown, expect small differences
+in Tables 4, 5, 7, A12 and A13.
+
 To update the outputs in place, run `python3 scripts/reproduce_cached.py --write`
 and review the diff. This leaves the evidence manifest intact. Run the tests
 with the development dependencies installed. The separate prose check uses

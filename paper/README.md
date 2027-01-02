@@ -35,9 +35,14 @@ July 7, 2026 run date and the Populace US 2024 build identified in the
 correction note. The PolicyEngine-US version was not recorded.
 
 The builder stops if the calibration is missing or changed. It never runs
-PolicyEngine or substitutes a default Pareto parameter. Fresh calibration
-is a separate operation. The reserved `--fresh-calibration` option exits
-before writing any files.
+PolicyEngine or substitutes a default Pareto parameter. The reserved
+`--fresh-calibration` option exits before writing any files.
+
+To recalculate the calibration and the flat-tax table from PolicyEngine-US
+microdata, check out [commit `7998031`](https://github.com/PolicyEngine/llm-econ-beliefs/tree/7998031957d700135af5c2114886d971a229142b)
+and follow the steps in its top-level README. The code is in `paper/build_tables.py`, in
+`estimate_policyengine_top_tail_pareto_parameter` and
+`estimate_policyengine_flat_tax_demogrant_frontier`.
 
 ## Render verification
 
