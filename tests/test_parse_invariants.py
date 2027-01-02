@@ -34,7 +34,10 @@ from hypothesis import given, settings, strategies as st
 from llm_econ_beliefs import parse_belief_response
 from llm_econ_beliefs.parse import QUANTILE_ORDER, _coerce_float
 
-settings.register_profile("parse_invariants", max_examples=300, derandomize=True, database=None)
+# No deadline: on a busy machine one example can pass 200 ms and fail the suite.
+settings.register_profile(
+    "parse_invariants", max_examples=300, deadline=None, derandomize=True, database=None
+)
 settings.load_profile("parse_invariants")
 
 finite_floats = st.floats(allow_nan=False, allow_infinity=False, width=64)
