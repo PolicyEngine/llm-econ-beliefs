@@ -14,7 +14,7 @@ CONVENTION_LITERALS: tuple[str, ...] = (
 )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)  # no __dict__: callers share the cached quantities
 class EconomicQuantity:
     """A named economic quantity to elicit from a model."""
 

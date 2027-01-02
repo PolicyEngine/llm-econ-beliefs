@@ -312,6 +312,18 @@ describe("runs the parser misread (real results tree)", () => {
     expect(repaired.every((run) => run.quantilesWritten === null)).toBe(true);
   });
 
+  test("reads the escaped quantiles in both Inkling answers", () => {
+    const lines = fs
+      .readFileSync("../results/inkling-elasticities-batch15/runs.jsonl", "utf8")
+      .split("\n");
+    for (const line of [142, 236]) {
+      const { raw_response, quantiles } = JSON.parse(lines[line - 1]);
+      expect(quantilesInAnswer(raw_response)).toEqual(
+        ["p05", "p25", "p50", "p75", "p95"].map((key) => quantiles[key]),
+      );
+    }
+  });
+
   test("an answer without all five quantiles reads as null", () => {
     expect(quantilesInAnswer(null)).toBeNull();
     expect(quantilesInAnswer('{"p05": 0.1, "p25": 0.2}')).toBeNull();

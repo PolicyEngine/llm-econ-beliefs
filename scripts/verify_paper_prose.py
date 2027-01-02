@@ -1128,7 +1128,7 @@ def verify_prompt_identity() -> None:
     ``results/*-elasticities-batch15/runs.jsonl``: which models received
     byte-identical prompt text, quantity by quantity. Fails if the archives
     stop matching the paper's claims (23 of 26 quantities uniform across all
-    28 models, the three sign-clarified quantities split 21/7 on the same
+    31 models, the three sign-clarified quantities split 24/7 on the same
     seven April models, every cell internally uniform), if any archived
     wording other than the disclosed original stops matching what the
     current prompt builder produces, or if the prose fragments carrying the
@@ -3126,7 +3126,8 @@ def verify_reviewed_claims() -> None:
     )
     check(
         "effect of the rebuilt tail mean",
-        f"would change {NUMBER_WORDS[moved]} of the {len(medians)} median top rates in Table 4 by `0.1`" in PAPER,
+        moved in NUMBER_WORDS
+        and f"would change {NUMBER_WORDS[moved]} of the {len(medians)} median top rates in Table 4 by `0.1`" in PAPER,
         f"got {moved}",
     )
 
@@ -3206,21 +3207,37 @@ def verify_data_section_claims() -> None:
     )
     check("process page states the tracked cost", page.count(f"${spend:.2f}") == 2, f"expected {spend:.2f} twice")
 
-    replaced, first_attempts, covered = 0, 0, 0
+    replaced, first_attempts, covered, usage_records = 0, 0, 0, set()
+    distinct_requests = True
     with (results / "failure-manifest.csv").open(newline="") as handle:
         for cell in csv.DictReader(handle):
             replaced += int(cell["n_replaced"])
             ids = set(re.findall(r"[^\s;|,]+", cell["replacement_request_ids"]))
             log = results / f"{cell['model']}-{cell['batch']}" / "requests.jsonl"
+            logged = [json.loads(line) for line in log.read_text().split("\n") if line.strip()]
             kept = [
                 row
-                for row in map(json.loads, filter(str.strip, log.read_text().split("\n")))
+                for row in logged
                 if row["quantity_id"] == cell["quantity_id"] and row["request_id"] not in ids
             ]
             # Completions asked for beyond the answers that were kept are failed ones.
             failed = sum(row["batch_size"] for row in kept) - (15 - int(cell["n_replaced"]))
             covered += failed
             first_attempts += failed / kept[0]["batch_size"] if kept else 0
+            # The failed GPT-5.5 batches used every completion token for reasoning.
+            # Verify the retained usage itself, independently of the batch counts.
+            if cell["model"] == "gpt-5.5":
+                logged_ids = [row["request_id"] for row in logged]
+                distinct_requests &= all(logged_ids) and len(set(logged_ids)) == len(logged_ids)
+                for row in kept:
+                    usage = row.get("usage") or {}
+                    details = usage.get("completion_tokens_details") or {}
+                    if (
+                        usage.get("completion_tokens")
+                        and usage["completion_tokens"] == details.get("reasoning_tokens")
+                        and usage.get("total_tokens") == row["total_tokens"]
+                    ):
+                        usage_records.add(row["request_id"])
     archived = [
         json.loads(line)
         for path in committed_results("**/failed-runs-archive.jsonl")
@@ -3236,8 +3253,11 @@ def verify_data_section_claims() -> None:
         "Later failures are archived with their prompts and error messages; "
         f"only {words.get(answered)} of those records also keep the model&apos;s answer."
         in page
+        and distinct_requests
+        and len(usage_records) == first_attempts
         and all(row["prompt"] and row["error"] for row in archived),
-        f"got {replaced} failures, {first_attempts} requests, {covered} runs, {answered} archived answers",
+        f"got {replaced} failures, {first_attempts} requests, {len(usage_records)} usage records, distinct request IDs {distinct_requests}, "
+        f"{covered} runs, {answered} archived answers",
     )
 
     outside, batches, unlogged = 0, {}, []
