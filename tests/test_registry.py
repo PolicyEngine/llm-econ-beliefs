@@ -84,3 +84,14 @@ def test_unknown_convention_raises_value_error():
     }
     with pytest.raises(ValueError, match="Unknown convention"):
         _to_quantity(payload)
+
+
+def test_lookups_share_one_registry_parse(monkeypatch):
+    from unittest.mock import Mock
+    from llm_econ_beliefs import registry
+
+    load = Mock(wraps=registry._load_registry_text)
+    monkeypatch.setattr(registry, "_load_registry_text", load)
+    for quantity in list_quantities():
+        assert get_quantity(quantity.id) == quantity
+    assert load.call_count <= 1  # Earlier tests may already have populated the cache.
