@@ -207,7 +207,9 @@ def main() -> int:
         stem="quantity-disagreement",
         rows=quantity_disagreement,
         note=(
-            "Canonical elasticity subpanel only, sorted by cross-model spread in pooled point estimates. "
+            f"All {canonical_quantity_count} canonical quantities, "
+            f"{len(LABOR_TAX_QUANTITY_IDS | MACRO_TRADE_QUANTITY_IDS)} of them elasticities, "
+            "sorted by cross-model spread in pooled point estimates. "
             "Simulation-facing PolicyEngine coefficients are broken out in separate appendix-style tables."
         ),
     )

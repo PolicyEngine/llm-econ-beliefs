@@ -4113,6 +4113,9 @@ New: `this branch (regenerated)`
 ## `paper/tables/quantity-disagreement.md` (Markdown)
 
 ```diff
+@@ -1 +1 @@
+-Note: Canonical elasticity subpanel only, sorted by cross-model spread in pooled point estimates. Simulation-facing PolicyEngine coefficients are broken out in separate appendix-style tables.
++Note: All 13 canonical quantities, 9 of them elasticities, sorted by cross-model spread in pooled point estimates. Simulation-facing PolicyEngine coefficients are broken out in separate appendix-style tables.
 @@ -7,2 +7,2 @@
 -| Capital gains realizations elasticity | GPT-5.4 mini | -0.93 | Gemini 3.5 Flash | 0.01 | 0.94 | 1.894 | 0.496 |
 -| Coefficient of relative risk aversion | Claude Haiku 4.5 | 1.567 | GLM-5.2 | 2.1 | 0.533 | 8.117 | 0.066 |

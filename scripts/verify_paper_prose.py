@@ -884,11 +884,17 @@ def verify_other_table_corrections() -> None:
     cells = int(new["5"]["Cells compared"])
     base = _rows_at("paper/tables/armington-clarify-delta.csv")
     opus = next(r for r in base if r["Model"] == "Claude Opus 4.7")
+    disagreement = "paper/tables/quantity-disagreement.md"
+    quantities = len(read_rows("quantity-disagreement"))
     check(
-        "corrections to Tables A1 and A7",
+        "corrections to Tables A1, A6 and A7",
         f"from the {int(0.9 * cells)}nd of {cells} ordered cells instead of the {int(0.9 * cells) + 1}rd" in note
         and 0.001 < largest <= 0.002
         and "no published value there moves by more than `0.002`" in note
+        and "Note: Canonical elasticity subpanel only" in (_git_show(disagreement) or "")
+        and f"Note: All {quantities} canonical quantities, 9 of them elasticities," in _read_exact(REPO_ROOT / disagreement)
+        and "The note to Appendix Table A6 said that the table covers only the canonical elasticities; "
+        f"it covers all {quantities} canonical quantities." in note
         and f"its change from `{float(opus['Old center']):.3f}` to `{float(opus['Clarified center']):.3f}` did not measure" in note,
         f"largest move {largest:.4f}, Opus 4.7 {opus['Old center']} to {opus['Clarified center']}",
     )

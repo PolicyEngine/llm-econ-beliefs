@@ -1,4 +1,4 @@
-Note: Canonical elasticity subpanel only, sorted by cross-model spread in pooled point estimates. Simulation-facing PolicyEngine coefficients are broken out in separate appendix-style tables.
+Note: All 13 canonical quantities, 9 of them elasticities, sorted by cross-model spread in pooled point estimates. Simulation-facing PolicyEngine coefficients are broken out in separate appendix-style tables.
 
 | Quantity | Lowest model | Lowest center | Highest model | Highest center | Spread | Mean pooled 90% width | Spread / mean width |
 | --- | --- | --- | --- | --- | --- | --- | --- |
