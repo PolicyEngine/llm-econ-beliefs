@@ -1,4 +1,4 @@
-"""The cached-results script must notice and repair a CSV that disagrees."""
+"""The regeneration script may change values. Anything else it must refuse."""
 
 from __future__ import annotations
 
@@ -13,8 +13,9 @@ import pytest
 from scripts import regenerate_cached_results as regenerate
 
 RESULTS = Path(__file__).resolve().parents[1] / "results"
-BATCH = "gemini-3.5-flash-armington-clarify-batch15"
+CURRENT = "gemini-3.5-flash-armington-clarify-batch15"
 LEGACY = "claude-sonnet-4.6-armington-clarify-batch15"
+TOTAL_COST = "usage_estimated_total_cost_usd_total"
 
 
 def _rewrite(path: Path, edit) -> None:
@@ -25,209 +26,203 @@ def _rewrite(path: Path, edit) -> None:
     path.write_bytes(output.getvalue().encode("utf-8"))
 
 
-def _stale_estimate(rows: list[list[str]]) -> None:
-    rows[1][rows[0].index("point_estimate")] = "0.01"
+def _set(column: str, value: str):
+    def edit(rows: list[list[str]]) -> None:
+        rows[1][rows[0].index(column)] = value
+
+    return edit
 
 
-def _swapped_rows(rows: list[list[str]]) -> None:
-    rows[1], rows[2] = rows[2], rows[1]
+def _drop_column(column: str):
+    def edit(rows: list[list[str]]) -> None:
+        index = rows[0].index(column)
+        for row in rows:
+            del row[index]
+
+    return edit
 
 
-def _missing_row(rows: list[list[str]]) -> None:
-    del rows[3]
+def _swap_columns(rows: list[list[str]]) -> None:
+    for row in rows:
+        row[-1], row[-2] = row[-2], row[-1]
 
 
-def _repeated_row(rows: list[list[str]]) -> None:
-    rows[3] = rows[2]
-
-
-@pytest.mark.parametrize("edit", [_stale_estimate, _swapped_rows, _missing_row, _repeated_row])
-def test_check_reports_and_a_rerun_repairs_a_wrong_runs_csv(tmp_path: Path, edit) -> None:
-    results = tmp_path / "results"
-    batch = results / BATCH
-    shutil.copytree(RESULTS / BATCH, batch)
-    committed = (batch / "runs.csv").read_bytes()
-    arguments = ["--results", str(results)]
-    assert regenerate.main([*arguments, "--check"]) == 0
-
-    _rewrite(batch / "runs.csv", edit)
-    edited = (batch / "runs.csv").read_bytes()
-    assert edited != committed
-    assert regenerate.main([*arguments, "--check"]) == 1
-    assert (batch / "runs.csv").read_bytes() == edited
-
-    assert regenerate.main(arguments) == 0
-    assert (batch / "runs.csv").read_bytes() == committed
-
-
-def _emptied(rows: list[list[str]]) -> None:
-    rows.clear()
-
-
-def _without_its_row(rows: list[list[str]]) -> None:
-    del rows[1]
-
-
-def _with_its_row_twice(rows: list[list[str]]) -> None:
-    rows.append(rows[1])
-
-
-def _with_another_quantity(rows: list[list[str]]) -> None:
-    extra = list(rows[1])
-    extra[rows[0].index("quantity_id")] = "household.relative_risk_aversion.crra"
-    rows.append(extra)
-
-
-def _with_a_short_row(rows: list[list[str]]) -> None:
+def _shift_cells(rows: list[list[str]]) -> None:
+    """One cell in, one out: the row keeps its length and every cost moves."""
+    rows[1].insert(rows[0].index("n_requests"), "")
     del rows[1][-1]
 
 
-def _with_a_wrong_center(rows: list[list[str]]) -> None:
-    rows[1][rows[0].index("pooled_point_estimate")] = "0.01"
+@pytest.fixture(params=[CURRENT, LEGACY])
+def batch(request: pytest.FixtureRequest, tmp_path: Path) -> Path:
+    return Path(shutil.copytree(RESULTS / request.param, tmp_path / "results" / request.param))
 
 
-def _with_a_wrong_request_count(rows: list[list[str]]) -> None:
-    rows[1][rows[0].index("n_requests")] = "99"
+@pytest.fixture
+def capital_gains(tmp_path: Path) -> Path:
+    """The GPT-5.5 cell whose logs price only some of its requests."""
+    source = RESULTS / "gpt-5.5-elasticities-batch15"
+    target = tmp_path / "results" / source.name
+    target.mkdir(parents=True)
+    quantity = "tax.capital_gains_realizations.elasticity"
+    for name in ("runs.jsonl", "requests.jsonl"):
+        lines = (source / name).read_text().split("\n")
+        kept = [line for line in lines if line and json.loads(line)["quantity_id"] == quantity]
+        (target / name).write_text("\n".join(kept) + "\n")
+    for name in ("runs.csv", "summary.csv"):
+        shutil.copy(source / name, target / name)
+        _rewrite(
+            target / name,
+            lambda rows: rows.__setitem__(
+                slice(1, None), [row for row in rows[1:] if row[rows[0].index("quantity_id")] == quantity]
+            ),
+        )
+    return target
+
+
+def _contents(batch: Path) -> dict[str, bytes]:
+    return {path.name: path.read_bytes() for path in batch.iterdir()}
+
+
+def _run(batch: Path, *flags: str) -> int:
+    return regenerate.main(["--results", str(batch.parent), *flags])
 
 
 @pytest.mark.parametrize(
-    "edit",
+    ("name", "column", "value"),
     [
-        _emptied,
-        _without_its_row,
-        _with_its_row_twice,
-        _with_another_quantity,
-        _with_a_short_row,
-        _with_a_wrong_center,
-        _with_a_wrong_request_count,
+        ("runs.csv", "point_estimate", "0.01"),
+        ("runs.csv", "quantiles", "{}"),
+        ("summary.csv", "pooled_point_estimate", "0.01"),
+        ("summary.csv", "n_requests", "99"),
+        ("summary.csv", "n_successful_runs", "1.5e1"),
+        ("summary.csv", "n_successful_runs", "15.0"),
     ],
 )
-def test_check_reports_and_a_rerun_repairs_a_wrong_summary_csv(tmp_path: Path, edit) -> None:
-    results = tmp_path / "results"
-    batch = results / BATCH
-    shutil.copytree(RESULTS / BATCH, batch)
-    committed = (batch / "summary.csv").read_bytes()
-    arguments = ["--results", str(results)]
+def test_a_wrong_value_is_reported_and_then_corrected(batch: Path, name: str, column: str, value: str) -> None:
+    committed = _contents(batch)
+    assert _run(batch, "--check") == 0
+    _rewrite(batch / name, _set(column, value))
+    wrong = _contents(batch)
+    assert wrong != committed
+    assert _run(batch, "--check") == 1
+    assert _contents(batch) == wrong
+    assert _run(batch) == 0
+    assert _run(batch, "--check") == 0
+    restored = csv.DictReader(io.StringIO((batch / name).read_text(), newline=""))
+    original = csv.DictReader(io.StringIO(committed[name].decode("utf-8"), newline=""))
+    for new, old in zip(restored, original, strict=True):
+        for key in old:
+            assert new[key] == old[key] or float(new[key]) == pytest.approx(float(old[key]), rel=1e-12), key
 
-    _rewrite(batch / "summary.csv", edit)
-    edited = (batch / "summary.csv").read_bytes()
-    assert edited != committed
-    assert regenerate.main([*arguments, "--check"]) == 1
-    assert (batch / "summary.csv").read_bytes() == edited
 
-    assert regenerate.main(arguments) == 0
-    assert regenerate.main([*arguments, "--check"]) == 0
-    rows, original = (
-        list(csv.DictReader(io.StringIO(data.decode("utf-8"), newline="")))
-        for data in ((batch / "summary.csv").read_bytes(), committed)
+@pytest.mark.parametrize("name", ["runs.csv", "summary.csv"])
+@pytest.mark.parametrize(
+    "damage",
+    [
+        lambda rows: rows.clear(),
+        lambda rows: rows.__delitem__(slice(1, None)),
+        lambda rows: rows.__delitem__(1),
+        lambda rows: rows.append(rows[1]),
+        lambda rows: rows[1].pop(),
+        lambda rows: rows[1].append("extra"),
+        _drop_column("quantity_id"),
+        _swap_columns,
+        _set("quantity_id", "household.relative_risk_aversion.crra"),
+    ],
+    ids=["empty", "header only", "row gone", "row twice", "cut off", "extra cell", "no column", "moved column", "other quantity"],
+)
+@pytest.mark.parametrize("flags", [(), ("--check",)])
+def test_damage_is_refused_and_nothing_is_written(
+    batch: Path, name: str, damage, flags: tuple[str, ...], capsys: pytest.CaptureFixture[str]
+) -> None:
+    _rewrite(batch / name, damage)
+    before = _contents(batch)
+    assert _run(batch, *flags) == 1
+    assert name in capsys.readouterr().err
+    assert _contents(batch) == before
+
+
+@pytest.mark.parametrize("name", ["runs.csv", "summary.csv"])
+def test_a_missing_csv_is_refused(batch: Path, name: str) -> None:
+    (batch / name).unlink()
+    before = _contents(batch)
+    assert _run(batch) == 1
+    assert _contents(batch) == before
+
+
+@pytest.mark.parametrize("kept", [0, 14])
+def test_runs_missing_from_the_source_do_not_erase_the_csvs(batch: Path, kept: int) -> None:
+    lines = (batch / "runs.jsonl").read_text().split("\n")
+    (batch / "runs.jsonl").write_text("".join(line + "\n" for line in lines[:kept]))
+    before = _contents(batch)
+    assert _run(batch) == 1
+    assert _contents(batch) == before
+
+
+def test_one_damaged_folder_stops_the_whole_run(tmp_path: Path) -> None:
+    good, bad = (
+        Path(shutil.copytree(RESULTS / name, tmp_path / "results" / name)) for name in (LEGACY, CURRENT)
     )
-    assert len(rows) == len(original) == 1
-    for name, value in original[0].items():
-        if name.startswith("usage_estimated_"):
-            continue
-        assert rows[0][name] == value or float(rows[0][name]) == pytest.approx(
-            float(value), rel=1e-12
-        ), name
+    _rewrite(good / "runs.csv", _set("point_estimate", "0.01"))
+    (bad / "summary.csv").unlink()
+    before = _contents(good)
+    assert _run(bad) == 1
+    assert _contents(good) == before
 
 
-def test_a_stored_cost_estimate_is_kept(tmp_path: Path) -> None:
-    results = tmp_path / "results"
-    batch = results / BATCH
-    shutil.copytree(RESULTS / BATCH, batch)
+@pytest.mark.parametrize(
+    "damage",
+    [
+        _shift_cells,
+        _set(TOTAL_COST, "0.5"),
+        _set(TOTAL_COST, ""),
+        _set(TOTAL_COST, "invalid"),
+        _set(TOTAL_COST, "nan"),
+        _set("usage_estimated_output_cost_usd_total", ""),
+        _set("usage_estimated_total_cost_usd_per_successful_run", "2665.2"),
+    ],
+)
+def test_costs_that_do_not_add_up_are_refused(capital_gains: Path, damage) -> None:
+    assert _run(capital_gains, "--check") == 0
+    _rewrite(capital_gains / "summary.csv", damage)
+    before = _contents(capital_gains)
+    assert _run(capital_gains) == 1
+    assert _contents(capital_gains) == before
+
+
+def test_stored_costs_are_kept(capital_gains: Path) -> None:
+    """Prices change, and a partly priced log gives no cost; neither may replace a stored one."""
 
     def reprice(rows: list[list[str]]) -> None:
-        rows[1][rows[0].index("usage_estimated_total_cost_usd_total")] = "123.0"
+        for name in regenerate.COSTS:
+            index = rows[0].index(name)
+            rows[1][index] = str(2 * float(rows[1][index]))
 
-    _rewrite(batch / "summary.csv", reprice)
-    assert regenerate.main(["--results", str(results), "--check"]) == 0
+    _rewrite(capital_gains / "summary.csv", reprice)
+    before = _contents(capital_gains)
+    assert _run(capital_gains) == 0
+    assert _contents(capital_gains) == before
 
 
-def test_every_committed_runs_csv_is_its_jsonl_written_out() -> None:
+def test_a_summary_without_costs_passes(capital_gains: Path) -> None:
+    """The experiment writer leaves the costs blank when a request has no price."""
+
+    def blank(rows: list[list[str]]) -> None:
+        for name in regenerate.COSTS:
+            rows[1][rows[0].index(name)] = ""
+
+    _rewrite(capital_gains / "summary.csv", blank)
+    assert _run(capital_gains, "--check") == 0
+
+
+def test_every_committed_runs_csv_matches_its_jsonl() -> None:
     paths = sorted(RESULTS.rglob("runs.jsonl"))
     assert paths
     wrong = [
         str(path.parent.relative_to(RESULTS))
         for path in paths
-        if regenerate.project_runs_csv(regenerate._read_jsonl(path))
+        if regenerate.refresh_runs_csv(path.parent / "runs.csv", regenerate._read_jsonl(path))
         != regenerate._read(path.parent / "runs.csv")
     ]
     assert not wrong
-
-
-@pytest.mark.parametrize("experiment", [BATCH, LEGACY])
-@pytest.mark.parametrize(
-    "filename, column",
-    [
-        ("runs.csv", "point_estimate"),
-        ("summary.csv", "pooled_point_estimate"),
-        ("runs.csv", None),
-        ("runs.csv", ""),
-    ],
-)
-def test_missing_column_or_runs_file(tmp_path, experiment, filename, column, capsys):
-    batch = tmp_path / experiment
-    shutil.copytree(RESULTS / experiment, batch)
-    path = batch / filename
-    original = path.read_bytes()
-    if column is None:
-        path.unlink()
-    elif not column:
-        path.write_bytes(b"")
-    else:
-        def drop(rows):
-            index = rows[0].index(column)
-            for row in rows:
-                del row[index]
-
-        _rewrite(path, drop)
-    args = ["--results", str(tmp_path)]
-    assert regenerate.main([*args, "--check"]) == 1
-    assert filename in capsys.readouterr().out
-    assert regenerate.main(args) == 0
-    assert path.read_bytes() == original
-
-
-@pytest.fixture
-def capital_gains(tmp_path):
-    """This cell has historical costs but only partially priced request logs."""
-    source = RESULTS / "gpt-5.5-elasticities-batch15"
-    quantity = "tax.capital_gains_realizations.elasticity"
-    for name in ("runs.jsonl", "requests.jsonl"):
-        with (source / name).open() as lines:
-            selected = (line for line in lines if json.loads(line)["quantity_id"] == quantity)
-            (tmp_path / name).write_text("".join(selected))
-    for name in ("runs.csv", "summary.csv"):
-        with (source / name).open(newline="") as handle:
-            header, *rows = csv.reader(handle)
-        with (tmp_path / name).open("w", newline="") as handle:
-            writer = csv.writer(handle)
-            writer.writerow(header)
-            writer.writerows(row for row in rows if row[header.index("quantity_id")] == quantity)
-    return tmp_path / "summary.csv"
-
-
-@pytest.mark.parametrize("edit", [_with_a_short_row, lambda rows: rows[1].append("extra")])
-def test_malformed_row_keeps_readable_historical_costs(capital_gains, edit):
-    original = capital_gains.read_bytes()
-    _rewrite(capital_gains, edit)
-    assert regenerate.main(["--results", str(capital_gains.parent)]) == 0
-    assert capital_gains.read_bytes() == original
-
-
-@pytest.mark.parametrize("damage", ["cut", "cut_without_log", "blank", "invalid"])
-def test_unrecoverable_cost_stops_repair(capital_gains, damage, capsys):
-    def damage_cost(rows):
-        index = rows[0].index("usage_estimated_total_cost_usd_total")
-        if damage.startswith("cut"):
-            del rows[1][index:]
-        else:
-            rows[1][index] = "" if damage == "blank" else "invalid"
-
-    if damage == "cut_without_log":
-        capital_gains.with_name("requests.jsonl").unlink()
-    _rewrite(capital_gains, damage_cost)
-    damaged = capital_gains.read_bytes()
-    assert regenerate.main(["--results", str(capital_gains.parent)]) == 1
-    error = capsys.readouterr().err
-    assert "tax.capital_gains_realizations.elasticity" in error and "cost" in error
-    assert capital_gains.read_bytes() == damaged

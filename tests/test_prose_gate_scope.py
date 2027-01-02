@@ -65,11 +65,16 @@ def test_no_moved_top_rates_is_a_failed_check(monkeypatch):
     assert "effect of the rebuilt tail mean got 0" in gate.FAILURES
 
 
-def test_process_page_requires_usage_for_failed_requests(monkeypatch):
+@pytest.mark.parametrize("repeated", [False, True])
+def test_process_page_requires_usage_for_each_failed_request(monkeypatch, repeated):
     path = gate.REPO_ROOT / "results/gpt-5.5-elasticities-batch15/requests.jsonl"
     requests = [json.loads(line) for line in path.read_text().splitlines()]
-    # Request 67 used its whole completion budget for reasoning.
-    next(row for row in requests if row["request_index"] == 67)["usage"] = {}
+    # Requests 67 and 70 used their whole completion budgets for reasoning.
+    first, second = (next(row for row in requests if row["request_index"] == n) for n in (67, 70))
+    if repeated:
+        second.update(first)  # eight records, but of seven requests
+    else:
+        first["usage"] = {}
     read_text = Path.read_text
 
     def without_usage(self, *args, **kwargs):

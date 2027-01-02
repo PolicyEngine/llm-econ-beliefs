@@ -4,10 +4,11 @@ Compares, cell by cell, every CSV under ``results/`` (top-level artifacts and
 each experiment's ``summary.csv``) and ``paper/tables/``, and line by line
 every Markdown table under ``paper/tables/``. Rows are matched by identity
 (the first column when unique, else the leading non-numeric cells), falling
-back to position. A changed header, a changed row count and a row whose length
-does not match its header are reported as structural changes, and every column
-the two files share is still compared. Numeric cells are compared as floats (so ``0.10`` and ``0.1`` are equal); everything
-else is compared as text.
+back to position. Every column the two files share is compared, wherever it
+stands. Added, removed and renamed columns, added and removed rows, and rows
+whose length does not match their header are reported; a file with two columns
+of one name is refused. Numeric cells are compared as floats (so ``0.10`` and
+``0.1`` are equal); everything else is compared as text.
 
 Usage:
     python scripts/diff_published_numbers.py OLD_ROOT NEW_ROOT --output diff.md
@@ -47,7 +48,10 @@ def _as_float(value: str) -> float | None:
 def _read_csv(path: Path) -> tuple[list[str], list[list[str]]]:
     with path.open(newline="") as handle:
         rows = list(csv.reader(handle))
-    return (rows[0], rows[1:]) if rows else ([], [])
+    header, body = (rows[0], rows[1:]) if rows else ([], [])
+    if len(set(header)) != len(header):
+        raise ValueError(f"{path}: two columns share a name, so its cells cannot be compared")
+    return header, body
 
 
 def _row_label(header: list[str], row: list[str]) -> str:
@@ -75,7 +79,7 @@ def diff_csv(old: Path, new: Path) -> tuple[list[str], list[tuple[str, str, str,
         renames = dict(zip(removed, added))
         notes += [f"column renamed: {a} -> {b}" for a, b in renames.items()]
     else:
-        notes.append(f"header changed: removed {removed}, added {added}")
+        notes.append(f"columns not compared: removed {removed}, added {added}")
     for side, header, rows in (("old", old_header, old_rows), ("new", new_header, new_rows)):
         notes += [
             f"{side} line {line}: {len(row)} cells under {len(header)} columns"
@@ -94,29 +98,33 @@ def diff_csv(old: Path, new: Path) -> tuple[list[str], list[tuple[str, str, str,
     # Match rows by identity, and say so when the order changed (tables sorted
     # by a value that moved) or a row was added or removed. The first column
     # (model, quantity, outcome) is the identity when it is unique; otherwise
-    # the leading non-numeric cells are, provided they name the same rows.
+    # the leading non-numeric cells are. Equally many rows with other labels
+    # are compared by position, so that a changed label is listed as a change.
     lines = list(range(2, len(old_rows) + 2))
-    first_column = [[row[0] if row else "" for row in rows] for rows in (old_rows, new_rows)]
-    if all(len(set(keys)) == len(keys) for keys in first_column) and set(first_column[0]) & set(first_column[1]):
-        old_keys, new_keys = first_column
-        notes += [f"row removed: {key}" for key in old_keys if key not in new_keys]
-        notes += [f"row added: {key}" for key in new_keys if key not in old_keys]
-        kept = [index for index, key in enumerate(old_keys) if key in new_keys]
-        old_rows, lines = [old_rows[index] for index in kept], [lines[index] for index in kept]
-        kept_keys = {old_keys[index] for index in kept}
-        new_rows = [row for row, key in zip(new_rows, new_keys) if key in kept_keys]
-    for identity in (
-        lambda row: row[0] if row else "",
-        lambda row: _row_label(old_header, row),
+    for first, identity in (
+        (True, lambda row: row[0] if row else ""),
+        (False, lambda row: _row_label(old_header, row)),
     ):
-        old_keys = [identity(row) for row in old_rows]
-        new_keys = [identity(row) for row in new_rows]
-        if len(set(old_keys)) == len(old_keys) and set(old_keys) == set(new_keys):
-            if old_keys != new_keys:
-                notes.append("row order changed; rows matched by identity")
-                by_key = dict(zip(new_keys, new_rows))
-                new_rows = [by_key[key] for key in old_keys]
-            break
+        old_keys, new_keys = [identity(row) for row in old_rows], [identity(row) for row in new_rows]
+        by_key = dict(zip(new_keys, new_rows))
+        if len(set(old_keys)) != len(old_keys) or len(by_key) != len(new_keys):
+            continue
+        if not by_key.keys() & set(old_keys):
+            continue
+        if not first and len(old_keys) == len(new_keys) and by_key.keys() != set(old_keys):
+            continue
+        notes += [f"row removed: {key}" for key in old_keys if key not in by_key]
+        notes += [f"row added: {key}" for key in new_keys if key not in old_keys]
+        kept = [index for index, key in enumerate(old_keys) if key in by_key]
+        if [old_keys[index] for index in kept] != [key for key in new_keys if key in old_keys]:
+            notes.append("row order changed; rows matched by identity")
+        new_rows = [by_key[old_keys[index]] for index in kept]
+        old_rows, lines = [old_rows[index] for index in kept], [lines[index] for index in kept]
+        break
+    else:
+        if len(old_rows) != len(new_rows):
+            extra = abs(len(old_rows) - len(new_rows))
+            notes.append(f"rows compared by position; the last {extra} were not compared")
     for index, old_row, new_row in zip(lines, old_rows, new_rows):
         for place, column in enumerate(old_header):
             if indices[place] is None:

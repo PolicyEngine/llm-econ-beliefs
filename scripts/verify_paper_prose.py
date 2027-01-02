@@ -3207,7 +3207,7 @@ def verify_data_section_claims() -> None:
     )
     check("process page states the tracked cost", page.count(f"${spend:.2f}") == 2, f"expected {spend:.2f} twice")
 
-    replaced, first_attempts, covered, usage_records = 0, 0, 0, 0
+    replaced, first_attempts, covered, usage_records = 0, 0, 0, set()
     with (results / "failure-manifest.csv").open(newline="") as handle:
         for cell in csv.DictReader(handle):
             replaced += int(cell["n_replaced"])
@@ -3233,7 +3233,7 @@ def verify_data_section_claims() -> None:
                         and usage["completion_tokens"] == details.get("reasoning_tokens")
                         and usage.get("total_tokens") == row["total_tokens"]
                     ):
-                        usage_records += 1
+                        usage_records.add((cell["quantity_id"], row["request_index"]))
     archived = [
         json.loads(line)
         for path in committed_results("**/failed-runs-archive.jsonl")
@@ -3249,9 +3249,9 @@ def verify_data_section_claims() -> None:
         "Later failures are archived with their prompts and error messages; "
         f"only {words.get(answered)} of those records also keep the model&apos;s answer."
         in page
-        and usage_records == first_attempts
+        and len(usage_records) == first_attempts
         and all(row["prompt"] and row["error"] for row in archived),
-        f"got {replaced} failures, {first_attempts} requests, {usage_records} usage records, "
+        f"got {replaced} failures, {first_attempts} requests, {len(usage_records)} usage records, "
         f"{covered} runs, {answered} archived answers",
     )
 

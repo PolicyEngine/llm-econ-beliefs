@@ -253,10 +253,10 @@ def test_an_added_or_removed_column_does_not_hide_a_changed_number(tmp_path: Pat
     narrow.write_text("Model,Center\nA,1\nB,2\n")
     wide.write_text("Model,Runs,Center\nA,15,1\nB,15,3\n")
     notes, changes = diff_published_numbers.diff_csv(narrow, wide)
-    assert any(note.startswith("header changed") for note in notes)
+    assert notes == ["columns not compared: removed [], added ['Runs']"]
     assert changes == [("3", "B", "Center", "2", "3")]
     notes, changes = diff_published_numbers.diff_csv(wide, narrow)
-    assert any(note.startswith("header changed") for note in notes)
+    assert notes == ["columns not compared: removed ['Runs'], added []"]
     assert changes == [("3", "B", "Center", "3", "2")]
 
 
@@ -295,3 +295,29 @@ def test_identity_column_moves_with_its_rows(tmp_path):
     notes, changes = diff_published_numbers.diff_csv(old, new)
     assert notes == ["row order changed; rows matched by identity"]
     assert changes == [("3", "B", "Center", "2", "3")]
+
+
+def test_a_new_row_does_not_hide_a_change_where_two_cells_name_a_row(tmp_path):
+    old, new = tmp_path / "old.csv", tmp_path / "new.csv"
+    old.write_text("Model,Quantity,Width\nA,x,1\nA,y,2\nB,x,3\n")
+    new.write_text("Model,Quantity,Width\nA,x,1\nA,y,2\nB,w,9\nB,x,4\n")
+    notes, changes = diff_published_numbers.diff_csv(old, new)
+    assert notes == ["row count changed: 3 -> 4", "row added: B / w"]
+    assert changes == [("4", "B / x", "Width", "3", "4")]
+
+
+def test_rows_that_cannot_be_named_are_reported_as_not_compared(tmp_path):
+    old, new = tmp_path / "old.csv", tmp_path / "new.csv"
+    old.write_text("Model,Width\nA,1\nA,2\n")
+    new.write_text("Model,Width\nA,1\nA,2\nA,3\n")
+    notes, changes = diff_published_numbers.diff_csv(old, new)
+    assert notes == ["row count changed: 2 -> 3", "rows compared by position; the last 1 were not compared"]
+    assert not changes
+
+
+def test_two_columns_of_one_name_are_refused(tmp_path):
+    old, new = tmp_path / "old.csv", tmp_path / "new.csv"
+    old.write_text("Model,Center\nA,1\n")
+    new.write_text("Model,Center,Center\nA,2,1\n")
+    with pytest.raises(ValueError, match="share a name"):
+        diff_published_numbers.diff_csv(old, new)

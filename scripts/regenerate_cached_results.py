@@ -5,12 +5,15 @@ For every ``results/**/runs.jsonl`` this script:
 1. re-parses each successful row's retained ``raw_response`` and, where any
    parsed field differs from the stored one, rewrites that row's parsed
    fields in ``runs.jsonl`` (all other rows keep their exact bytes);
-2. writes ``runs.csv`` out again from those records, so a stale, missing or
-   misplaced CSV row is repaired even when no record changed;
-3. writes ``summary.csv`` out again with ``summarize_run_results``: one row
-   for each model and quantity with a successful run, in its order. Cost
-   estimates stay as stored, because prices change, and so does any value
-   that the recomputation matches to 1e-12.
+2. rewrites the cells of ``runs.csv`` that differ from those records;
+3. rewrites the cells of ``summary.csv`` that differ from
+   ``summarize_run_results``. Cost estimates stay as stored, because prices
+   change, and so does any decimal that the recomputation matches to 1e-12.
+
+It changes values, never rows or columns. If a file is missing, empty or cut
+off, if its columns or rows are not the recorded ones in order, or if its
+stored costs do not add up, the script says so, writes nothing anywhere and
+exits 1. Restore that file from git first.
 
 Rows that the current parser now *rejects* are never flipped to failed: that
 would drop a slot from an exact 15-run grid, and whether to exclude,
@@ -54,7 +57,12 @@ PARSED_FIELDS = (
     "citations",
     "reasoning_summary",
 )
-COST_PREFIX = "usage_estimated_"
+COST_PARTS = tuple(
+    f"usage_estimated_{part}_cost_usd_total" for part in ("input", "cached_input", "output", "tool")
+)
+COST_TOTAL = "usage_estimated_total_cost_usd_total"
+COST_PER_RUN = "usage_estimated_total_cost_usd_per_successful_run"
+COSTS = {*COST_PARTS, COST_TOTAL, COST_PER_RUN}
 RUN_FIELDS = {field.name for field in fields(RunResult)}
 REQUEST_FIELDS = {field.name for field in fields(RequestLog)}
 
@@ -115,62 +123,84 @@ def _legacy_layout(jsonl_lines: list[str]) -> bool:
     return not any("quantiles_repaired" in json.loads(line) for line in jsonl_lines if line.strip())
 
 
-def project_runs_csv(jsonl_lines: list[str]) -> str:
-    """Project the records into the experiment writer's current or legacy layout."""
-    header = list(RUN_CSV_FIELDS)
-    if _legacy_layout(jsonl_lines):
-        header.remove("quantiles_repaired")
+def _stored_rows(path: Path, header: list[str], identities: list[tuple[str, ...]]) -> list[dict[str, str]]:
+    """Read a CSV that must have these columns, and these rows in this order."""
+    rows = list(csv.reader(io.StringIO(_read(path), newline=""))) if path.exists() else []
+    if not rows:
+        raise ValueError(f"{path} is missing or empty")
+    if rows[0] != header:
+        raise ValueError(f"{path} does not have the expected columns")
+    if any(len(row) != len(header) for row in rows):
+        raise ValueError(f"{path} has a row without one cell per column")
+    stored = [dict(zip(header, row)) for row in rows[1:]]
+    keys = ("model_name", "quantity_id", "run_index")[: len(identities[0])]
+    if [tuple(row[key] for key in keys) for row in stored] != identities:
+        raise ValueError(f"{path} does not hold the recorded rows in order")
+    return stored
+
+
+def _csv_text(header: list[str], rows: list[dict[str, object]]) -> str:
     output = io.StringIO(newline="")
-    writer = csv.writer(output)
-    writer.writerow(header)
-    for line in jsonl_lines:
-        if not line.strip():
-            continue
-        record = json.loads(line)
-        values = dict(record)
-        values["quantiles"] = json.dumps(record.get("quantiles") or {}, sort_keys=True)
-        values["citations"] = " | ".join(record.get("citations") or [])
-        writer.writerow(
-            ["" if values.get(name) is None else str(values[name]) for name in header]
-        )
+    writer = csv.DictWriter(output, fieldnames=header)
+    writer.writeheader()
+    writer.writerows(rows)
     return output.getvalue()
 
 
-def _same_number(committed: str, value: object) -> bool:
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        return False
+def refresh_runs_csv(path: Path, jsonl_lines: list[str]) -> str:
+    """Return runs.csv with every cell as the records have it."""
+    header = list(RUN_CSV_FIELDS)
+    if _legacy_layout(jsonl_lines):
+        header.remove("quantiles_repaired")
+    records = [json.loads(line) for line in jsonl_lines if line.strip()]
+    if not records:
+        raise ValueError(f"{path.with_name('runs.jsonl')} holds no runs")
+    _stored_rows(
+        path,
+        header,
+        [(row["model_name"], row["quantity_id"], str(row["run_index"])) for row in records],
+    )
+    rows = []
+    for record in records:
+        values = dict(record)
+        values["quantiles"] = json.dumps(record.get("quantiles") or {}, sort_keys=True)
+        values["citations"] = " | ".join(record.get("citations") or [])
+        rows.append({name: values.get(name) for name in header})
+    return _csv_text(header, rows)
+
+
+def _same_decimal(stored: str, value: object) -> bool:
+    if not isinstance(value, float):
+        return False  # counts must be written as the consumers read them
     try:
-        old = float(committed)
+        return math.isclose(float(stored), value, rel_tol=1e-12, abs_tol=1e-15)
     except ValueError:
         return False
-    return math.isclose(old, float(value), rel_tol=1e-12, abs_tol=1e-15)
 
 
-def _cost(stored: str | None, fresh: object, name: str, logs: list[RequestLog]) -> object:
-    """Prefer a readable historical price, even on a truncated row."""
-    if stored:
-        try:
-            if math.isfinite(float(stored)):
-                return stored
-        except ValueError:
-            pass
-    if fresh is not None:
-        return fresh
-    # An explicit blank can mean an untracked component. A missing cell
-    # (None), an invalid price or a partially priced log cannot prove that.
-    field = name.removeprefix("usage_").removesuffix("_total").removesuffix("_per_successful_run")
-    if stored != "" or any(getattr(log, field) is not None for log in logs):
-        raise ValueError(f"cannot recover {name} from summary or request logs")
-    return None
+def _require_consistent_costs(path: Path, row: dict[str, str], runs: int) -> None:
+    """Costs cannot be recomputed, so they must at least add up."""
+    parts = [row[name] for name in COST_PARTS]
+    total, per_run = row[COST_TOTAL], row[COST_PER_RUN]
+    try:
+        numbers = [float(value) for value in (*parts, total, per_run) if value]
+        consistent = (
+            all(math.isfinite(number) and number >= 0 for number in numbers)
+            and bool(total) == bool(per_run)
+            and (not total or math.isclose(float(total), runs * float(per_run), rel_tol=1e-9))
+            and (
+                not any(parts)
+                or math.isclose(sum(map(float, parts)), float(total), rel_tol=1e-9)
+            )
+        )
+    except ValueError:
+        consistent = False
+    if not consistent:
+        raise ValueError(f"{path}: the stored costs of {row['quantity_id']} do not add up")
 
 
-def project_summary_csv(path: Path, jsonl_lines: list[str], requests_path: Path) -> str:
-    """Write summary.csv out from the records: one row per cell with a successful run.
-
-    A committed value stays as written where the recomputation matches it, and
-    readable historical costs always stay. Stop if a damaged row lost a cost
-    that the request logs cannot supply.
-    """
+def refresh_summary_csv(path: Path, jsonl_lines: list[str], requests_path: Path) -> str:
+    """Return summary.csv with every cell but the costs as the records give it."""
     records = [
         RunResult(**{k: v for k, v in json.loads(line).items() if k in RUN_FIELDS})
         for line in jsonl_lines
@@ -184,37 +214,24 @@ def project_summary_csv(path: Path, jsonl_lines: list[str], requests_path: Path)
             if line.strip()
         ]
     fresh = summarize_run_results(records, request_logs=request_logs)
-    if not fresh:
+    if not fresh:  # the experiment writer leaves no summary without a successful run
+        if path.exists():
+            raise ValueError(f"{path} exists, but no run succeeded")
         return ""
-    text = _read(path) if path.exists() else ""
     header = list(fresh[0])
     if _legacy_layout(jsonl_lines):
         header.remove("n_quantile_repaired_runs")
-    committed = {}
-    for row in csv.DictReader(io.StringIO(text, newline="")):
-        committed.setdefault((row.get("model_name"), row.get("quantity_id")), row)
-
-    output = io.StringIO(newline="")
-    writer = csv.DictWriter(output, fieldnames=header)
-    writer.writeheader()
-    for new in fresh:
-        key = new["model_name"], new["quantity_id"]
-        old = committed.get(key, {})
-        logs = [log for log in request_logs if (log.model_name, log.quantity_id) == key]
-        written = {}
-        for name in header:
-            value = new[name]
-            stored = old.get(name) if old else ""
-            if name.startswith(COST_PREFIX):
-                try:
-                    value = _cost(stored, value, name, logs)
-                except ValueError as exc:
-                    raise ValueError(f"{path}: {key}: {exc}") from exc
-            elif stored and _same_number(stored, value):
-                value = stored
-            written[name] = value
-        writer.writerow(written)
-    return output.getvalue()
+    stored = _stored_rows(path, header, [(row["model_name"], row["quantity_id"]) for row in fresh])
+    rows = []
+    for old, new in zip(stored, fresh, strict=True):
+        _require_consistent_costs(path, old, new["n_successful_runs"])
+        rows.append(
+            {
+                name: old[name] if name in COSTS or _same_decimal(old[name], new[name]) else new[name]
+                for name in header
+            }
+        )
+    return _csv_text(header, rows)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -223,36 +240,43 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--results", type=Path, default=REPO_ROOT / "results")
     args = parser.parse_args(argv)
 
-    changed_files: list[str] = []
+    outputs: dict[Path, str] = {}
+    damaged: list[str] = []
     kept_rejections: list[str] = []
     changed_rows = 0
     for runs_path in sorted(args.results.rglob("runs.jsonl")):
         directory = runs_path.parent
-        lines = _read_jsonl(runs_path)
-        updated, changed, rejected = reparse_rows(lines)
-        for number, message in rejected:
-            kept_rejections.append(
-                f"{runs_path.relative_to(args.results.parent)}:{number}: {message}"
-            )
-        outputs: dict[Path, str] = {}
-        if changed:
-            changed_rows += len(changed)
-            outputs[runs_path] = "\n".join(updated)
-        # Every time, not only after a re-parse: the tables read this file.
-        outputs[directory / "runs.csv"] = project_runs_csv(updated)
         try:
-            outputs[directory / "summary.csv"] = project_summary_csv(
-                directory / "summary.csv", updated, directory / "requests.jsonl"
-            )
+            updated, changed, rejected = reparse_rows(_read_jsonl(runs_path))
+            refreshed = {
+                runs_path: "\n".join(updated),
+                directory / "runs.csv": refresh_runs_csv(directory / "runs.csv", updated),
+                directory / "summary.csv": refresh_summary_csv(
+                    directory / "summary.csv", updated, directory / "requests.jsonl"
+                ),
+            }
         except ValueError as exc:
-            print(exc, file=sys.stderr)
-            return 1
+            damaged.append(f"{directory.relative_to(args.results.parent)}: {exc}")
+            continue
+        changed_rows += len(changed)
+        kept_rejections += [
+            f"{runs_path.relative_to(args.results.parent)}:{number}: {message}"
+            for number, message in rejected
+        ]
+        outputs |= {
+            path: text
+            for path, text in refreshed.items()
+            if (_read(path) if path.exists() else "") != text
+        }
+    if damaged:
+        print("Nothing written. Restore these from git, then run again:", file=sys.stderr)
+        for entry in damaged:
+            print(f"  {entry}", file=sys.stderr)
+        return 1
+    if not args.check:
         for path, text in outputs.items():
-            if (_read(path) if path.exists() else "") == text:
-                continue
-            changed_files.append(str(path.relative_to(args.results.parent)))
-            if not args.check:
-                path.write_bytes(text.encode("utf-8"))
+            path.write_bytes(text.encode("utf-8"))
+    changed_files = [str(path.relative_to(args.results.parent)) for path in outputs]
 
     print(f"re-parsed rows changed: {changed_rows}")
     print(f"files {'to change' if args.check else 'changed'}: {len(changed_files)}")
